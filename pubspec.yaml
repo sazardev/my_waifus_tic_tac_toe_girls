@@ -1,6 +1,6 @@
 name: my_waifus_tic_tac_toe_girls
 description: "A new Flutter project."
-publish_to: 'none'
+publish_to: "none"
 version: 0.1.0+1
 
 environment:
@@ -19,6 +19,7 @@ dependencies:
   go_router: ^17.2.2
   google_fonts: ^8.0.2
   lottie: ^3.3.3
+  shared_preferences: ^2.5.5
   timeago: ^3.7.1
   vibration: ^3.1.8
 
@@ -29,3 +30,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/lottie/
+    - assets/images/waifus/
+    - assets/images/store/
+    - assets/images/backgrounds/
