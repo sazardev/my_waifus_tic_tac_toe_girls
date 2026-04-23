@@ -1,0 +1,24 @@
+# ─── Android release signing — TEMPLATE ─────────────────────────────────────
+# Copy this file to android/key.properties (same folder) and fill in real values.
+# NEVER commit key.properties to git (it is in .gitignore).
+#
+# ── How to generate a keystore ───────────────────────────────────────────────
+# Run once from your project root:
+#
+#   keytool -genkey -v \
+#     -keystore android/upload-keystore.jks \
+#     -storetype JKS \
+#     -keyalg RSA \
+#     -keysize 2048 \
+#     -validity 10000 \
+#     -alias upload \
+#     -dname "CN=sazardev, OU=Mobile, O=sazardev, L=MX, S=MX, C=MX"
+#
+# Then fill the values below, rename this file to key.properties and place it
+# in the android/ folder (next to local.properties, NOT inside app/).
+# ─────────────────────────────────────────────────────────────────────────────
+
+storePassword=YOUR_STORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
+keyAlias=upload
+storeFile=../android/upload-keystore.jks

@@ -1,0 +1,36 @@
+# ─── flutter_launcher_icons config ──────────────────────────────────────────
+# Regenerate all platform icons with:
+#   dart run flutter_launcher_icons
+#
+# To update the icon: edit tool/generate_icon.dart, then run:
+#   dart run tool/generate_icon.dart
+#   dart run flutter_launcher_icons
+
+flutter_launcher_icons:
+  # ── Source images ──────────────────────────────────────────────────────────
+  image_path: "assets/icon/app_icon.png"
+
+  # ── Android ────────────────────────────────────────────────────────────────
+  android: "launcher_icon"        # output name in mipmap folders
+  min_sdk_android: 21             # enables adaptive icons (Android 8+)
+  adaptive_icon_background: "#FF8FAB"                         # Sakura pink bg
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
+  adaptive_icon_mono: "assets/icon/app_icon_foreground.png"   # Android 13 mono
+
+  # ── Web (PWA) ──────────────────────────────────────────────────────────────
+  web:
+    generate: true
+    image_path: "assets/icon/app_icon.png"
+    background_color: "#FF8FAB"
+    theme_color: "#FF8FAB"
+
+  # ── Windows ────────────────────────────────────────────────────────────────
+  windows:
+    generate: true
+    image_path: "assets/icon/app_icon.png"
+    icon_size: 48   # taskbar size; larger sizes auto-generated
+
+  # ── Linux ──────────────────────────────────────────────────────────────────
+  linux:
+    generate: true
+    image_path: "assets/icon/app_icon.png"

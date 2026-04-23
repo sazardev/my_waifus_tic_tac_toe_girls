@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App name shown on the launcher and in Settings -->
+    <string name="app_name">My Waifus TicTacToe</string>
+
+    <!-- Short description (Play Store listing + Android App Info) -->
+    <string name="app_description">Play Tic Tac Toe with kawaii anime waifus! Compete against 5 unique characters, unlock animated backgrounds, collect coins and discover special powers.</string>
+
+    <!-- Package-level app ID used for Play Games integration -->
+    <string name="app_id">com.sazardev.mywaifusttt</string>
+</resources>
