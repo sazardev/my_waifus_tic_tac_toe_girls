@@ -1,12 +1,19 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:path_provider/path_provider.dart';
+import 'dart:io';
 import 'package:my_waifus_tic_tac_toe_girls/core/constants/app_colors.dart';
 import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_config.dart';
 import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_state.dart';
+import 'package:my_waifus_tic_tac_toe_girls/domain/entities/level_data.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/progress_provider.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/storage_provider.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/animated_background.dart';
@@ -24,16 +31,69 @@ class GameResultScreen extends ConsumerStatefulWidget {
 }
 
 class _GameResultScreenState extends ConsumerState<GameResultScreen> {
+  int? _completedLevelId;
+  final GlobalKey _captureKey = GlobalKey();
+  bool _isSharing = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final levelId = ref.read(currentStoryLevelProvider);
-      if (levelId != null && widget.result.phase == GamePhase.playerWon) {
-        ref.read(progressProvider.notifier).completeLevel(levelId);
+      if (levelId != null) {
+        setState(() => _completedLevelId = levelId);
+        if (widget.result.phase == GamePhase.playerWon) {
+          ref.read(progressProvider.notifier).completeLevel(levelId);
+        }
       }
       ref.read(currentStoryLevelProvider.notifier).set(null);
     });
+  }
+
+  void _goToNextLevel(BuildContext context) {
+    final completedId = _completedLevelId;
+    if (completedId != null && completedId < allLevels.length) {
+      final nextLevel = allLevels.firstWhere(
+        (l) => l.id == completedId + 1,
+        orElse: () => allLevels.last,
+      );
+      // Set the new story level before navigating
+      ref.read(currentStoryLevelProvider.notifier).set(nextLevel.id);
+      context.go('/game/play', extra: nextLevel.toGameConfig());
+    } else {
+      context.go('/menu');
+    }
+  }
+
+  Future<void> _shareResult(BuildContext context) async {
+    setState(() => _isSharing = true);
+    try {
+      final boundary =
+          _captureKey.currentContext?.findRenderObject()
+              as RenderRepaintBoundary?;
+      if (boundary == null) return;
+
+      final image = await boundary.toImage(pixelRatio: 2.5);
+      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      if (byteData == null) return;
+      final Uint8List pngBytes = byteData.buffer.asUint8List();
+
+      final tempDir = await getTemporaryDirectory();
+      final file = File('${tempDir.path}/waifu_result.png');
+      await file.writeAsBytes(pngBytes);
+
+      final waifu = widget.result.primaryWaifu;
+      final playerWon = widget.result.phase == GamePhase.playerWon;
+      final text = playerWon
+          ? 'I just beat ${waifu.name} ${waifu.emoji} in My Waifus Tic Tac Toe! ♡'
+          : 'Playing My Waifus Tic Tac Toe with ${waifu.name} ${waifu.emoji}! ♡';
+
+      await Share.shareXFiles([XFile(file.path)], text: text);
+    } catch (_) {
+      // silently ignore share errors
+    } finally {
+      if (mounted) setState(() => _isSharing = false);
+    }
   }
 
   @override
@@ -41,6 +101,7 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
     final result = widget.result;
     final playerWon = result.phase == GamePhase.playerWon;
     final isDraw = result.phase == GamePhase.draw;
+
     final coinsEarned = playerWon
         ? 10
         : isDraw
@@ -63,235 +124,273 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
         ? AppColors.secondary
         : result.primaryWaifu.primaryColor;
 
+    final hasNextLevel =
+        _completedLevelId != null && _completedLevelId! < allLevels.length;
+
+    final continueLabel = hasNextLevel ? 'Continue ♡' : 'To Map ♡';
+
     return Scaffold(
       body: AnimatedBackground(
         waifu: result.primaryWaifu,
         child: SafeArea(
-          child: Column(
-            children: [
-              const SizedBox(height: 20),
-
-              // ── Lottie / fallback ───────────────────────────────────────────
-              SizedBox(
-                    width: 160,
-                    height: 160,
-                    child: LottieBuilder.asset(
-                      lottieFile,
-                      repeat: playerWon,
-                      errorBuilder: (_, __, ___) => _ResultAnimation(
-                        playerWon: playerWon,
-                        isDraw: isDraw,
-                        color: resultColor,
-                      ),
-                    ),
-                  )
-                  .animate()
-                  .scale(
-                    begin: const Offset(0.5, 0.5),
-                    end: const Offset(1, 1),
-                    duration: const Duration(milliseconds: 500),
-                    curve: Curves.elasticOut,
-                  )
-                  .fadeIn(duration: const Duration(milliseconds: 300)),
-
-              // ── Result label ───────────────────────────────────────────────
-              Text(
-                    resultLabel,
-                    style: GoogleFonts.pacifico(
-                      color: resultColor,
-                      fontSize: 38,
-                      shadows: [
-                        Shadow(
-                          color: resultColor.withAlpha(100),
-                          blurRadius: 20,
-                        ),
-                      ],
-                    ),
-                  )
-                  .animate()
-                  .fadeIn(
-                    delay: const Duration(milliseconds: 300),
-                    duration: const Duration(milliseconds: 400),
-                  )
-                  .slideY(begin: 0.2, end: 0),
-
-              const SizedBox(height: 20),
-
-              // ── Waifu reaction ──────────────────────────────────────────────
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  WaifuPortrait(
-                    waifu: result.primaryWaifu,
-                    size: 80,
-                    glowing: true,
-                    speaking: true,
-                  ),
-                  const SizedBox(width: 16),
-                  Flexible(
-                    child: Container(
-                      constraints: const BoxConstraints(maxWidth: 220),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withAlpha(10),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: result.primaryWaifu.primaryColor.withAlpha(80),
-                        ),
-                      ),
-                      child: Text(
-                        result.currentDialogue.isNotEmpty
-                            ? result.currentDialogue
-                            : (playerWon
-                                  ? '${result.primaryWaifu.emoji} You are amazing!'
-                                  : '${result.primaryWaifu.emoji} Better luck next time!'),
-                        style: GoogleFonts.nunito(
-                          color: AppColors.textOnDark,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ).animate().fadeIn(
-                delay: const Duration(milliseconds: 500),
-                duration: const Duration(milliseconds: 400),
-              ),
-
-              const SizedBox(height: 24),
-
-              // ── Coins earned ────────────────────────────────────────────────
-              Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+          child: RepaintBoundary(
+            key: _captureKey,
+            child: Stack(
+              children: [
+                // ── Full-screen scrollable content ──────────────────────────
+                SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
                     children: [
-                      Text(
-                        '+$coinsEarned ',
-                        style: GoogleFonts.nunito(
-                          color: AppColors.gold,
-                          fontSize: 28,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      CoinDisplay(coins: coinsEarned, large: true),
-                    ],
-                  )
-                  .animate()
-                  .fadeIn(
-                    delay: const Duration(milliseconds: 700),
-                    duration: const Duration(milliseconds: 400),
-                  )
-                  .slideY(begin: 0.3, end: 0),
+                      const SizedBox(height: 16),
 
-              const SizedBox(height: 16),
-
-              // ── Score summary ───────────────────────────────────────────────
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 40),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white.withAlpha(6),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.white.withAlpha(20)),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _ScoreStat(
-                      label: 'You',
-                      value: '${result.playerScore}',
-                      color: const Color(0xFFFF8FAB),
-                    ),
-                    _ScoreStat(
-                      label: 'Draws',
-                      value: '${result.drawScore}',
-                      color: AppColors.secondary,
-                    ),
-                    _ScoreStat(
-                      label: result.primaryWaifu.name,
-                      value: '${result.aiScore}',
-                      color: result.primaryWaifu.primaryColor,
-                    ),
-                  ],
-                ),
-              ).animate().fadeIn(
-                delay: const Duration(milliseconds: 800),
-                duration: const Duration(milliseconds: 400),
-              ),
-
-              const Spacer(),
-
-              // ── Action buttons ──────────────────────────────────────────────
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 32,
-                  vertical: 20,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: KawaiiButton(
-                        label: 'Menu',
-                        onTap: () => context.go('/menu'),
-                        outlined: true,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: KawaiiButton(
-                        label: 'Play Again ♡',
-                        onTap: () => context.go(
-                          '/game/config',
-                          extra: GameSetupConfig(
-                            waifuId: result.primaryWaifu.id,
-                            secondWaifuId: result.secondaryWaifu?.id,
+                      // ── Top row: Map button + Share button ────────────────
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          // Map button
+                          GestureDetector(
+                            onTap: () => context.go('/menu'),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.08),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.2),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.map_outlined,
+                                    color: Colors.white70,
+                                    size: 16,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    'Map',
+                                    style: GoogleFonts.nunito(
+                                      color: Colors.white70,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
-                        ),
-                        color: result.primaryWaifu.primaryColor,
+
+                          // Share button
+                          GestureDetector(
+                            onTap: _isSharing
+                                ? null
+                                : () => _shareResult(context),
+                            child: Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: result.primaryWaifu.primaryColor
+                                    .withValues(alpha: 0.15),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: result.primaryWaifu.primaryColor
+                                      .withValues(alpha: 0.4),
+                                ),
+                              ),
+                              child: _isSharing
+                                  ? const Padding(
+                                      padding: EdgeInsets.all(10),
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white70,
+                                      ),
+                                    )
+                                  : const Icon(
+                                      Icons.share_rounded,
+                                      color: Colors.white70,
+                                      size: 20,
+                                    ),
+                            ),
+                          ),
+                        ],
+                      ).animate().fadeIn(
+                        duration: const Duration(milliseconds: 300),
                       ),
-                    ),
-                  ],
+
+                      const SizedBox(height: 20),
+
+                      // ── Lottie / fallback ────────────────────────────────
+                      SizedBox(
+                            width: 140,
+                            height: 140,
+                            child: LottieBuilder.asset(
+                              lottieFile,
+                              repeat: playerWon,
+                              errorBuilder: (_, __, ___) => _ResultAnimation(
+                                playerWon: playerWon,
+                                isDraw: isDraw,
+                                color: resultColor,
+                              ),
+                            ),
+                          )
+                          .animate()
+                          .scale(
+                            begin: const Offset(0.5, 0.5),
+                            end: const Offset(1, 1),
+                            duration: const Duration(milliseconds: 500),
+                            curve: Curves.elasticOut,
+                          )
+                          .fadeIn(duration: const Duration(milliseconds: 300)),
+
+                      const SizedBox(height: 8),
+
+                      // ── Result label ────────────────────────────────────
+                      Text(
+                            resultLabel,
+                            style: GoogleFonts.pacifico(
+                              color: resultColor,
+                              fontSize: 40,
+                              shadows: [
+                                Shadow(
+                                  color: resultColor.withValues(alpha: 0.5),
+                                  blurRadius: 24,
+                                ),
+                              ],
+                            ),
+                          )
+                          .animate()
+                          .fadeIn(
+                            delay: const Duration(milliseconds: 250),
+                            duration: const Duration(milliseconds: 400),
+                          )
+                          .slideY(begin: 0.2, end: 0),
+
+                      const SizedBox(height: 28),
+
+                      // ── Waifu full portrait + speech bubble ──────────────
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          // Large portrait
+                          WaifuPortrait(
+                            waifu: result.primaryWaifu,
+                            size: 110,
+                            glowing: true,
+                            speaking: true,
+                          ),
+                          const SizedBox(width: 14),
+                          // Speech bubble
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                                vertical: 14,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.08),
+                                borderRadius: const BorderRadius.only(
+                                  topLeft: Radius.circular(20),
+                                  topRight: Radius.circular(20),
+                                  bottomRight: Radius.circular(20),
+                                ),
+                                border: Border.all(
+                                  color: result.primaryWaifu.primaryColor
+                                      .withValues(alpha: 0.5),
+                                ),
+                              ),
+                              child: Text(
+                                result.currentDialogue.isNotEmpty
+                                    ? result.currentDialogue
+                                    : (playerWon
+                                          ? '${result.primaryWaifu.emoji} You\'re incredible! I\'ll get you next time... ♡'
+                                          : isDraw
+                                          ? '${result.primaryWaifu.emoji} A draw! We\'re perfectly matched~ ♡'
+                                          : '${result.primaryWaifu.emoji} Better luck next time! I\'ll be waiting ♡'),
+                                style: GoogleFonts.nunito(
+                                  color: AppColors.textOnDark,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  fontStyle: FontStyle.italic,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ).animate().fadeIn(
+                        delay: const Duration(milliseconds: 450),
+                        duration: const Duration(milliseconds: 400),
+                      ),
+
+                      const SizedBox(height: 28),
+
+                      // ── Coins reward ────────────────────────────────────
+                      Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: 12,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.gold.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(
+                                color: AppColors.gold.withValues(alpha: 0.3),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  '+ $coinsEarned',
+                                  style: GoogleFonts.nunito(
+                                    color: AppColors.gold,
+                                    fontSize: 30,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                CoinDisplay(coins: coinsEarned, large: true),
+                              ],
+                            ),
+                          )
+                          .animate()
+                          .fadeIn(
+                            delay: const Duration(milliseconds: 650),
+                            duration: const Duration(milliseconds: 400),
+                          )
+                          .slideY(begin: 0.3, end: 0),
+
+                      const SizedBox(height: 36),
+
+                      // ── Continue button ─────────────────────────────────
+                      SizedBox(
+                            width: double.infinity,
+                            child: KawaiiButton(
+                              label: continueLabel,
+                              onTap: () => _goToNextLevel(context),
+                              color: result.primaryWaifu.primaryColor,
+                            ),
+                          )
+                          .animate()
+                          .fadeIn(
+                            delay: const Duration(milliseconds: 800),
+                            duration: const Duration(milliseconds: 400),
+                          )
+                          .slideY(begin: 0.2, end: 0),
+
+                      const SizedBox(height: 32),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    );
-  }
-}
-
-class _ScoreStat extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color color;
-
-  const _ScoreStat({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          value,
-          style: GoogleFonts.nunito(
-            color: color,
-            fontSize: 28,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        Text(
-          label,
-          style: GoogleFonts.nunito(color: AppColors.textLight, fontSize: 12),
-        ),
-      ],
     );
   }
 }
