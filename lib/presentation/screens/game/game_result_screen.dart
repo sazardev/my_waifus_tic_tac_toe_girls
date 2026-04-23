@@ -131,11 +131,19 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
     final playerWon = result.phase == GamePhase.playerWon;
     final isDraw = result.phase == GamePhase.draw;
 
-    final coinsEarned = playerWon
+    final baseCoins = playerWon
         ? 10
         : isDraw
         ? 5
         : 2;
+
+    final streakMultiplier = (playerWon && result.winStreak >= 3)
+        ? 2.0
+        : (playerWon && result.winStreak == 2)
+        ? 1.5
+        : 1.0;
+
+    final coinsEarned = (baseCoins * streakMultiplier).round();
 
     final resultLabel = playerWon
         ? 'You Won! 🎉'
@@ -303,6 +311,59 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
                           )
                           .slideY(begin: 0.2, end: 0),
 
+                      const SizedBox(height: 8),
+
+                      // ── Streak badge ─────────────────────────────────────
+                      if (playerWon && result.winStreak >= 2)
+                        Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFF6B35).withAlpha(30),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: const Color(0xFFFF6B35).withAlpha(120),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Text(
+                                    '🔥',
+                                    style: TextStyle(fontSize: 16),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    '${result.winStreak} Win Streak!',
+                                    style: GoogleFonts.nunito(
+                                      color: const Color(0xFFFF6B35),
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                  if (streakMultiplier > 1.0) ...[
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      '×${streakMultiplier == 2.0 ? '2.0' : '1.5'}',
+                                      style: GoogleFonts.nunito(
+                                        color: const Color(0xFFFFD700),
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            )
+                            .animate()
+                            .fadeIn(
+                              delay: const Duration(milliseconds: 300),
+                              duration: const Duration(milliseconds: 400),
+                            )
+                            .slideY(begin: 0.2, end: 0),
+
                       const SizedBox(height: 28),
 
                       // ── Waifu full portrait + speech bubble ──────────────
@@ -385,6 +446,17 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
                                     fontWeight: FontWeight.w900,
                                   ),
                                 ),
+                                if (streakMultiplier > 1.0) ...[
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    '(×${streakMultiplier == 2.0 ? '2' : '1.5'})',
+                                    style: GoogleFonts.nunito(
+                                      color: const Color(0xFFFF6B35),
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
                                 const SizedBox(width: 8),
                                 CoinDisplay(coins: coinsEarned, large: true),
                               ],

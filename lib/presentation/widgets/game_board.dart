@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_config.dart';
 import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_state.dart';
 
 class GameBoardWidget extends StatelessWidget {
@@ -37,6 +38,13 @@ class GameBoardWidget extends StatelessWidget {
             waifu: gameState.primaryWaifu,
             isWinning: _isWinningCell(row, col),
             isTrick: gameState.trickRow == row && gameState.trickCol == col,
+            powerType: gameState.powerCells['${row}_$col'],
+            isPeek: gameState.peekRow == row && gameState.peekCol == col,
+            isOracle: gameState.oracleRow == row && gameState.oracleCol == col,
+            isSwapSelected:
+                gameState.swapFirstCell != null &&
+                gameState.swapFirstCell![0] == row &&
+                gameState.swapFirstCell![1] == col,
             onTap: () => onCellTap(row, col),
             cellSize: cellSize,
           );
@@ -57,6 +65,10 @@ class _BoardCell extends StatefulWidget {
   final dynamic waifu;
   final bool isWinning;
   final bool isTrick;
+  final PowerCellType? powerType;
+  final bool isPeek;
+  final bool isOracle;
+  final bool isSwapSelected;
   final VoidCallback onTap;
   final double cellSize;
 
@@ -65,6 +77,10 @@ class _BoardCell extends StatefulWidget {
     required this.waifu,
     required this.isWinning,
     required this.isTrick,
+    this.powerType,
+    this.isPeek = false,
+    this.isOracle = false,
+    this.isSwapSelected = false,
     required this.onTap,
     required this.cellSize,
   });
@@ -115,6 +131,15 @@ class _BoardCellState extends State<_BoardCell>
     if (widget.isWinning) {
       borderColor = const Color(0xFFFFD700);
       bgColor = const Color(0x33FFD700);
+    } else if (widget.isSwapSelected) {
+      borderColor = const Color(0xFFFFD700);
+      bgColor = const Color(0x22FFD700);
+    } else if (widget.isPeek) {
+      borderColor = const Color(0x994FC3F7);
+      bgColor = const Color(0x224FC3F7);
+    } else if (widget.isOracle) {
+      borderColor = const Color(0x9966C7A5);
+      bgColor = const Color(0x2266C7A5);
     } else if (widget.isTrick) {
       borderColor = primary;
       bgColor = primary.withAlpha(20);
@@ -154,13 +179,38 @@ class _BoardCellState extends State<_BoardCell>
     }
 
     return GestureDetector(
-      onTap: widget.value == null ? widget.onTap : null,
+      onTap: (widget.value == null && widget.powerType != PowerCellType.locked)
+          ? widget.onTap
+          : null,
       child: cellContent,
     );
   }
 
+  Widget _buildPowerIcon(PowerCellType type) {
+    final icon = switch (type) {
+      PowerCellType.bomb => '💣',
+      PowerCellType.star => '⭐',
+      PowerCellType.locked => '🔒',
+      PowerCellType.waifuFavor => '💕',
+    };
+    return Text(
+          icon,
+          style: TextStyle(
+            fontSize: (widget.cellSize * 0.35).clamp(14.0, 36.0),
+          ),
+        )
+        .animate(onPlay: (c) => c.repeat(reverse: true))
+        .scale(
+          begin: const Offset(0.85, 0.85),
+          end: const Offset(1.1, 1.1),
+          duration: const Duration(milliseconds: 900),
+        );
+  }
+
   Widget _buildSymbol(bool isPlayer, bool isAI, Color primary, Color accent) {
     if (!isPlayer && !isAI) {
+      // Show power cell icon for empty cells
+      if (widget.powerType != null) return _buildPowerIcon(widget.powerType!);
       return const SizedBox.shrink();
     }
 
@@ -189,12 +239,7 @@ class _BoardCellState extends State<_BoardCell>
           fontSize: iconSize,
           fontWeight: FontWeight.w900,
           color: primary,
-          shadows: [
-            Shadow(
-              color: primary.withAlpha(150),
-              blurRadius: 8,
-            ),
-          ],
+          shadows: [Shadow(color: primary.withAlpha(150), blurRadius: 8)],
         ),
       );
     }
@@ -205,4 +250,3 @@ class _BoardCellState extends State<_BoardCell>
     );
   }
 }
-

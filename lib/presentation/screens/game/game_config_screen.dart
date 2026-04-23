@@ -22,6 +22,7 @@ class GameConfigScreen extends StatefulWidget {
 class _GameConfigScreenState extends State<GameConfigScreen> {
   int _gridSize = 3;
   Difficulty _difficulty = Difficulty.normal;
+  bool _timerMode = false;
 
   @override
   Widget build(BuildContext context) {
@@ -252,6 +253,48 @@ class _GameConfigScreenState extends State<GameConfigScreen> {
                         delay: const Duration(milliseconds: 200),
                         duration: const Duration(milliseconds: 400),
                       ),
+
+                      const SizedBox(height: 20),
+
+                      // Timer Mode toggle
+                      _SectionCard(
+                        title: '⏱️ Turn Timer',
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '20 seconds per turn',
+                                  style: GoogleFonts.nunito(
+                                    color: AppColors.textOnDark,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                Text(
+                                  'Auto-moves when time runs out',
+                                  style: GoogleFonts.nunito(
+                                    color: AppColors.textLight,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Switch(
+                              value: _timerMode,
+                              onChanged: (v) => setState(() => _timerMode = v),
+                              activeThumbColor: primaryWaifu.primaryColor,
+                              activeTrackColor: primaryWaifu.primaryColor
+                                  .withAlpha(120),
+                            ),
+                          ],
+                        ),
+                      ).animate().fadeIn(
+                        delay: const Duration(milliseconds: 300),
+                        duration: const Duration(milliseconds: 400),
+                      ),
                     ],
                   ),
                 ),
@@ -270,6 +313,7 @@ class _GameConfigScreenState extends State<GameConfigScreen> {
                       gridSize: _gridSize,
                       difficulty: _difficulty,
                       mode: mode,
+                      timerMode: _timerMode,
                     ),
                   ),
                   color: primaryWaifu.primaryColor,

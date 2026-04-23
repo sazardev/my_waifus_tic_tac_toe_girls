@@ -10,7 +10,8 @@ const WaifuModel sakura = WaifuModel(
   accentColor: Color(0xFFFF4D77),
   portraitPath: 'assets/images/waifus/sakura/portrait.png',
   emoji: '🌸',
-  description: 'Sweet and shy, but secretly competitive. She blushes at everything.',
+  description:
+      'Sweet and shy, but secretly competitive. She blushes at everything.',
   dialogues: {
     DialogueTrigger.onGameStart: [
       'U-um... I hope you enjoy playing with me... (>///<)',
@@ -92,6 +93,16 @@ const WaifuModel sakura = WaifuModel(
       'Ehehe... I\'m enjoying just being here with you~',
       '...I really like playing with you, you know? *whispers*',
     ],
+    DialogueTrigger.onPowerActivate: [
+      'U-um... I\'ll use my power now...! Please look away while I peek...! >///<',
+      'My peek power...! I can see where she\'ll go~ Don\'t tell her I used it...',
+      'I-I peeked! The glowing cell is where she\'s going... please use it! *covers eyes*',
+      'Ehehe~ I used my special power just for you...! Is that okay? >///<',
+      'I activated it...! I know her next move! Follow the glow~! *nervous whisper*',
+      'P-power... activated! Use the highlighted cell! I believe in you... *fidgets*',
+      'I-I did it! My peek power is ready~ The pink cell... watch it! >///<',
+      'Using my power feels scary but... I did it for you~! ♡ *blushes deeply*',
+    ],
   },
 );
 
@@ -104,7 +115,8 @@ const WaifuModel yuki = WaifuModel(
   accentColor: Color(0xFF1A8FBF),
   portraitPath: 'assets/images/waifus/yuki/portrait.png',
   emoji: '❄️',
-  description: 'Cold on the outside, warm underneath. She\'ll never admit she likes you.',
+  description:
+      'Cold on the outside, warm underneath. She\'ll never admit she likes you.',
   dialogues: {
     DialogueTrigger.onGameStart: [
       'Hmph. Don\'t think this will be easy just because you\'re... you.',
@@ -186,6 +198,16 @@ const WaifuModel yuki = WaifuModel(
       '...You know I\'m right here, correct? Not that it matters.',
       'Hmph. *taps foot quietly*',
     ],
+    DialogueTrigger.onPowerActivate: [
+      'Hmph. Fine. I\'ll use it. ...Don\'t read into this.',
+      'Freeze is active. She won\'t get a turn. You\'re welcome. Not that I care.',
+      'I\'m freezing her next turn. Don\'t thank me. Just win, idiot.',
+      '...Power used. She skips. Now stop wasting moves, will you?',
+      'Tch. I activated it. Use this advantage before I change my mind.',
+      'Freeze activated. One less turn for her. Not that I\'m doing this for YOU.',
+      'Fine. She\'s frozen. Now make good use of it or I\'ll regret this. Hmph.',
+      '...I just used my power for you. Don\'t. Make. This. Awkward.',
+    ],
   },
 );
 
@@ -198,7 +220,8 @@ const WaifuModel hana = WaifuModel(
   accentColor: Color(0xFFFF5A1F),
   portraitPath: 'assets/images/waifus/hana/portrait.png',
   emoji: '🌺',
-  description: 'Bold, flirtatious, and dangerously charming. She knows exactly what she\'s doing.',
+  description:
+      'Bold, flirtatious, and dangerously charming. She knows exactly what she\'s doing.',
   dialogues: {
     DialogueTrigger.onGameStart: [
       'Ohoho~ It\'s your turn, handsome~ Make it a good one ♡',
@@ -280,6 +303,16 @@ const WaifuModel hana = WaifuModel(
       '*stretches* Let me know when you\'re ready~ I\'m not going anywhere ♡',
       'You\'re making me impatient in the best way~ ♡',
     ],
+    DialogueTrigger.onPowerActivate: [
+      'Ready for a little magic~? Swap activated, darling ♡ Pick two cells for me~',
+      'Swap is active~! Point at two cells... Hana\'ll handle the rest ♡',
+      'Mhm, I\'m helping you today~ Pick two cells and watch the magic ♡',
+      'Ahaha~ Time to mix things up a little~ Tap two cells for me ♡',
+      'Swap time, sweetheart~! Two cells, one touch from Hana... ♡',
+      'Oh~? Using my power? Smart choice ♡ Pick two cells and let me work ♡',
+      'Ready? Swap mode is ON~! Two cells... and just like that, everything changes ♡',
+      'Hana special~! ♡ Tap two cells and I\'ll rearrange the whole board just for you ♡',
+    ],
   },
 );
 
@@ -292,7 +325,8 @@ const WaifuModel miku = WaifuModel(
   accentColor: Color(0xFF28A06F),
   portraitPath: 'assets/images/waifus/miku/portrait.png',
   emoji: '🌿',
-  description: 'Overflowing with energy and positivity. She turns every moment into a celebration.',
+  description:
+      'Overflowing with energy and positivity. She turns every moment into a celebration.',
   dialogues: {
     DialogueTrigger.onGameStart: [
       'Yay~!! Let\'s PLAY!! I\'ve been SO excited for this!! (ノ◕ヮ◕)ノ*:・゚✧',
@@ -374,6 +408,16 @@ const WaifuModel miku = WaifuModel(
       'Every second of this game is the BEST second~!! ✧',
       'I love this!! I love this SO much~!! (*≧∀≦*)',
     ],
+    DialogueTrigger.onPowerActivate: [
+      'DOUBLE PLAY IS GO~!! TWO PIECES!! THIS IS SO COOL!! (/≧▽≦)/',
+      'YEAH YEAH YEAH!! Double play activated!! Two moves for the price of ONE!! ☆',
+      'MY POWER!! TWO TURNS IN A ROW!! THIS IS THE BEST DAY EVER!! (≧∀≦)',
+      'AAAH I\'M SO EXCITED!! Double turn!! Place two pieces!! GOOO!! ♪',
+      'Ehehe~!! Double play~!! Place one, then PLACE ANOTHER!! You got this!! ☆',
+      'POWER ACTIVATED!! DOUBLE MODE!! DON\'T WASTE IT!! (≧▽≦)/',
+      'MY SPECIAL POWER~!! TWO MOVES!! BEST POWER EVER!! *jumps in place* ♡',
+      'Oh oh oh~!! Double play~!! Place wisely twice~!! YOU CAN DO IT!! (/≧▽≦)/',
+    ],
   },
 );
 
@@ -386,7 +430,8 @@ const WaifuModel rei = WaifuModel(
   accentColor: Color(0xFF6B3FA0),
   portraitPath: 'assets/images/waifus/rei/portrait.png',
   emoji: '🌙',
-  description: 'Cryptic, calm, and unnervingly perceptive. She sees what others miss.',
+  description:
+      'Cryptic, calm, and unnervingly perceptive. She sees what others miss.',
   dialogues: {
     DialogueTrigger.onGameStart: [
       '...Your move, when you\'re ready.',
@@ -468,15 +513,21 @@ const WaifuModel rei = WaifuModel(
       '...*watches you intently*',
       'You\'re still here. ...Good.',
     ],
+    DialogueTrigger.onPowerActivate: [
+      '...Oracle. I\'ll show you the way. Follow the light.',
+      'The best move... is the one I\'m revealing now. Trust it.',
+      '...Your optimal path is illuminated. Choose wisely.',
+      'Oracle activated. The highlighted cell. No second-guessing.',
+      '...I see all possible futures. This cell leads to the one you want.',
+      'Follow the oracle. The answer was always there. You just needed me to show you.',
+      '...The path is clear now. Don\'t look away.',
+      '...I revealed the truth of the board for you. What you do with it... is yours.',
+    ],
   },
 );
 
 const List<WaifuModel> allWaifus = [sakura, yuki, hana, miku, rei];
 
 WaifuModel getWaifuById(int id) {
-  return allWaifus.firstWhere(
-    (w) => w.id == id,
-    orElse: () => sakura,
-  );
+  return allWaifus.firstWhere((w) => w.id == id, orElse: () => sakura);
 }
-

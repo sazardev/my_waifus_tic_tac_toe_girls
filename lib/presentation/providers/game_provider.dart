@@ -36,10 +36,20 @@ class GameNotifier extends Notifier<GameState?> {
     final storage = ref.read(storageProvider);
     final sessionId = storage.getNextSessionId();
 
+    // Preserve win streak across games in the same session
+    final prevStreak = state?.winStreak ?? 0;
+
     final startLine = dialogue.getDialogue(
       primaryWaifu,
       DialogueTrigger.onGameStart,
     );
+
+    final powerCells = GameEngine.generatePowerCells(
+      gridSize,
+      config.difficulty,
+      _rng,
+    );
+    final hasLockedCells = powerCells.values.contains(PowerCellType.locked);
 
     state = GameState(
       gridSize: gridSize,
@@ -55,6 +65,10 @@ class GameNotifier extends Notifier<GameState?> {
       activeWaifuId: primaryWaifu.id,
       dialogueLog: [startLine],
       sessionId: sessionId,
+      powerCells: powerCells,
+      lockedCellCountdown: hasLockedCells ? 3 : 0,
+      timerMode: config.timerMode,
+      winStreak: prevStreak,
     );
 
     _saveCurrentGame();
@@ -66,15 +80,52 @@ class GameNotifier extends Notifier<GameState?> {
     final s = state;
     if (s == null || !s.isPlayerTurn || s.phase != GamePhase.playing) return;
     if (s.board[row][col] != null) return;
+    if (s.isLockedCell(row, col)) return;
 
-    // Reward if player followed the waifu's trick suggestion
+    // Swap mode: route to selectSwapCell instead
+    if (s.swapModeActive) {
+      selectSwapCell(row, col);
+      return;
+    }
+
+    // Reward if player followed trick suggestion
     if (s.trickRow == row && s.trickCol == col) {
       ref.read(progressProvider.notifier).awardCoins(3);
     }
 
     final dialogue = ref.read(dialogueServiceProvider);
-    final newBoard = GameEngine.copyBoard(s.board);
+
+    // Save snapshot for undo
+    final prevBoard = GameEngine.copyBoard(s.board);
+
+    var newBoard = GameEngine.copyBoard(s.board);
     newBoard[row][col] = GameEngine.player;
+
+    // Apply power cell effects
+    final cellKey = '${row}_$col';
+    var newPowerCells = Map<String, PowerCellType>.from(s.powerCells);
+    bool aiGetsExtraTurn = false;
+
+    if (newPowerCells.containsKey(cellKey)) {
+      final type = newPowerCells.remove(cellKey)!;
+      switch (type) {
+        case PowerCellType.bomb:
+          newBoard = GameEngine.applyBombEffect(
+            newBoard,
+            row,
+            col,
+            s.gridSize,
+            GameEngine.player,
+          );
+        case PowerCellType.star:
+          ref.read(progressProvider.notifier).awardCoins(5);
+        case PowerCellType.waifuFavor:
+          ref.read(progressProvider.notifier).awardCoins(3);
+          aiGetsExtraTurn = true;
+        case PowerCellType.locked:
+          break; // unreachable — blocked above
+      }
+    }
 
     final winCells = GameEngine.checkWin(newBoard, s.gridSize, s.winLength);
     final isDraw = winCells == null && GameEngine.isDraw(newBoard, s.gridSize);
@@ -92,8 +143,10 @@ class GameNotifier extends Notifier<GameState?> {
         currentDialogue: line,
         dialogueLog: [...s.dialogueLog, line],
         clearTrick: true,
+        powerCells: newPowerCells,
+        previousBoard: prevBoard,
       );
-      _finishGame(won: false);
+      _finishGame(playerWon: true);
       return;
     }
 
@@ -106,12 +159,31 @@ class GameNotifier extends Notifier<GameState?> {
         currentDialogue: line,
         dialogueLog: [...s.dialogueLog, line],
         clearTrick: true,
+        powerCells: newPowerCells,
+        previousBoard: prevBoard,
       );
-      _finishGame(won: false, draw: true);
+      _finishGame(draw: true);
       return;
     }
 
-    // Game continues — show player-turn dialogue while transitioning to AI
+    // Double play: player moves again without AI turn
+    if (s.doublePlayActive) {
+      state = s.copyWith(
+        board: newBoard,
+        isPlayerTurn: true,
+        phase: GamePhase.playing,
+        doublePlayActive: false,
+        clearTrick: true,
+        clearOracle: true,
+        clearPeek: true,
+        powerCells: newPowerCells,
+        previousBoard: prevBoard,
+      );
+      _saveCurrentGame();
+      return;
+    }
+
+    // Normal: hand off to AI
     final turnLine = dialogue.getDialogue(
       s.primaryWaifu,
       DialogueTrigger.onPlayerTurn,
@@ -123,22 +195,100 @@ class GameNotifier extends Notifier<GameState?> {
       currentDialogue: turnLine,
       dialogueLog: [...s.dialogueLog, turnLine],
       clearTrick: true,
+      clearOracle: true,
+      clearPeek: true,
+      powerCells: newPowerCells,
+      previousBoard: prevBoard,
     );
     _saveCurrentGame();
 
     await Future.delayed(const Duration(milliseconds: 700));
-    await _doAIMove();
+    await _doAIMove(extraTurn: aiGetsExtraTurn);
+  }
+
+  // ── Swap Cell Selection ────────────────────────────────────────────────────
+
+  void selectSwapCell(int row, int col) {
+    final s = state;
+    if (s == null || !s.swapModeActive) return;
+
+    if (s.swapFirstCell == null) {
+      state = s.copyWith(swapFirstCell: [row, col]);
+      return;
+    }
+
+    final r1 = s.swapFirstCell![0];
+    final c1 = s.swapFirstCell![1];
+
+    // Same cell tapped again — deselect
+    if (r1 == row && c1 == col) {
+      state = s.copyWith(clearSwapFirstCell: true);
+      return;
+    }
+
+    final newBoard = GameEngine.copyBoard(s.board);
+    final temp = newBoard[r1][c1];
+    newBoard[r1][c1] = newBoard[row][col];
+    newBoard[row][col] = temp;
+
+    final dialogue = ref.read(dialogueServiceProvider);
+    final winCells = GameEngine.checkWin(newBoard, s.gridSize, s.winLength);
+
+    if (winCells != null) {
+      final line = dialogue.getDialogue(
+        s.primaryWaifu,
+        DialogueTrigger.onPlayerWin,
+      );
+      state = s.copyWith(
+        board: newBoard,
+        isPlayerTurn: false,
+        phase: GamePhase.playerWon,
+        winningCells: winCells,
+        currentDialogue: line,
+        dialogueLog: [...s.dialogueLog, line],
+        swapModeActive: false,
+        clearSwapFirstCell: true,
+      );
+      _finishGame(playerWon: true);
+      return;
+    }
+
+    final turnLine = dialogue.getDialogue(
+      s.primaryWaifu,
+      DialogueTrigger.onPlayerTurn,
+    );
+    state = s.copyWith(
+      board: newBoard,
+      isPlayerTurn: false,
+      phase: GamePhase.aiThinking,
+      currentDialogue: turnLine,
+      dialogueLog: [...s.dialogueLog, turnLine],
+      swapModeActive: false,
+      clearSwapFirstCell: true,
+    );
+    _saveCurrentGame();
+    Future.delayed(const Duration(milliseconds: 700), () => _doAIMove());
   }
 
   // ── AI Move ────────────────────────────────────────────────────────────────
 
-  Future<void> _doAIMove() async {
+  Future<void> _doAIMove({bool extraTurn = false}) async {
     final s = state;
     if (s == null || s.phase != GamePhase.aiThinking) return;
 
     final dialogue = ref.read(dialogueServiceProvider);
 
-    // Determine which waifu is "active" in duo mode
+    // Yuki freeze: AI skips its turn
+    if (s.aiSkipNextTurn) {
+      state = s.copyWith(
+        isPlayerTurn: true,
+        phase: GamePhase.playing,
+        aiSkipNextTurn: false,
+      );
+      return;
+    }
+
+    // Determine which waifu is speaking (duo mode alternates)
     final activeWaifu = (s.mode == GameMode.duo && s.secondaryWaifu != null)
         ? (s.activeWaifuId == s.primaryWaifu.id
               ? s.secondaryWaifu!
@@ -153,8 +303,41 @@ class GameNotifier extends Notifier<GameState?> {
       _rng,
     );
 
-    final newBoard = GameEngine.copyBoard(s.board);
+    var newBoard = GameEngine.copyBoard(s.board);
     newBoard[row][col] = GameEngine.ai;
+
+    // Apply power cell effects for AI
+    final cellKey = '${row}_$col';
+    var newPowerCells = Map<String, PowerCellType>.from(s.powerCells);
+
+    if (newPowerCells.containsKey(cellKey)) {
+      final type = newPowerCells.remove(cellKey)!;
+      switch (type) {
+        case PowerCellType.bomb:
+          newBoard = GameEngine.applyBombEffect(
+            newBoard,
+            row,
+            col,
+            s.gridSize,
+            GameEngine.ai,
+          );
+        case PowerCellType.waifuFavor:
+          // AI claimed waifuFavor → player gets bonus coins
+          ref.read(progressProvider.notifier).awardCoins(3);
+        case PowerCellType.star:
+        case PowerCellType.locked:
+          break;
+      }
+    }
+
+    // Decrement locked cell countdown
+    var newLockedCountdown = s.lockedCellCountdown;
+    if (s.lockedCellCountdown > 0) {
+      newLockedCountdown--;
+      if (newLockedCountdown == 0) {
+        newPowerCells.removeWhere((_, v) => v == PowerCellType.locked);
+      }
+    }
 
     final winCells = GameEngine.checkWin(newBoard, s.gridSize, s.winLength);
     final isDraw = winCells == null && GameEngine.isDraw(newBoard, s.gridSize);
@@ -168,8 +351,10 @@ class GameNotifier extends Notifier<GameState?> {
         currentDialogue: line,
         activeWaifuId: activeWaifu.id,
         dialogueLog: [...s.dialogueLog, line],
+        powerCells: newPowerCells,
+        lockedCellCountdown: newLockedCountdown,
       );
-      _finishGame(won: false, aiWon: true);
+      _finishGame(aiWon: true);
       return;
     }
 
@@ -181,14 +366,16 @@ class GameNotifier extends Notifier<GameState?> {
         currentDialogue: line,
         activeWaifuId: activeWaifu.id,
         dialogueLog: [...s.dialogueLog, line],
+        powerCells: newPowerCells,
+        lockedCellCountdown: newLockedCountdown,
       );
-      _finishGame(won: false, draw: true);
+      _finishGame(draw: true);
       return;
     }
 
-    // Maybe trigger trick mechanic
+    // Maybe show trick suggestion
     int? trickRow, trickCol;
-    bool shouldTrick =
+    final shouldTrick =
         s.difficulty != Difficulty.easy &&
         _rng.nextDouble() < _trickProbability;
     if (shouldTrick) {
@@ -219,15 +406,124 @@ class GameNotifier extends Notifier<GameState?> {
 
     state = s.copyWith(
       board: newBoard,
-      isPlayerTurn: true,
-      phase: GamePhase.playing,
+      isPlayerTurn: !extraTurn,
+      phase: extraTurn ? GamePhase.aiThinking : GamePhase.playing,
       trickRow: trickRow,
       trickCol: trickCol,
       currentDialogue: line,
       activeWaifuId: nextActiveId,
       dialogueLog: [...s.dialogueLog, line],
+      powerCells: newPowerCells,
+      lockedCellCountdown: newLockedCountdown,
     );
     _saveCurrentGame();
+
+    if (extraTurn) {
+      await Future.delayed(const Duration(milliseconds: 700));
+      await _doAIMove();
+    }
+  }
+
+  // ── Waifu Special Power ───────────────────────────────────────────────────
+
+  void activatePower() {
+    final s = state;
+    if (s == null || s.powerUsed || !s.isPlayerTurn || s.isGameOver) return;
+
+    final dialogue = ref.read(dialogueServiceProvider);
+    final line = dialogue.getDialogue(
+      s.primaryWaifu,
+      DialogueTrigger.onPowerActivate,
+    );
+
+    switch (s.primaryWaifu.id) {
+      case 0: // Sakura — Peek: show AI's planned next move
+        final (r, c) = GameEngine.getBestMove(
+          GameEngine.copyBoard(s.board),
+          s.gridSize,
+          s.winLength,
+          s.difficulty,
+          _rng,
+        );
+        state = s.copyWith(
+          powerUsed: true,
+          peekRow: r,
+          peekCol: c,
+          currentDialogue: line,
+          dialogueLog: [...s.dialogueLog, line],
+        );
+
+      case 1: // Yuki — Freeze: AI skips next turn
+        state = s.copyWith(
+          powerUsed: true,
+          aiSkipNextTurn: true,
+          currentDialogue: line,
+          dialogueLog: [...s.dialogueLog, line],
+        );
+
+      case 2: // Hana — Swap: enter swap mode
+        state = s.copyWith(
+          powerUsed: true,
+          swapModeActive: true,
+          currentDialogue: line,
+          dialogueLog: [...s.dialogueLog, line],
+        );
+
+      case 3: // Miku — Double Play: player gets two consecutive moves
+        state = s.copyWith(
+          powerUsed: true,
+          doublePlayActive: true,
+          currentDialogue: line,
+          dialogueLog: [...s.dialogueLog, line],
+        );
+
+      case 4: // Rei — Oracle: show player's best move
+        final (r, c) = GameEngine.getBestPlayerMove(
+          GameEngine.copyBoard(s.board),
+          s.gridSize,
+          s.winLength,
+          _rng,
+        );
+        state = s.copyWith(
+          powerUsed: true,
+          oracleRow: r,
+          oracleCol: c,
+          currentDialogue: line,
+          dialogueLog: [...s.dialogueLog, line],
+        );
+
+      default:
+        state = s.copyWith(
+          powerUsed: true,
+          currentDialogue: line,
+          dialogueLog: [...s.dialogueLog, line],
+        );
+    }
+  }
+
+  // ── Undo Move ──────────────────────────────────────────────────────────────
+
+  Future<void> undoMove() async {
+    final s = state;
+    if (s == null ||
+        s.undoUsed ||
+        s.previousBoard == null ||
+        !s.isPlayerTurn ||
+        s.phase != GamePhase.playing) {
+      return;
+    }
+
+    final spent = await ref.read(progressProvider.notifier).spendCoins(5);
+    if (!spent) return;
+
+    state = s.copyWith(
+      board: GameEngine.copyBoard(s.previousBoard!),
+      undoUsed: true,
+      clearPreviousBoard: true,
+      clearTrick: true,
+      clearOracle: true,
+      clearPeek: true,
+    );
   }
 
   // ── Idle Dialogue ──────────────────────────────────────────────────────────
@@ -263,17 +559,40 @@ class GameNotifier extends Notifier<GameState?> {
     });
   }
 
-  void _finishGame({required bool won, bool draw = false, bool aiWon = false}) {
+  void _finishGame({
+    bool playerWon = false,
+    bool draw = false,
+    bool aiWon = false,
+  }) {
     final s = state;
     if (s == null) return;
     final storage = ref.read(storageProvider);
     storage.clearCurrentGame();
 
-    final coins = won ? 10 : (draw ? 5 : 2);
     final progressNotifier = ref.read(progressProvider.notifier);
 
-    // Record stats for both waifus in duo mode
-    if (won) {
+    // Update win streak
+    final newStreak = playerWon
+        ? s.winStreak + 1
+        : (draw ? s.winStreak : 0); // draw preserves streak, loss resets
+
+    // Apply streak multiplier to coins
+    final baseCoins = playerWon ? 10 : (draw ? 5 : 2);
+    double multiplier = 1.0;
+    if (playerWon && newStreak >= 3) {
+      multiplier = 2.0;
+    } else if (playerWon && newStreak == 2) {
+      multiplier = 1.5;
+    }
+    final finalCoins = (baseCoins * multiplier).round();
+
+    // Persist updated streak into state so result screen can read it
+    if (newStreak != s.winStreak) {
+      state = state?.copyWith(winStreak: newStreak);
+    }
+
+    // Record stats
+    if (playerWon) {
       progressNotifier.recordWin(s.primaryWaifu.id);
     } else if (draw) {
       progressNotifier.recordDraw(s.primaryWaifu.id);
@@ -281,7 +600,7 @@ class GameNotifier extends Notifier<GameState?> {
       progressNotifier.recordLoss(s.primaryWaifu.id);
     }
     if (s.secondaryWaifu != null) {
-      if (won) {
+      if (playerWon) {
         progressNotifier.recordWin(s.secondaryWaifu!.id);
       } else if (draw) {
         progressNotifier.recordDraw(s.secondaryWaifu!.id);
@@ -290,7 +609,7 @@ class GameNotifier extends Notifier<GameState?> {
       }
     }
 
-    progressNotifier.awardCoins(coins);
+    progressNotifier.awardCoins(finalCoins);
 
     // Save session to history
     final session = GameSessionData(
@@ -299,10 +618,10 @@ class GameNotifier extends Notifier<GameState?> {
       secondWaifuId: s.secondaryWaifu?.id,
       gridSize: s.gridSize,
       difficulty: s.difficulty.name,
-      playerWon: won,
+      playerWon: playerWon,
       draw: draw,
       timestamp: DateTime.now(),
-      coinsEarned: coins,
+      coinsEarned: finalCoins,
       dialogueLog: s.dialogueLog,
     );
     storage.addGameSession(session);

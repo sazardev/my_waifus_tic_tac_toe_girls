@@ -71,6 +71,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     _resetIdleTimer();
     await ref.read(gameProvider.notifier).playerMove(row, col);
 
+    // Re-read state after playerMove (includes _finishGame streak update)
     final s = ref.read(gameProvider);
     if (s != null && s.isGameOver) {
       if (hasVibration) {
@@ -81,7 +82,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         }
       }
       await Future.delayed(const Duration(milliseconds: 1600));
-      if (mounted) context.go('/game/result', extra: s);
+      final finalState = ref.read(gameProvider);
+      if (mounted && finalState != null)
+        context.go('/game/result', extra: finalState);
     }
   }
 
@@ -135,7 +138,57 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                             color: AppColors.textOnDark,
                           ),
                         ),
+                        // Undo button
+                        if (!gameState.isGameOver &&
+                            gameState.previousBoard != null &&
+                            !gameState.undoUsed &&
+                            gameState.isPlayerTurn)
+                          Tooltip(
+                            message: 'Undo last move (-5 🪙)',
+                            child: IconButton(
+                              onPressed: () =>
+                                  ref.read(gameProvider.notifier).undoMove(),
+                              icon: const Icon(
+                                Icons.undo_rounded,
+                                color: AppColors.textOnDark,
+                                size: 22,
+                              ),
+                            ),
+                          ),
                         Expanded(child: _ScoreBoard(gameState: gameState)),
+                        // Streak badge
+                        if (gameState.winStreak >= 2)
+                          Container(
+                            margin: const EdgeInsets.only(right: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFF6B35).withAlpha(40),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: const Color(0xFFFF6B35).withAlpha(120),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Text(
+                                  '🔥',
+                                  style: TextStyle(fontSize: 12),
+                                ),
+                                Text(
+                                  '×${gameState.winStreak}',
+                                  style: GoogleFonts.nunito(
+                                    color: const Color(0xFFFF6B35),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         CoinDisplay(coins: coins),
                       ],
                     ),
@@ -175,9 +228,80 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                               ),
                           ],
                         ),
+                        const Spacer(),
+                        // Power button
+                        if (!gameState.isGameOver)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 16),
+                            child: _PowerButton(
+                              waifu: gameState.primaryWaifu,
+                              used: gameState.powerUsed,
+                              active:
+                                  gameState.isPlayerTurn &&
+                                  !gameState.isAIThinking &&
+                                  !_dialogueTyping,
+                              onTap: () => ref
+                                  .read(gameProvider.notifier)
+                                  .activatePower(),
+                            ),
+                          ),
                       ],
                     ),
                   ),
+
+                  // ── Turn timer ─────────────────────────────────────────────
+                  if (gameState.timerMode && !gameState.isGameOver)
+                    _TurnTimer(
+                      key: ValueKey(gameState.isPlayerTurn),
+                      seconds: 20,
+                      color: gameState.primaryWaifu.primaryColor,
+                      active: gameState.isPlayerTurn && !gameState.isAIThinking,
+                      onTimeUp: () {
+                        final gs = ref.read(gameProvider);
+                        if (gs == null || !gs.isPlayerTurn || gs.isGameOver) {
+                          return;
+                        }
+                        final empty = <(int, int)>[];
+                        for (int r = 0; r < gs.gridSize; r++) {
+                          for (int c = 0; c < gs.gridSize; c++) {
+                            if (gs.board[r][c] == null &&
+                                !gs.isLockedCell(r, c)) {
+                              empty.add((r, c));
+                            }
+                          }
+                        }
+                        if (empty.isEmpty) return;
+                        final pick =
+                            empty[DateTime.now().millisecondsSinceEpoch %
+                                empty.length];
+                        _onCellTap(pick.$1, pick.$2);
+                      },
+                    ),
+
+                  // ── Swap mode banner ───────────────────────────────────────
+                  if (gameState.swapModeActive)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      color: gameState.primaryWaifu.primaryColor.withAlpha(30),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text('♻️', style: TextStyle(fontSize: 14)),
+                          const SizedBox(width: 6),
+                          Text(
+                            gameState.swapFirstCell == null
+                                ? 'Swap Mode — Tap first cell'
+                                : 'Now tap second cell to swap!',
+                            style: GoogleFonts.nunito(
+                              color: gameState.primaryWaifu.primaryColor,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
 
                   // ── Game board ─────────────────────────────────────────────────
                   Expanded(
@@ -187,8 +311,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                         child: GameBoardWidget(
                           gameState: gameState,
                           onCellTap: (r, c) {
-                            if (!gameState.isAIThinking && !_dialogueTyping)
+                            if (!gameState.isAIThinking && !_dialogueTyping) {
                               _onCellTap(r, c);
+                            }
                           },
                         ),
                       ),
@@ -411,5 +536,179 @@ class _TrickRewardBadge extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+// ── Turn Timer ────────────────────────────────────────────────────────────────
+
+class _TurnTimer extends StatefulWidget {
+  final int seconds;
+  final Color color;
+  final VoidCallback onTimeUp;
+  final bool active;
+
+  const _TurnTimer({
+    super.key,
+    required this.seconds,
+    required this.color,
+    required this.onTimeUp,
+    required this.active,
+  });
+
+  @override
+  State<_TurnTimer> createState() => _TurnTimerState();
+}
+
+class _TurnTimerState extends State<_TurnTimer> {
+  late int _remaining;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _remaining = widget.seconds;
+    if (widget.active) _startTimer();
+  }
+
+  @override
+  void didUpdateWidget(_TurnTimer old) {
+    super.didUpdateWidget(old);
+    if (widget.active != old.active) {
+      if (widget.active) {
+        _remaining = widget.seconds;
+        _startTimer();
+      } else {
+        _timer?.cancel();
+      }
+    }
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
+      setState(() => _remaining--);
+      if (_remaining <= 0) {
+        t.cancel();
+        widget.onTimeUp();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final frac = (_remaining / widget.seconds).clamp(0.0, 1.0);
+    final barColor = frac > 0.4
+        ? widget.color
+        : (frac > 0.2 ? Colors.orange : Colors.red);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+      child: Row(
+        children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: frac,
+                minHeight: 6,
+                backgroundColor: Colors.white.withAlpha(20),
+                valueColor: AlwaysStoppedAnimation<Color>(barColor),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            '$_remaining',
+            style: GoogleFonts.nunito(
+              color: barColor,
+              fontSize: 13,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          Text(
+            ' s',
+            style: GoogleFonts.nunito(color: AppColors.textLight, fontSize: 11),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Power Button ──────────────────────────────────────────────────────────────
+
+class _PowerButton extends StatelessWidget {
+  final dynamic waifu;
+  final bool used;
+  final bool active;
+  final VoidCallback onTap;
+
+  const _PowerButton({
+    required this.waifu,
+    required this.used,
+    required this.active,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = waifu.primaryColor as Color;
+    final enabled = !used && active;
+
+    return GestureDetector(
+      onTap: enabled ? onTap : null,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: enabled ? color.withAlpha(40) : Colors.white.withAlpha(10),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: enabled ? color.withAlpha(180) : Colors.white.withAlpha(30),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(waifu.emoji as String, style: const TextStyle(fontSize: 16)),
+            const SizedBox(width: 4),
+            Text(
+              used ? 'Used' : _powerName(waifu.id as int),
+              style: GoogleFonts.nunito(
+                color: enabled ? color : AppColors.textLight,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _powerName(int waifuId) {
+    switch (waifuId) {
+      case 0:
+        return 'Peek ✨';
+      case 1:
+        return 'Freeze ❄️';
+      case 2:
+        return 'Swap ♻️';
+      case 3:
+        return 'Double ♡♡';
+      case 4:
+        return 'Oracle 🔮';
+      default:
+        return 'Power ✨';
+    }
   }
 }

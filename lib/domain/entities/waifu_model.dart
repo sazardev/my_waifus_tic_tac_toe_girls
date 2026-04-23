@@ -11,6 +11,7 @@ enum DialogueTrigger {
   onDraw,
   onTrick,
   onIdle,
+  onPowerActivate,
 }
 
 class WaifuModel {
@@ -38,4 +39,3 @@ class WaifuModel {
     required this.description,
   });
 }
-

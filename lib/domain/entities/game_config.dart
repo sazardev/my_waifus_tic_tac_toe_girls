@@ -1,3 +1,5 @@
+enum PowerCellType { bomb, star, locked, waifuFavor }
+
 enum Difficulty { easy, normal, hard }
 
 enum GameMode { solo, duo }
@@ -10,6 +12,7 @@ class GameConfig {
   final int gridSize;
   final Difficulty difficulty;
   final GameMode mode;
+  final bool timerMode;
 
   const GameConfig({
     required this.waifuId,
@@ -17,6 +20,7 @@ class GameConfig {
     required this.gridSize,
     required this.difficulty,
     required this.mode,
+    this.timerMode = false,
   });
 }
 
@@ -26,4 +30,3 @@ class GameSetupConfig {
 
   const GameSetupConfig({required this.waifuId, this.secondWaifuId});
 }
-
