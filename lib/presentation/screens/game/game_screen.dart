@@ -28,6 +28,8 @@ class GameScreen extends ConsumerStatefulWidget {
 
 class _GameScreenState extends ConsumerState<GameScreen> {
   Timer? _idleTimer;
+  bool _dialogueTyping = false;
+  int _trickRewardCoins = 0;
 
   @override
   void initState() {
@@ -56,6 +58,12 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   }
 
   Future<void> _onCellTap(int row, int col) async {
+    // Detect trick cell BEFORE the move clears it
+    final gs = ref.read(gameProvider);
+    if (gs?.trickRow == row && gs?.trickCol == col) {
+      setState(() => _trickRewardCoins = 3);
+    }
+
     final hasVibration = (await Vibration.hasVibrator()) == true;
     if (hasVibration) {
       Vibration.vibrate(duration: 30, amplitude: 80);
@@ -83,6 +91,15 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     final progressAsync = ref.watch(progressProvider);
     final coins = progressAsync.value?.coins ?? 0;
 
+    // Block input while dialogue is typing
+    ref.listen<GameState?>(gameProvider, (prev, next) {
+      if (next != null &&
+          prev?.currentDialogue != next.currentDialogue &&
+          next.currentDialogue.isNotEmpty) {
+        if (mounted) setState(() => _dialogueTyping = true);
+      }
+    });
+
     if (gameState == null) {
       return const Scaffold(
         backgroundColor: Color(0xFF1A0A15),
@@ -96,93 +113,124 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       body: AnimatedBackground(
         waifu: gameState.primaryWaifu,
         child: SafeArea(
-          child: Column(
+          child: Stack(
             children: [
-              // ── Top bar ────────────────────────────────────────────────────
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                child: Row(
-                  children: [
-                    IconButton(
-                      onPressed: () {
-                        ref.read(gameProvider.notifier).clearGame();
-                        context.go('/menu');
-                      },
-                      icon: const Icon(
-                        Icons.close_rounded,
-                        color: AppColors.textOnDark,
-                      ),
+              Column(
+                children: [
+                  // ── Top bar ────────────────────────────────────────────────────
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
                     ),
-                    Expanded(child: _ScoreBoard(gameState: gameState)),
-                    CoinDisplay(coins: coins),
-                  ],
-                ),
-              ),
-
-              // ── Waifu portrait + thinking indicator ────────────────────────
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    WaifuPortrait(
-                      waifu: gameState.primaryWaifu,
-                      size: 72,
-                      glowing: gameState.isAIThinking,
-                      speaking: !gameState.isAIThinking,
-                    ),
-                    if (gameState.secondaryWaifu != null) ...[
-                      const SizedBox(width: 12),
-                      WaifuPortrait(
-                        waifu: gameState.secondaryWaifu!,
-                        size: 56,
-                        glowing:
-                            gameState.isAIThinking &&
-                            gameState.activeWaifuId ==
-                                gameState.secondaryWaifu!.id,
-                      ),
-                    ],
-                    const SizedBox(width: 16),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Row(
                       children: [
-                        _TurnBadge(gameState: gameState),
-                        if (gameState.isAIThinking)
-                          _ThinkingDots().animate().fadeIn(
-                            duration: const Duration(milliseconds: 200),
+                        IconButton(
+                          onPressed: () {
+                            ref.read(gameProvider.notifier).clearGame();
+                            context.go('/menu');
+                          },
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            color: AppColors.textOnDark,
                           ),
+                        ),
+                        Expanded(child: _ScoreBoard(gameState: gameState)),
+                        CoinDisplay(coins: coins),
                       ],
                     ),
-                  ],
-                ),
-              ),
+                  ),
 
-              // ── Game board ─────────────────────────────────────────────────
-              Expanded(
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: GameBoardWidget(
-                      gameState: gameState,
-                      onCellTap: (r, c) {
-                        if (!gameState.isAIThinking) _onCellTap(r, c);
-                      },
+                  // ── Waifu portrait + thinking indicator ────────────────────────
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        WaifuPortrait(
+                          waifu: gameState.primaryWaifu,
+                          size: 72,
+                          glowing: gameState.isAIThinking,
+                          speaking: !gameState.isAIThinking,
+                        ),
+                        if (gameState.secondaryWaifu != null) ...[
+                          const SizedBox(width: 12),
+                          WaifuPortrait(
+                            waifu: gameState.secondaryWaifu!,
+                            size: 56,
+                            glowing:
+                                gameState.isAIThinking &&
+                                gameState.activeWaifuId ==
+                                    gameState.secondaryWaifu!.id,
+                          ),
+                        ],
+                        const SizedBox(width: 16),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _TurnBadge(gameState: gameState),
+                            if (gameState.isAIThinking)
+                              _ThinkingDots().animate().fadeIn(
+                                duration: const Duration(milliseconds: 200),
+                              ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ),
 
-              // ── Dialogue bubble ────────────────────────────────────────────
-              if (gameState.currentDialogue.isNotEmpty)
-                DialogueBubble(
-                  key: ValueKey(gameState.currentDialogue),
-                  waifu: gameState.activeWaifuId == gameState.primaryWaifu.id
-                      ? gameState.primaryWaifu
-                      : (gameState.secondaryWaifu ?? gameState.primaryWaifu),
-                  text: gameState.currentDialogue,
+                  // ── Game board ─────────────────────────────────────────────────
+                  Expanded(
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: GameBoardWidget(
+                          gameState: gameState,
+                          onCellTap: (r, c) {
+                            if (!gameState.isAIThinking && !_dialogueTyping)
+                              _onCellTap(r, c);
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // ── Dialogue bubble ────────────────────────────────────────────
+                  if (gameState.currentDialogue.isNotEmpty)
+                    DialogueBubble(
+                      key: ValueKey(gameState.currentDialogue),
+                      waifu:
+                          gameState.activeWaifuId == gameState.primaryWaifu.id
+                          ? gameState.primaryWaifu
+                          : (gameState.secondaryWaifu ??
+                                gameState.primaryWaifu),
+                      text: gameState.currentDialogue,
+                      onDone: () {
+                        if (mounted) setState(() => _dialogueTyping = false);
+                      },
+                    ),
+                ],
+              ),
+              // ── Trick reward badge ─────────────────────────────────────────
+              if (_trickRewardCoins > 0)
+                Positioned(
+                  top: 56,
+                  right: 16,
+                  child: _TrickRewardBadge(coins: _trickRewardCoins)
+                      .animate(
+                        onComplete: (_) {
+                          if (mounted) setState(() => _trickRewardCoins = 0);
+                        },
+                      )
+                      .fadeIn(duration: const Duration(milliseconds: 200))
+                      .moveY(
+                        begin: 0,
+                        end: -30,
+                        duration: const Duration(milliseconds: 1200),
+                        curve: Curves.easeOut,
+                      )
+                      .then(delay: const Duration(milliseconds: 100))
+                      .fadeOut(duration: const Duration(milliseconds: 300)),
                 ),
             ],
           ),
@@ -323,6 +371,44 @@ class _ThinkingDots extends StatelessWidget {
                   .fadeIn(duration: const Duration(milliseconds: 300))
                   .fadeOut(duration: const Duration(milliseconds: 300)),
         ),
+      ),
+    );
+  }
+}
+
+class _TrickRewardBadge extends StatelessWidget {
+  final int coins;
+  const _TrickRewardBadge({required this.coins});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFD700),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.amber.withValues(alpha: 0.55),
+            blurRadius: 10,
+            spreadRadius: 1,
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('🪙', style: TextStyle(fontSize: 18)),
+          const SizedBox(width: 5),
+          Text(
+            '+$coins',
+            style: GoogleFonts.nunito(
+              color: Colors.black,
+              fontSize: 15,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ],
       ),
     );
   }

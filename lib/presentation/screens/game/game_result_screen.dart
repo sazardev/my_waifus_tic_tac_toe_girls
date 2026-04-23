@@ -51,6 +51,35 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
   }
 
   void _goToNextLevel(BuildContext context) {
+    final result = widget.result;
+    final isDraw = result.phase == GamePhase.draw;
+
+    // On draw: replay the same level/config
+    if (isDraw) {
+      final completedId = _completedLevelId;
+      if (completedId != null) {
+        final sameLevel = allLevels.firstWhere(
+          (l) => l.id == completedId,
+          orElse: () => allLevels.first,
+        );
+        ref.read(currentStoryLevelProvider.notifier).set(sameLevel.id);
+        context.go('/game/play', extra: sameLevel.toGameConfig());
+      } else {
+        // Free-play draw: replay with same config
+        context.go(
+          '/game/play',
+          extra: GameConfig(
+            waifuId: result.primaryWaifu.id,
+            secondWaifuId: result.secondaryWaifu?.id,
+            gridSize: result.gridSize,
+            difficulty: result.difficulty,
+            mode: result.mode,
+          ),
+        );
+      }
+      return;
+    }
+
     final completedId = _completedLevelId;
     if (completedId != null && completedId < allLevels.length) {
       final nextLevel = allLevels.firstWhere(
@@ -127,7 +156,11 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
     final hasNextLevel =
         _completedLevelId != null && _completedLevelId! < allLevels.length;
 
-    final continueLabel = hasNextLevel ? 'Continue ♡' : 'To Map ♡';
+    final continueLabel = isDraw
+        ? 'Retry ↺'
+        : hasNextLevel
+        ? 'Continue ♡'
+        : 'To Map ♡';
 
     return Scaffold(
       body: AnimatedBackground(

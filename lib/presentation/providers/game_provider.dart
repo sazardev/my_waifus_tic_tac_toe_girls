@@ -10,7 +10,9 @@ import 'package:my_waifus_tic_tac_toe_girls/domain/services/game_engine.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/progress_provider.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/storage_provider.dart';
 
-final gameProvider = NotifierProvider<GameNotifier, GameState?>(GameNotifier.new);
+final gameProvider = NotifierProvider<GameNotifier, GameState?>(
+  GameNotifier.new,
+);
 
 class GameNotifier extends Notifier<GameState?> {
   final Random _rng = Random();
@@ -26,14 +28,18 @@ class GameNotifier extends Notifier<GameState?> {
     dialogue.reset();
 
     final primaryWaifu = getWaifuById(config.waifuId);
-    final secondaryWaifu =
-        config.secondWaifuId != null ? getWaifuById(config.secondWaifuId!) : null;
+    final secondaryWaifu = config.secondWaifuId != null
+        ? getWaifuById(config.secondWaifuId!)
+        : null;
     final gridSize = config.gridSize;
     final winLength = GameState.winLengthForGrid(gridSize);
     final storage = ref.read(storageProvider);
     final sessionId = storage.getNextSessionId();
 
-    final startLine = dialogue.getDialogue(primaryWaifu, DialogueTrigger.onGameStart);
+    final startLine = dialogue.getDialogue(
+      primaryWaifu,
+      DialogueTrigger.onGameStart,
+    );
 
     state = GameState(
       gridSize: gridSize,
@@ -61,6 +67,11 @@ class GameNotifier extends Notifier<GameState?> {
     if (s == null || !s.isPlayerTurn || s.phase != GamePhase.playing) return;
     if (s.board[row][col] != null) return;
 
+    // Reward if player followed the waifu's trick suggestion
+    if (s.trickRow == row && s.trickCol == col) {
+      ref.read(progressProvider.notifier).awardCoins(3);
+    }
+
     final dialogue = ref.read(dialogueServiceProvider);
     final newBoard = GameEngine.copyBoard(s.board);
     newBoard[row][col] = GameEngine.player;
@@ -69,7 +80,10 @@ class GameNotifier extends Notifier<GameState?> {
     final isDraw = winCells == null && GameEngine.isDraw(newBoard, s.gridSize);
 
     if (winCells != null) {
-      final line = dialogue.getDialogue(s.primaryWaifu, DialogueTrigger.onPlayerWin);
+      final line = dialogue.getDialogue(
+        s.primaryWaifu,
+        DialogueTrigger.onPlayerWin,
+      );
       state = s.copyWith(
         board: newBoard,
         isPlayerTurn: false,
@@ -98,7 +112,10 @@ class GameNotifier extends Notifier<GameState?> {
     }
 
     // Game continues — show player-turn dialogue while transitioning to AI
-    final turnLine = dialogue.getDialogue(s.primaryWaifu, DialogueTrigger.onPlayerTurn);
+    final turnLine = dialogue.getDialogue(
+      s.primaryWaifu,
+      DialogueTrigger.onPlayerTurn,
+    );
     state = s.copyWith(
       board: newBoard,
       isPlayerTurn: false,
@@ -124,12 +141,17 @@ class GameNotifier extends Notifier<GameState?> {
     // Determine which waifu is "active" in duo mode
     final activeWaifu = (s.mode == GameMode.duo && s.secondaryWaifu != null)
         ? (s.activeWaifuId == s.primaryWaifu.id
-            ? s.secondaryWaifu!
-            : s.primaryWaifu)
+              ? s.secondaryWaifu!
+              : s.primaryWaifu)
         : s.primaryWaifu;
 
-    final (row, col) =
-        GameEngine.getBestMove(s.board, s.gridSize, s.winLength, s.difficulty, _rng);
+    final (row, col) = GameEngine.getBestMove(
+      s.board,
+      s.gridSize,
+      s.winLength,
+      s.difficulty,
+      _rng,
+    );
 
     final newBoard = GameEngine.copyBoard(s.board);
     newBoard[row][col] = GameEngine.ai;
@@ -166,11 +188,16 @@ class GameNotifier extends Notifier<GameState?> {
 
     // Maybe trigger trick mechanic
     int? trickRow, trickCol;
-    bool shouldTrick = s.difficulty != Difficulty.easy &&
+    bool shouldTrick =
+        s.difficulty != Difficulty.easy &&
         _rng.nextDouble() < _trickProbability;
     if (shouldTrick) {
-      final trick =
-          GameEngine.getTrickMove(newBoard, s.gridSize, s.winLength, _rng);
+      final trick = GameEngine.getTrickMove(
+        newBoard,
+        s.gridSize,
+        s.winLength,
+        _rng,
+      );
       if (trick != null) {
         trickRow = trick.$1;
         trickCol = trick.$2;
@@ -186,8 +213,8 @@ class GameNotifier extends Notifier<GameState?> {
 
     final nextActiveId = (s.mode == GameMode.duo && s.secondaryWaifu != null)
         ? (activeWaifu.id == s.primaryWaifu.id
-            ? s.secondaryWaifu!.id
-            : s.primaryWaifu.id)
+              ? s.secondaryWaifu!.id
+              : s.primaryWaifu.id)
         : s.primaryWaifu.id;
 
     state = s.copyWith(
@@ -236,11 +263,7 @@ class GameNotifier extends Notifier<GameState?> {
     });
   }
 
-  void _finishGame({
-    required bool won,
-    bool draw = false,
-    bool aiWon = false,
-  }) {
+  void _finishGame({required bool won, bool draw = false, bool aiWon = false}) {
     final s = state;
     if (s == null) return;
     final storage = ref.read(storageProvider);
@@ -296,15 +319,20 @@ class GameNotifier extends Notifier<GameState?> {
     final storage = ref.read(storageProvider);
     final saved = storage.getCurrentGame();
     if (saved == null) return;
-    initGame(GameConfig(
-      waifuId: saved['waifuId'] as int,
-      secondWaifuId: saved['secondWaifuId'] as int?,
-      gridSize: saved['gridSize'] as int,
-      difficulty: Difficulty.values.firstWhere(
-          (d) => d.name == saved['difficulty'], orElse: () => Difficulty.normal),
-      mode: GameMode.values.firstWhere((m) => m.name == saved['mode'],
-          orElse: () => GameMode.solo),
-    ));
+    initGame(
+      GameConfig(
+        waifuId: saved['waifuId'] as int,
+        secondWaifuId: saved['secondWaifuId'] as int?,
+        gridSize: saved['gridSize'] as int,
+        difficulty: Difficulty.values.firstWhere(
+          (d) => d.name == saved['difficulty'],
+          orElse: () => Difficulty.normal,
+        ),
+        mode: GameMode.values.firstWhere(
+          (m) => m.name == saved['mode'],
+          orElse: () => GameMode.solo,
+        ),
+      ),
+    );
   }
 }
-
