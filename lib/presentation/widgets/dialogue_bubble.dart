@@ -136,3 +136,4 @@ class _DialogueBubbleState extends State<DialogueBubble> {
         .fadeIn(duration: const Duration(milliseconds: 200));
   }
 }
+

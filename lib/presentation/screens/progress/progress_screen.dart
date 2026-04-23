@@ -26,18 +26,22 @@ class ProgressScreen extends ConsumerWidget {
             children: [
               // App bar
               Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: Row(
                   children: [
                     IconButton(
                       onPressed: () => context.go('/menu'),
-                      icon: const Icon(Icons.arrow_back_ios_rounded,
-                          color: AppColors.textOnDark),
+                      icon: const Icon(
+                        Icons.arrow_back_ios_rounded,
+                        color: AppColors.textOnDark,
+                      ),
                     ),
                     Expanded(
                       child: Text(
-                        '📈  Progreso',
+                        '📈  Progress',
                         textAlign: TextAlign.center,
                         style: GoogleFonts.pacifico(
                           color: AppColors.primary,
@@ -46,8 +50,7 @@ class ProgressScreen extends ConsumerWidget {
                       ),
                     ),
                     progressAsync.when(
-                      loading: () =>
-                          const CoinDisplay(coins: 0),
+                      loading: () => const CoinDisplay(coins: 0),
                       error: (_, __) => const SizedBox(width: 48),
                       data: (p) => CoinDisplay(coins: p.coins),
                     ),
@@ -59,12 +62,13 @@ class ProgressScreen extends ConsumerWidget {
               Expanded(
                 child: progressAsync.when(
                   loading: () => const Center(
-                    child:
-                        CircularProgressIndicator(color: AppColors.primary),
+                    child: CircularProgressIndicator(color: AppColors.primary),
                   ),
                   error: (e, _) => Center(
-                    child: Text('Error: $e',
-                        style: const TextStyle(color: Colors.white70)),
+                    child: Text(
+                      'Error: $e',
+                      style: const TextStyle(color: Colors.white70),
+                    ),
                   ),
                   data: (progress) => ListView.builder(
                     padding: const EdgeInsets.all(16),
@@ -73,11 +77,11 @@ class ProgressScreen extends ConsumerWidget {
                       final waifu = allWaifus[i];
                       final waifuProgress =
                           progress.waifuProgress[waifu.id] ??
-                              WaifuProgress(waifuId: waifu.id);
+                          WaifuProgress(waifuId: waifu.id);
                       return _WaifuProgressCard(
-                        waifu: waifu,
-                        progress: waifuProgress,
-                      )
+                            waifu: waifu,
+                            progress: waifuProgress,
+                          )
                           .animate()
                           .fadeIn(
                             delay: Duration(milliseconds: i * 80),
@@ -100,8 +104,7 @@ class _WaifuProgressCard extends StatelessWidget {
   final WaifuModel waifu;
   final WaifuProgress progress;
 
-  const _WaifuProgressCard(
-      {required this.waifu, required this.progress});
+  const _WaifuProgressCard({required this.waifu, required this.progress});
 
   @override
   Widget build(BuildContext context) {
@@ -116,15 +119,13 @@ class _WaifuProgressCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: waifu.primaryColor.withAlpha(12),
         borderRadius: BorderRadius.circular(20),
-        border:
-            Border.all(color: waifu.primaryColor.withAlpha(60), width: 1.5),
+        border: Border.all(color: waifu.primaryColor.withAlpha(60), width: 1.5),
       ),
       child: Column(
         children: [
           Row(
             children: [
-              WaifuPortrait(
-                  waifu: waifu, size: 70, glowing: progress.wins > 0),
+              WaifuPortrait(waifu: waifu, size: 70, glowing: progress.wins > 0),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -142,7 +143,9 @@ class _WaifuProgressCard extends StatelessWidget {
                         const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 2),
+                            horizontal: 10,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: waifu.primaryColor.withAlpha(40),
                             borderRadius: BorderRadius.circular(12),
@@ -160,9 +163,7 @@ class _WaifuProgressCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      total == 0
-                          ? 'Sin partidas todavía'
-                          : '$total partidas jugadas',
+                      total == 0 ? 'No games yet' : '$total games played',
                       style: GoogleFonts.nunito(
                         color: AppColors.textLight,
                         fontSize: 12,
@@ -181,17 +182,20 @@ class _WaifuProgressCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               _StatPill(
-                  label: 'Victorias',
-                  value: '${progress.wins}',
-                  color: waifu.primaryColor),
+                label: 'Wins',
+                value: '${progress.wins}',
+                color: waifu.primaryColor,
+              ),
               _StatPill(
-                  label: 'Derrotas',
-                  value: '${progress.losses}',
-                  color: Colors.redAccent),
+                label: 'Losses',
+                value: '${progress.losses}',
+                color: Colors.redAccent,
+              ),
               _StatPill(
-                  label: 'Empates',
-                  value: '${progress.draws}',
-                  color: AppColors.secondary),
+                label: 'Draws',
+                value: '${progress.draws}',
+                color: AppColors.secondary,
+              ),
             ],
           ),
 
@@ -205,14 +209,14 @@ class _WaifuProgressCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Próximo nivel',
+                    'Next level',
                     style: GoogleFonts.nunito(
                       color: AppColors.textLight,
                       fontSize: 11,
                     ),
                   ),
                   Text(
-                    '$winsForNextLevel victorias restantes',
+                    '$winsForNextLevel wins remaining',
                     style: GoogleFonts.nunito(
                       color: AppColors.textLight,
                       fontSize: 11,
@@ -227,8 +231,7 @@ class _WaifuProgressCard extends StatelessWidget {
                   value: progressFraction,
                   minHeight: 8,
                   backgroundColor: Colors.white.withAlpha(20),
-                  valueColor:
-                      AlwaysStoppedAnimation<Color>(waifu.primaryColor),
+                  valueColor: AlwaysStoppedAnimation<Color>(waifu.primaryColor),
                 ),
               ),
             ],
@@ -244,8 +247,11 @@ class _StatPill extends StatelessWidget {
   final String value;
   final Color color;
 
-  const _StatPill(
-      {required this.label, required this.value, required this.color});
+  const _StatPill({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -261,10 +267,7 @@ class _StatPill extends StatelessWidget {
         ),
         Text(
           label,
-          style: GoogleFonts.nunito(
-            color: AppColors.textLight,
-            fontSize: 11,
-          ),
+          style: GoogleFonts.nunito(color: AppColors.textLight, fontSize: 11),
         ),
       ],
     );

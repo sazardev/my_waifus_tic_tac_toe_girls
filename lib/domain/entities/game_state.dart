@@ -119,3 +119,4 @@ class GameState {
 
   bool get hasTrickActive => trickRow != null && trickCol != null;
 }
+

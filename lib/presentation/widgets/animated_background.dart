@@ -134,3 +134,4 @@ class _StarPainter extends CustomPainter {
   @override
   bool shouldRepaint(_StarPainter old) => false;
 }
+

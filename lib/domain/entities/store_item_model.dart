@@ -23,3 +23,4 @@ class StoreItemModel {
     this.isFree = false,
   });
 }
+

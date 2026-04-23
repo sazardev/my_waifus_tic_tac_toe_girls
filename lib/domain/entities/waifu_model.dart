@@ -38,3 +38,4 @@ class WaifuModel {
     required this.description,
   });
 }
+

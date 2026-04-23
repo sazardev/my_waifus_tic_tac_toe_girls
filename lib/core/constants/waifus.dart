@@ -479,3 +479,4 @@ WaifuModel getWaifuById(int id) {
     orElse: () => sakura,
   );
 }
+

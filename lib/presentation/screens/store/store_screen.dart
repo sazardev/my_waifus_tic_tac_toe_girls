@@ -7,7 +7,6 @@ import 'package:my_waifus_tic_tac_toe_girls/core/constants/app_colors.dart';
 import 'package:my_waifus_tic_tac_toe_girls/core/constants/store_items.dart';
 import 'package:my_waifus_tic_tac_toe_girls/core/constants/waifus.dart';
 import 'package:my_waifus_tic_tac_toe_girls/domain/entities/store_item_model.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/waifu_model.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/progress_provider.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/store_provider.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/animated_background.dart';
@@ -28,7 +27,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
   Widget build(BuildContext context) {
     final progressAsync = ref.watch(progressProvider);
     final storeAsync = ref.watch(storeProvider);
-    final coins = progressAsync.valueOrNull?.coins ?? 0;
+    final coins = progressAsync.value?.coins ?? 0;
 
     final filtered = _selectedWaifuFilter == -1
         ? allStoreItems
@@ -41,18 +40,22 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
             children: [
               // App bar
               Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: Row(
                   children: [
                     IconButton(
                       onPressed: () => context.go('/menu'),
-                      icon: const Icon(Icons.arrow_back_ios_rounded,
-                          color: AppColors.textOnDark),
+                      icon: const Icon(
+                        Icons.arrow_back_ios_rounded,
+                        color: AppColors.textOnDark,
+                      ),
                     ),
                     Expanded(
                       child: Text(
-                        '🛍  Tienda',
+                        '🛝  Store',
                         textAlign: TextAlign.center,
                         style: GoogleFonts.pacifico(
                           color: AppColors.primary,
@@ -73,21 +76,22 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   children: [
                     _FilterChip(
-                      label: 'Todas',
+                      label: 'All',
                       emoji: '🌸',
                       selected: _selectedWaifuFilter == -1,
                       color: AppColors.primary,
-                      onTap: () =>
-                          setState(() => _selectedWaifuFilter = -1),
+                      onTap: () => setState(() => _selectedWaifuFilter = -1),
                     ),
-                    ...allWaifus.map((w) => _FilterChip(
-                          label: w.name,
-                          emoji: w.emoji,
-                          selected: _selectedWaifuFilter == w.id,
-                          color: w.primaryColor,
-                          onTap: () =>
-                              setState(() => _selectedWaifuFilter = w.id),
-                        )),
+                    ...allWaifus.map(
+                      (w) => _FilterChip(
+                        label: w.name,
+                        emoji: w.emoji,
+                        selected: _selectedWaifuFilter == w.id,
+                        color: w.primaryColor,
+                        onTap: () =>
+                            setState(() => _selectedWaifuFilter = w.id),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -99,41 +103,45 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                     child: CircularProgressIndicator(color: AppColors.primary),
                   ),
                   error: (e, _) => Center(
-                    child: Text('Error: $e',
-                        style: const TextStyle(color: Colors.white70)),
+                    child: Text(
+                      'Error: $e',
+                      style: const TextStyle(color: Colors.white70),
+                    ),
                   ),
                   data: (storeState) => GridView.builder(
                     padding: const EdgeInsets.all(16),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      mainAxisSpacing: 16,
-                      crossAxisSpacing: 16,
-                      childAspectRatio: 0.72,
-                    ),
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 16,
+                          crossAxisSpacing: 16,
+                          childAspectRatio: 0.72,
+                        ),
                     itemCount: filtered.length,
                     itemBuilder: (context, i) {
                       final item = filtered[i];
                       final owned = storeState.owns(item.key);
-                      final waifuWins = progressAsync.valueOrNull
+                      final waifuWins =
+                          progressAsync
+                              .value
                               ?.waifuProgress[item.waifuId]
                               ?.wins ??
                           0;
-                      final meetsWins = item.requiredWins == null ||
+                      final meetsWins =
+                          item.requiredWins == null ||
                           waifuWins >= (item.requiredWins ?? 0);
-                      final canAfford =
-                          coins >= item.coinCost || item.isFree;
+                      final canAfford = coins >= item.coinCost || item.isFree;
 
                       return _StoreItemCard(
-                        item: item,
-                        owned: owned,
-                        meetsWins: meetsWins,
-                        canAfford: canAfford,
-                        onBuy: () async {
-                          if (owned || item.isFree) return;
-                          _showPurchaseDialog(item, canAfford && meetsWins);
-                        },
-                      )
+                            item: item,
+                            owned: owned,
+                            meetsWins: meetsWins,
+                            canAfford: canAfford,
+                            onBuy: () async {
+                              if (owned || item.isFree) return;
+                              _showPurchaseDialog(item, canAfford && meetsWins);
+                            },
+                          )
                           .animate()
                           .fadeIn(
                             delay: Duration(milliseconds: i * 60),
@@ -161,7 +169,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
         backgroundColor: const Color(0xFF2A1525),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
-          '¿Comprar ${item.name}?',
+          'Buy ${item.name}?',
           style: GoogleFonts.pacifico(color: AppColors.primary),
           textAlign: TextAlign.center,
         ),
@@ -176,7 +184,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                 color: Colors.white.withAlpha(10),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                    color: getWaifuById(item.waifuId).primaryColor.withAlpha(80)),
+                  color: getWaifuById(item.waifuId).primaryColor.withAlpha(80),
+                ),
               ),
               child: Center(
                 child: Column(
@@ -208,7 +217,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                 const Text('🪙', style: TextStyle(fontSize: 20)),
                 const SizedBox(width: 6),
                 Text(
-                  '${item.coinCost} monedas',
+                  '${item.coinCost} coins',
                   style: GoogleFonts.nunito(
                     color: AppColors.gold,
                     fontSize: 18,
@@ -222,24 +231,30 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancelar',
-                style: GoogleFonts.nunito(color: Colors.white54)),
+            child: Text(
+              'Cancelar',
+              style: GoogleFonts.nunito(color: Colors.white54),
+            ),
           ),
           if (canBuy)
             ElevatedButton(
               onPressed: () async {
                 Navigator.pop(ctx);
-                final success =
-                    await ref.read(storeProvider.notifier).purchaseItem(item);
+                final success = await ref
+                    .read(storeProvider.notifier)
+                    .purchaseItem(item);
                 if (success && mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('¡${item.name} desbloqueado! 🎉',
-                          style: GoogleFonts.nunito()),
+                      content: Text(
+                        '${item.name} unlocked! 🎉',
+                        style: GoogleFonts.nunito(),
+                      ),
                       backgroundColor: const Color(0xFF2A1525),
                       behavior: SnackBarBehavior.floating,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   );
                 }
@@ -247,18 +262,23 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
-              child: Text('Comprar',
-                  style: GoogleFonts.nunito(fontWeight: FontWeight.w800)),
+              child: Text(
+                'Buy',
+                style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+              ),
             )
           else
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Text(
-                'Monedas insuficientes',
+                'Not enough coins',
                 style: GoogleFonts.nunito(
-                    color: Colors.redAccent, fontSize: 12),
+                  color: Colors.redAccent,
+                  fontSize: 12,
+                ),
               ),
             ),
         ],
@@ -358,7 +378,9 @@ class _StoreItemCard extends StatelessWidget {
             // Preview area
             Expanded(
               child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(17)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(17),
+                ),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -386,8 +408,11 @@ class _StoreItemCard extends StatelessWidget {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.lock_outline,
-                                  color: Colors.white60, size: 28),
+                              const Icon(
+                                Icons.lock_outline,
+                                color: Colors.white60,
+                                size: 28,
+                              ),
                               const SizedBox(height: 4),
                               Text(
                                 '${item.requiredWins} wins',
@@ -412,8 +437,11 @@ class _StoreItemCard extends StatelessWidget {
                             color: waifu.primaryColor,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.check,
-                              color: Colors.white, size: 14),
+                          child: const Icon(
+                            Icons.check,
+                            color: Colors.white,
+                            size: 14,
+                          ),
                         ),
                       ),
                   ],
@@ -442,7 +470,9 @@ class _StoreItemCard extends StatelessWidget {
                       if (item.isFree || owned)
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 2),
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: owned
                                 ? waifu.primaryColor.withAlpha(50)
@@ -450,7 +480,7 @@ class _StoreItemCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            owned ? '♡ Tuyo' : 'Gratis',
+                            owned ? '♡ Owned' : 'Free',
                             style: GoogleFonts.nunito(
                               color: owned ? waifu.primaryColor : Colors.green,
                               fontSize: 11,
@@ -459,8 +489,7 @@ class _StoreItemCard extends StatelessWidget {
                           ),
                         )
                       else ...[
-                        const Text('🪙',
-                            style: TextStyle(fontSize: 13)),
+                        const Text('🪙', style: TextStyle(fontSize: 13)),
                         const SizedBox(width: 4),
                         Text(
                           '${item.coinCost}',

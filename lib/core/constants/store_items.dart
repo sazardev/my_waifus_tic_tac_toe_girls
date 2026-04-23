@@ -215,3 +215,4 @@ const List<StoreItemModel> allStoreItems = [
 
 List<StoreItemModel> getStoreItemsForWaifu(int waifuId) =>
     allStoreItems.where((item) => item.waifuId == waifuId).toList();
+

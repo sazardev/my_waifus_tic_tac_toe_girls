@@ -51,3 +51,4 @@ class CoinDisplay extends StatelessWidget {
         .slideX(begin: -0.2, end: 0);
   }
 }
+

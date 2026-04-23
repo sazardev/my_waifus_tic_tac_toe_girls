@@ -16,13 +16,16 @@ class LocalStorage {
 
   // ── Waifu Stats ────────────────────────────────────────────────────────────
   int getWaifuWins(int waifuId) => _prefs.getInt('w${waifuId}_wins') ?? 0;
-  Future<void> setWaifuWins(int waifuId, int v) => _prefs.setInt('w${waifuId}_wins', v);
+  Future<void> setWaifuWins(int waifuId, int v) =>
+      _prefs.setInt('w${waifuId}_wins', v);
 
   int getWaifuLosses(int waifuId) => _prefs.getInt('w${waifuId}_losses') ?? 0;
-  Future<void> setWaifuLosses(int waifuId, int v) => _prefs.setInt('w${waifuId}_losses', v);
+  Future<void> setWaifuLosses(int waifuId, int v) =>
+      _prefs.setInt('w${waifuId}_losses', v);
 
   int getWaifuDraws(int waifuId) => _prefs.getInt('w${waifuId}_draws') ?? 0;
-  Future<void> setWaifuDraws(int waifuId, int v) => _prefs.setInt('w${waifuId}_draws', v);
+  Future<void> setWaifuDraws(int waifuId, int v) =>
+      _prefs.setInt('w${waifuId}_draws', v);
 
   // ── Unlocked Items ─────────────────────────────────────────────────────────
   List<String> getUnlockedItems() {
@@ -59,7 +62,9 @@ class LocalStorage {
     // Keep only last 100 sessions
     final trimmed = sessions.take(100).toList();
     await _prefs.setString(
-        'game_sessions', jsonEncode(trimmed.map((s) => s.toJson()).toList()));
+      'game_sessions',
+      jsonEncode(trimmed.map((s) => s.toJson()).toList()),
+    );
   }
 
   int getNextSessionId() {
@@ -81,6 +86,23 @@ class LocalStorage {
   Future<void> clearCurrentGame() => _prefs.remove('current_game');
 
   bool hasCurrentGame() => _prefs.containsKey('current_game');
+
+  // ── Level Completion ────────────────────────────────────────────────────────
+  List<int> getCompletedLevels() {
+    final raw = _prefs.getStringList('completed_levels') ?? [];
+    return raw.map(int.parse).toList();
+  }
+
+  Future<void> addCompletedLevel(int levelId) async {
+    final current = getCompletedLevels();
+    if (!current.contains(levelId)) {
+      current.add(levelId);
+      await _prefs.setStringList(
+        'completed_levels',
+        current.map((i) => '$i').toList(),
+      );
+    }
+  }
 
   // ── Load Full ProgressState ────────────────────────────────────────────────
   ProgressState loadProgressState({required int waifuCount}) {
@@ -115,6 +137,7 @@ class LocalStorage {
       coins: getCoins(),
       waifuProgress: progress,
       unlockedItems: unlocked,
+      completedLevels: getCompletedLevels(),
     );
   }
 }

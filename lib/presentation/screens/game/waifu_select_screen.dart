@@ -27,7 +27,7 @@ class _WaifuSelectScreenState extends ConsumerState<WaifuSelectScreen> {
   @override
   Widget build(BuildContext context) {
     final progressAsync = ref.watch(progressProvider);
-    final progress = progressAsync.valueOrNull;
+    final progress = progressAsync.value;
 
     return Scaffold(
       body: AnimatedBackground(
@@ -37,18 +37,24 @@ class _WaifuSelectScreenState extends ConsumerState<WaifuSelectScreen> {
             children: [
               // App bar
               Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: Row(
                   children: [
                     IconButton(
                       onPressed: () => context.go('/menu'),
-                      icon: const Icon(Icons.arrow_back_ios_rounded,
-                          color: AppColors.textOnDark),
+                      icon: const Icon(
+                        Icons.arrow_back_ios_rounded,
+                        color: AppColors.textOnDark,
+                      ),
                     ),
                     Expanded(
                       child: Text(
-                        _duoMode ? 'Elige tus rivales ♡' : 'Elige tu waifu ♡',
+                        _duoMode
+                            ? 'Choose your rivals ♡'
+                            : 'Choose your waifu ♡',
                         textAlign: TextAlign.center,
                         style: GoogleFonts.pacifico(
                           color: AppColors.primary,
@@ -66,14 +72,17 @@ class _WaifuSelectScreenState extends ConsumerState<WaifuSelectScreen> {
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: _duoMode
                               ? AppColors.primary
                               : Colors.white.withAlpha(20),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                              color: AppColors.primary.withAlpha(150)),
+                            color: AppColors.primary.withAlpha(150),
+                          ),
                         ),
                         child: Text(
                           'Duo',
@@ -98,16 +107,15 @@ class _WaifuSelectScreenState extends ConsumerState<WaifuSelectScreen> {
                   child: GridView.builder(
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      mainAxisSpacing: 16,
-                      crossAxisSpacing: 16,
-                      childAspectRatio: 0.82,
-                    ),
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 16,
+                          crossAxisSpacing: 16,
+                          childAspectRatio: 0.82,
+                        ),
                     itemCount: allWaifus.length,
                     itemBuilder: (context, i) {
                       final waifu = allWaifus[i];
-                      final wins =
-                          progress?.waifuProgress[waifu.id]?.wins ?? 0;
+                      final wins = progress?.waifuProgress[waifu.id]?.wins ?? 0;
                       final level =
                           progress?.waifuProgress[waifu.id]?.level ?? 1;
                       final isPrimary = _selectedPrimary == waifu.id;
@@ -124,8 +132,9 @@ class _WaifuSelectScreenState extends ConsumerState<WaifuSelectScreen> {
                           setState(() {
                             if (_duoMode) {
                               if (isPrimary) return;
-                              _selectedSecondary =
-                                  isSecondary ? null : waifu.id;
+                              _selectedSecondary = isSecondary
+                                  ? null
+                                  : waifu.id;
                             } else {
                               _selectedPrimary = waifu.id;
                             }
@@ -133,8 +142,7 @@ class _WaifuSelectScreenState extends ConsumerState<WaifuSelectScreen> {
                         },
                         onTapPrimary: _duoMode
                             ? null
-                            : () => setState(
-                                () => _selectedPrimary = waifu.id),
+                            : () => setState(() => _selectedPrimary = waifu.id),
                       );
                     },
                   ),
@@ -146,19 +154,18 @@ class _WaifuSelectScreenState extends ConsumerState<WaifuSelectScreen> {
                 padding: const EdgeInsets.all(20),
                 child: KawaiiButton(
                   label: _duoMode
-                      ? 'Siguiente ♡  (${_selectedSecondary != null ? "2 vs 1" : "elige rival"})'
-                      : 'Siguiente ♡',
+                      ? 'Next ♡  (${_selectedSecondary != null ? "2 vs 1" : "pick rival"})'
+                      : 'Next ♡',
                   onTap: _canProceed()
-                      ? () => context.go('/game/config',
+                      ? () => context.go(
+                          '/game/config',
                           extra: GameSetupConfig(
                             waifuId: _selectedPrimary,
-                            secondWaifuId:
-                                _duoMode ? _selectedSecondary : null,
-                          ))
+                            secondWaifuId: _duoMode ? _selectedSecondary : null,
+                          ),
+                        )
                       : null,
-                  color: _canProceed()
-                      ? AppColors.primary
-                      : AppColors.locked,
+                  color: _canProceed() ? AppColors.primary : AppColors.locked,
                   width: double.infinity,
                 ),
               ),
@@ -201,133 +208,148 @@ class _WaifuCard extends StatelessWidget {
     final selected = isPrimary || isSecondary;
     return GestureDetector(
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: selected
-              ? waifu.primaryColor.withAlpha(30)
-              : Colors.white.withAlpha(8),
-          border: Border.all(
-            color: selected
-                ? waifu.primaryColor
-                : Colors.white.withAlpha(30),
-            width: selected ? 2.5 : 1,
-          ),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: waifu.primaryColor.withAlpha(80),
-                    blurRadius: 16,
-                    spreadRadius: 2,
-                  )
-                ]
-              : null,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Stack(
-                children: [
-                  WaifuPortrait(
-                    waifu: waifu,
-                    size: 80,
-                    glowing: selected,
+      child:
+          AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  color: selected
+                      ? waifu.primaryColor.withAlpha(30)
+                      : Colors.white.withAlpha(8),
+                  border: Border.all(
+                    color: selected
+                        ? waifu.primaryColor
+                        : Colors.white.withAlpha(30),
+                    width: selected ? 2.5 : 1,
                   ),
-                  if (isPrimary && duoMode)
-                    Positioned(
-                      top: 0,
-                      right: 0,
-                      child: Container(
-                        width: 22,
-                        height: 22,
-                        decoration: BoxDecoration(
+                  boxShadow: selected
+                      ? [
+                          BoxShadow(
+                            color: waifu.primaryColor.withAlpha(80),
+                            blurRadius: 16,
+                            spreadRadius: 2,
+                          ),
+                        ]
+                      : null,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Stack(
+                        children: [
+                          WaifuPortrait(
+                            waifu: waifu,
+                            size: 80,
+                            glowing: selected,
+                          ),
+                          if (isPrimary && duoMode)
+                            Positioned(
+                              top: 0,
+                              right: 0,
+                              child: Container(
+                                width: 22,
+                                height: 22,
+                                decoration: BoxDecoration(
+                                  color: waifu.primaryColor,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: const Center(
+                                  child: Text(
+                                    '1',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          if (isSecondary)
+                            Positioned(
+                              top: 0,
+                              right: 0,
+                              child: Container(
+                                width: 22,
+                                height: 22,
+                                decoration: BoxDecoration(
+                                  color: waifu.accentColor,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: const Center(
+                                  child: Text(
+                                    '2',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        waifu.name,
+                        style: GoogleFonts.pacifico(
+                          color: selected
+                              ? waifu.primaryColor
+                              : AppColors.textOnDark,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Lv.$level  •  $wins wins',
+                        style: GoogleFonts.nunito(
+                          color: AppColors.textLight,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        _personalityLabel(waifu.personality),
+                        style: GoogleFonts.nunito(
                           color: waifu.primaryColor,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 1.5),
-                        ),
-                        child: const Center(
-                          child: Text('1',
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w900)),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                    ),
-                  if (isSecondary)
-                    Positioned(
-                      top: 0,
-                      right: 0,
-                      child: Container(
-                        width: 22,
-                        height: 22,
-                        decoration: BoxDecoration(
-                          color: waifu.accentColor,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 1.5),
-                        ),
-                        child: const Center(
-                          child: Text('2',
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w900)),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                waifu.name,
-                style: GoogleFonts.pacifico(
-                  color: selected ? waifu.primaryColor : AppColors.textOnDark,
-                  fontSize: 16,
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Lv.$level  •  $wins wins',
-                style: GoogleFonts.nunito(
-                  color: AppColors.textLight,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                _personalityLabel(waifu.personality),
-                style: GoogleFonts.nunito(
-                  color: waifu.primaryColor,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
-      )
-          .animate()
-          .fadeIn(duration: const Duration(milliseconds: 400))
-          .scale(begin: const Offset(0.9, 0.9), end: const Offset(1, 1)),
+              )
+              .animate()
+              .fadeIn(duration: const Duration(milliseconds: 400))
+              .scale(begin: const Offset(0.9, 0.9), end: const Offset(1, 1)),
     );
   }
 
   String _personalityLabel(WaifuPersonality p) {
     switch (p) {
       case WaifuPersonality.shy:
-        return '🌸 Timida y dulce';
+        return '🌸 Shy and sweet';
       case WaifuPersonality.tsundere:
         return '❄️ Tsundere';
       case WaifuPersonality.flirty:
-        return '🌺 Coqueta';
+        return '🌺 Flirty';
       case WaifuPersonality.cheerful:
-        return '🌿 Alegre';
+        return '🌿 Cheerful';
       case WaifuPersonality.mysterious:
-        return '🌙 Misteriosa';
+        return '🌙 Mysterious';
     }
   }
 }

@@ -57,3 +57,4 @@ bool isTablet(BuildContext context) =>
 
 double responsiveValue(BuildContext context, {required double mobile, required double tablet}) =>
     isTablet(context) ? tablet : mobile;
+

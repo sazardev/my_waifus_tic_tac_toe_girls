@@ -29,3 +29,4 @@ class DialogueService {
 
   void reset() => _lastIndex.clear();
 }
+

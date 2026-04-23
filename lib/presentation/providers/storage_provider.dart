@@ -13,4 +13,20 @@ final storageProvider = Provider<LocalStorage>((ref) {
   return LocalStorage(prefs);
 });
 
-final dialogueServiceProvider = Provider<DialogueService>((_) => DialogueService());
+final dialogueServiceProvider = Provider<DialogueService>(
+  (_) => DialogueService(),
+);
+
+/// Holds the current story level ID when playing from the level map.
+/// Null means it's a free-play session.
+final currentStoryLevelProvider =
+    NotifierProvider<CurrentStoryLevelNotifier, int?>(
+      CurrentStoryLevelNotifier.new,
+    );
+
+class CurrentStoryLevelNotifier extends Notifier<int?> {
+  @override
+  int? build() => null;
+
+  void set(int? id) => state = id;
+}

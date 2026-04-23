@@ -7,7 +7,7 @@ import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/game/game_resul
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/game/game_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/game/waifu_select_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/history/history_screen.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/menu/menu_screen.dart';
+import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/map/level_map_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/progress/progress_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/splash/splash_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/store/store_screen.dart';
@@ -15,14 +15,9 @@ import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/store/store_scr
 final appRouter = GoRouter(
   initialLocation: '/splash',
   routes: [
-    GoRoute(
-      path: '/splash',
-      builder: (_, __) => const SplashScreen(),
-    ),
-    GoRoute(
-      path: '/menu',
-      builder: (_, __) => const MenuScreen(),
-    ),
+    GoRoute(path: '/splash', builder: (_, __) => const SplashScreen()),
+    // '/menu' now shows the Duolingo-style level map
+    GoRoute(path: '/menu', builder: (_, __) => const LevelMapScreen()),
     GoRoute(
       path: '/game/select',
       builder: (_, __) => const WaifuSelectScreen(),
@@ -49,28 +44,21 @@ final appRouter = GoRouter(
       builder: (context, state) {
         final result = state.extra as GameState?;
         if (result == null) {
-          return const MenuScreen();
+          return const LevelMapScreen();
         }
         return GameResultScreen(result: result);
       },
     ),
-    GoRoute(
-      path: '/store',
-      builder: (_, __) => const StoreScreen(),
-    ),
-    GoRoute(
-      path: '/progress',
-      builder: (_, __) => const ProgressScreen(),
-    ),
-    GoRoute(
-      path: '/history',
-      builder: (_, __) => const HistoryScreen(),
-    ),
+    GoRoute(path: '/store', builder: (_, __) => const StoreScreen()),
+    GoRoute(path: '/progress', builder: (_, __) => const ProgressScreen()),
+    GoRoute(path: '/history', builder: (_, __) => const HistoryScreen()),
   ],
   errorBuilder: (context, state) => Scaffold(
     body: Center(
-      child: Text('Ruta no encontrada: ${state.error}',
-          style: const TextStyle(color: Colors.white70)),
+      child: Text(
+        'Page not found: ${state.error}',
+        style: const TextStyle(color: Colors.white70),
+      ),
     ),
   ),
 );

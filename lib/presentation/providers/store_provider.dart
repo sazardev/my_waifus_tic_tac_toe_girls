@@ -25,7 +25,7 @@ class StoreNotifier extends AsyncNotifier<StoreState> {
   }
 
   Future<bool> purchaseItem(StoreItemModel item) async {
-    final current = state.valueOrNull;
+    final current = state.value;
     if (current == null) return false;
     if (current.owns(item.key)) return true;
 
@@ -41,13 +41,13 @@ class StoreNotifier extends AsyncNotifier<StoreState> {
   }
 
   bool canAfford(int coinCost) {
-    final progress = ref.read(progressProvider).valueOrNull;
+    final progress = ref.read(progressProvider).value;
     return (progress?.coins ?? 0) >= coinCost;
   }
 
   bool meetsWinRequirement(StoreItemModel item) {
     if (item.requiredWins == null || item.requiredWins == 0) return true;
-    final progress = ref.read(progressProvider).valueOrNull;
+    final progress = ref.read(progressProvider).value;
     if (progress == null) return false;
     final waifuProg = progress.waifuProgress[item.waifuId];
     return (waifuProg?.wins ?? 0) >= (item.requiredWins ?? 0);
@@ -56,3 +56,4 @@ class StoreNotifier extends AsyncNotifier<StoreState> {
   List<StoreItemModel> getAvailableItems(int waifuId) =>
       getStoreItemsForWaifu(waifuId);
 }
+

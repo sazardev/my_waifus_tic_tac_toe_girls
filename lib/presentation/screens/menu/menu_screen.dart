@@ -16,7 +16,7 @@ class MenuScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final progressAsync = ref.watch(progressProvider);
-    final coins = progressAsync.valueOrNull?.coins ?? 0;
+    final coins = progressAsync.value?.coins ?? 0;
     final gameNotifier = ref.read(gameProvider.notifier);
 
     return Scaffold(
@@ -26,15 +26,21 @@ class MenuScreen extends ConsumerWidget {
             children: [
               // Top bar
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     CoinDisplay(coins: coins),
                     IconButton(
                       onPressed: () => context.go('/progress'),
-                      icon: const Icon(Icons.bar_chart_rounded,
-                          color: AppColors.textOnDark, size: 28),
+                      icon: const Icon(
+                        Icons.bar_chart_rounded,
+                        color: AppColors.textOnDark,
+                        size: 28,
+                      ),
                     ),
                   ],
                 ),
@@ -49,17 +55,18 @@ class MenuScreen extends ConsumerWidget {
                   _FloatingHearts(),
                   const SizedBox(height: 8),
                   Text(
-                    'My Waifus',
-                    style: GoogleFonts.pacifico(
-                      color: AppColors.primary,
-                      fontSize: 46,
-                      shadows: [
-                        Shadow(
-                            color: AppColors.primary.withAlpha(120),
-                            blurRadius: 24),
-                      ],
-                    ),
-                  )
+                        'My Waifus',
+                        style: GoogleFonts.pacifico(
+                          color: AppColors.primary,
+                          fontSize: 46,
+                          shadows: [
+                            Shadow(
+                              color: AppColors.primary.withAlpha(120),
+                              blurRadius: 24,
+                            ),
+                          ],
+                        ),
+                      )
                       .animate()
                       .fadeIn(duration: const Duration(milliseconds: 600))
                       .slideY(begin: -0.2, end: 0),
@@ -71,11 +78,10 @@ class MenuScreen extends ConsumerWidget {
                       fontWeight: FontWeight.w600,
                       letterSpacing: 3,
                     ),
-                  )
-                      .animate()
-                      .fadeIn(
-                          delay: const Duration(milliseconds: 200),
-                          duration: const Duration(milliseconds: 500)),
+                  ).animate().fadeIn(
+                    delay: const Duration(milliseconds: 200),
+                    duration: const Duration(milliseconds: 500),
+                  ),
                 ],
               ),
 
@@ -87,14 +93,14 @@ class MenuScreen extends ConsumerWidget {
                 child: Column(
                   children: [
                     _menuButton(
-                      label: '💖  Jugar',
+                      label: '💖  Play',
                       onTap: () => context.go('/game/select'),
                       delay: 0,
                       color: AppColors.primary,
                     ),
                     const SizedBox(height: 14),
                     _menuButton(
-                      label: '▶  Continuar',
+                      label: '▶  Continue',
                       onTap: gameNotifier.hasCurrentGame()
                           ? () {
                               gameNotifier.resumeFromSaved();
@@ -106,21 +112,21 @@ class MenuScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 14),
                     _menuButton(
-                      label: '🛍  Tienda',
+                      label: '🛝  Store',
                       onTap: () => context.go('/store'),
                       delay: 200,
                       color: const Color(0xFFFF8C61),
                     ),
                     const SizedBox(height: 14),
                     _menuButton(
-                      label: '📈  Progreso',
+                      label: '📈  Progress',
                       onTap: () => context.go('/progress'),
                       delay: 300,
                       color: const Color(0xFF66C7A5),
                     ),
                     const SizedBox(height: 14),
                     _menuButton(
-                      label: '📖  Historia',
+                      label: '📖  History',
                       onTap: () => context.go('/history'),
                       delay: 400,
                       color: const Color(0xFF9B72CF),
@@ -156,14 +162,14 @@ class MenuScreen extends ConsumerWidget {
     required Color color,
   }) {
     return SizedBox(
-      width: double.infinity,
-      child: KawaiiButton(
-        label: label,
-        onTap: onTap,
-        color: onTap == null ? const Color(0xFF555555) : color,
-        width: double.infinity,
-      ),
-    )
+          width: double.infinity,
+          child: KawaiiButton(
+            label: label,
+            onTap: onTap,
+            color: onTap == null ? const Color(0xFF555555) : color,
+            width: double.infinity,
+          ),
+        )
         .animate()
         .fadeIn(
           delay: Duration(milliseconds: delay),
@@ -183,23 +189,25 @@ class _FloatingHearts extends StatelessWidget {
           7,
           (i) => Positioned(
             left: 20.0 + i * 44.0,
-            child: Text(
-              ['♡', '♥', '💕', '♡', '♥', '💖', '♡'][i],
-              style: TextStyle(
-                color: AppColors.primary.withAlpha(100 + i * 20),
-                fontSize: 14 + (i % 3) * 4.0,
-              ),
-            )
-                .animate(
-                    onPlay: (c) => c.repeat(reverse: true),
-                    delay: Duration(milliseconds: i * 200))
-                .moveY(
-                  begin: 0,
-                  end: -8,
-                  duration: const Duration(milliseconds: 900),
-                  curve: Curves.easeInOut,
-                )
-                .fadeIn(),
+            child:
+                Text(
+                      ['♡', '♥', '💕', '♡', '♥', '💖', '♡'][i],
+                      style: TextStyle(
+                        color: AppColors.primary.withAlpha(100 + i * 20),
+                        fontSize: 14 + (i % 3) * 4.0,
+                      ),
+                    )
+                    .animate(
+                      onPlay: (c) => c.repeat(reverse: true),
+                      delay: Duration(milliseconds: i * 200),
+                    )
+                    .moveY(
+                      begin: 0,
+                      end: -8,
+                      duration: const Duration(milliseconds: 900),
+                      curve: Curves.easeInOut,
+                    )
+                    .fadeIn(),
           ),
         ),
       ),

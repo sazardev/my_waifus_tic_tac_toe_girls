@@ -52,3 +52,4 @@ class GameSessionData {
         dialogueLog: List<String>.from(json['dialogueLog'] as List),
       );
 }
+

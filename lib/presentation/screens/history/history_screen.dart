@@ -10,8 +10,7 @@ import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/storage_provi
 import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/animated_background.dart';
 
 // Provider for game history sessions
-final gameHistoryProvider =
-    FutureProvider<List<GameSessionData>>((ref) async {
+final gameHistoryProvider = FutureProvider<List<GameSessionData>>((ref) async {
   final storage = ref.watch(storageProvider);
   return storage.getGameSessions();
 });
@@ -30,18 +29,22 @@ class HistoryScreen extends ConsumerWidget {
             children: [
               // App bar
               Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: Row(
                   children: [
                     IconButton(
                       onPressed: () => context.go('/menu'),
-                      icon: const Icon(Icons.arrow_back_ios_rounded,
-                          color: AppColors.textOnDark),
+                      icon: const Icon(
+                        Icons.arrow_back_ios_rounded,
+                        color: AppColors.textOnDark,
+                      ),
                     ),
                     Expanded(
                       child: Text(
-                        '📖  Historia',
+                        '📖  History',
                         textAlign: TextAlign.center,
                         style: GoogleFonts.pacifico(
                           color: AppColors.primary,
@@ -58,12 +61,13 @@ class HistoryScreen extends ConsumerWidget {
               Expanded(
                 child: historyAsync.when(
                   loading: () => const Center(
-                    child:
-                        CircularProgressIndicator(color: AppColors.primary),
+                    child: CircularProgressIndicator(color: AppColors.primary),
                   ),
                   error: (e, _) => Center(
-                    child: Text('Error: $e',
-                        style: const TextStyle(color: Colors.white70)),
+                    child: Text(
+                      'Error: $e',
+                      style: const TextStyle(color: Colors.white70),
+                    ),
                   ),
                   data: (sessions) => sessions.isEmpty
                       ? _EmptyHistory()
@@ -76,8 +80,7 @@ class HistoryScreen extends ConsumerWidget {
                                 .animate()
                                 .fadeIn(
                                   delay: Duration(milliseconds: i * 50),
-                                  duration:
-                                      const Duration(milliseconds: 350),
+                                  duration: const Duration(milliseconds: 350),
                                 )
                                 .slideX(begin: 0.08, end: 0);
                           },
@@ -109,7 +112,7 @@ class _EmptyHistory extends StatelessWidget {
               ),
           const SizedBox(height: 20),
           Text(
-            'Sin partidas todavía',
+            'No games yet',
             style: GoogleFonts.pacifico(
               color: AppColors.textLight,
               fontSize: 20,
@@ -117,11 +120,8 @@ class _EmptyHistory extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            '¡Juega para ver tu historial aquí!',
-            style: GoogleFonts.nunito(
-              color: AppColors.textLight,
-              fontSize: 14,
-            ),
+            'Play to see your history here!',
+            style: GoogleFonts.nunito(color: AppColors.textLight, fontSize: 14),
           ),
         ],
       ),
@@ -150,15 +150,15 @@ class _HistoryCardState extends State<_HistoryCard> {
         : null;
 
     final resultLabel = session.playerWon
-        ? 'Victoria'
+        ? 'Win'
         : session.draw
-            ? 'Empate'
-            : 'Derrota';
+        ? 'Draw'
+        : 'Loss';
     final resultColor = session.playerWon
         ? const Color(0xFFFFD700)
         : session.draw
-            ? AppColors.secondary
-            : Colors.redAccent;
+        ? AppColors.secondary
+        : Colors.redAccent;
 
     final dateStr = _formatDate(session.timestamp);
 
@@ -186,8 +186,10 @@ class _HistoryCardState extends State<_HistoryCard> {
                       color: waifu.primaryColor.withAlpha(30),
                     ),
                     child: Center(
-                      child: Text(waifu.emoji,
-                          style: const TextStyle(fontSize: 22)),
+                      child: Text(
+                        waifu.emoji,
+                        style: const TextStyle(fontSize: 22),
+                      ),
                     ),
                   ),
                   if (secondWaifu != null) ...[
@@ -199,11 +201,15 @@ class _HistoryCardState extends State<_HistoryCard> {
                         shape: BoxShape.circle,
                         color: secondWaifu.primaryColor.withAlpha(30),
                         border: Border.all(
-                            color: const Color(0xFF1A0A15), width: 2),
+                          color: const Color(0xFF1A0A15),
+                          width: 2,
+                        ),
                       ),
                       child: Center(
-                        child: Text(secondWaifu.emoji,
-                            style: const TextStyle(fontSize: 16)),
+                        child: Text(
+                          secondWaifu.emoji,
+                          style: const TextStyle(fontSize: 16),
+                        ),
                       ),
                     ),
                   ],
@@ -295,7 +301,7 @@ class _HistoryCardState extends State<_HistoryCard> {
                     Divider(color: Colors.white.withAlpha(15)),
                     const SizedBox(height: 6),
                     Text(
-                      'Diálogos de la partida:',
+                      'Game dialogues:',
                       style: GoogleFonts.nunito(
                         color: AppColors.textLight,
                         fontSize: 12,
@@ -341,12 +347,12 @@ class _HistoryCardState extends State<_HistoryCard> {
     final diff = now.difference(dt);
     if (diff.inDays == 0) {
       if (diff.inHours == 0) {
-        return 'Hace ${diff.inMinutes} min';
+        return '${diff.inMinutes} min ago';
       }
-      return 'Hace ${diff.inHours} h';
+      return '${diff.inHours} h ago';
     }
-    if (diff.inDays == 1) return 'Ayer';
-    if (diff.inDays < 7) return 'Hace ${diff.inDays} días';
+    if (diff.inDays == 1) return 'Yesterday';
+    if (diff.inDays < 7) return '${diff.inDays} days ago';
     return '${dt.day}/${dt.month}/${dt.year}';
   }
 }

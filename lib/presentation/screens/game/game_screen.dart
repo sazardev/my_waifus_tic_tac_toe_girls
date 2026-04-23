@@ -56,7 +56,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   }
 
   Future<void> _onCellTap(int row, int col) async {
-    final hasVibration = await Vibration.hasVibrator() ?? false;
+    final hasVibration = (await Vibration.hasVibrator()) == true;
     if (hasVibration) {
       Vibration.vibrate(duration: 30, amplitude: 80);
     }
@@ -67,7 +67,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     if (s != null && s.isGameOver) {
       if (hasVibration) {
         if (s.phase == GamePhase.playerWon) {
-          Vibration.vibrate(pattern: [0, 100, 50, 200], amplitudes: [0, 128, 0, 255]);
+          Vibration.vibrate(pattern: [0, 100, 50, 200]);
         } else if (s.phase == GamePhase.aiWon) {
           Vibration.vibrate(duration: 400, amplitude: 200);
         }
@@ -81,12 +81,14 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   Widget build(BuildContext context) {
     final gameState = ref.watch(gameProvider);
     final progressAsync = ref.watch(progressProvider);
-    final coins = progressAsync.valueOrNull?.coins ?? 0;
+    final coins = progressAsync.value?.coins ?? 0;
 
     if (gameState == null) {
       return const Scaffold(
         backgroundColor: Color(0xFF1A0A15),
-        body: Center(child: CircularProgressIndicator(color: AppColors.primary)),
+        body: Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
       );
     }
 
@@ -98,8 +100,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             children: [
               // ── Top bar ────────────────────────────────────────────────────
               Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 child: Row(
                   children: [
                     IconButton(
@@ -107,12 +111,12 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                         ref.read(gameProvider.notifier).clearGame();
                         context.go('/menu');
                       },
-                      icon: const Icon(Icons.close_rounded,
-                          color: AppColors.textOnDark),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: AppColors.textOnDark,
+                      ),
                     ),
-                    Expanded(
-                      child: _ScoreBoard(gameState: gameState),
-                    ),
+                    Expanded(child: _ScoreBoard(gameState: gameState)),
                     CoinDisplay(coins: coins),
                   ],
                 ),
@@ -135,7 +139,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                       WaifuPortrait(
                         waifu: gameState.secondaryWaifu!,
                         size: 56,
-                        glowing: gameState.isAIThinking &&
+                        glowing:
+                            gameState.isAIThinking &&
                             gameState.activeWaifuId ==
                                 gameState.secondaryWaifu!.id,
                       ),
@@ -146,9 +151,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                       children: [
                         _TurnBadge(gameState: gameState),
                         if (gameState.isAIThinking)
-                          _ThinkingDots()
-                              .animate()
-                              .fadeIn(duration: const Duration(milliseconds: 200)),
+                          _ThinkingDots().animate().fadeIn(
+                            duration: const Duration(milliseconds: 200),
+                          ),
                       ],
                     ),
                   ],
@@ -198,7 +203,7 @@ class _ScoreBoard extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         _ScorePill(
-          label: 'Tú',
+          label: 'You',
           score: gameState.playerScore,
           color: const Color(0xFFFF8FAB),
         ),
@@ -206,10 +211,7 @@ class _ScoreBoard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Text(
             '${gameState.currentRound}/${gameState.totalRounds}',
-            style: GoogleFonts.nunito(
-              color: AppColors.textLight,
-              fontSize: 12,
-            ),
+            style: GoogleFonts.nunito(color: AppColors.textLight, fontSize: 12),
           ),
         ),
         _ScorePill(
@@ -227,8 +229,11 @@ class _ScorePill extends StatelessWidget {
   final int score;
   final Color color;
 
-  const _ScorePill(
-      {required this.label, required this.score, required this.color});
+  const _ScorePill({
+    required this.label,
+    required this.score,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -276,12 +281,13 @@ class _TurnBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       decoration: BoxDecoration(
-        color:
-            isPlayer ? const Color(0xFFFF8FAB) : gameState.primaryWaifu.primaryColor,
+        color: isPlayer
+            ? const Color(0xFFFF8FAB)
+            : gameState.primaryWaifu.primaryColor,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        isPlayer ? 'Tu turno ✕' : '${gameState.primaryWaifu.name} ♡',
+        isPlayer ? 'Your turn ✕' : '${gameState.primaryWaifu.name} ♡',
         style: GoogleFonts.nunito(
           color: Colors.white,
           fontSize: 13,
@@ -300,20 +306,22 @@ class _ThinkingDots extends StatelessWidget {
       child: Row(
         children: List.generate(
           3,
-          (i) => Container(
-            margin: const EdgeInsets.only(right: 4),
-            width: 6,
-            height: 6,
-            decoration: const BoxDecoration(
-              color: AppColors.primary,
-              shape: BoxShape.circle,
-            ),
-          )
-              .animate(
-                  onPlay: (c) => c.repeat(),
-                  delay: Duration(milliseconds: i * 200))
-              .fadeIn(duration: const Duration(milliseconds: 300))
-              .fadeOut(duration: const Duration(milliseconds: 300)),
+          (i) =>
+              Container(
+                    margin: const EdgeInsets.only(right: 4),
+                    width: 6,
+                    height: 6,
+                    decoration: const BoxDecoration(
+                      color: AppColors.primary,
+                      shape: BoxShape.circle,
+                    ),
+                  )
+                  .animate(
+                    onPlay: (c) => c.repeat(),
+                    delay: Duration(milliseconds: i * 200),
+                  )
+                  .fadeIn(duration: const Duration(milliseconds: 300))
+                  .fadeOut(duration: const Duration(milliseconds: 300)),
         ),
       ),
     );

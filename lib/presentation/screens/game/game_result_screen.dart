@@ -1,41 +1,67 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 import 'package:my_waifus_tic_tac_toe_girls/core/constants/app_colors.dart';
 import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_config.dart';
 import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_state.dart';
+import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/progress_provider.dart';
+import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/storage_provider.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/animated_background.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/coin_display.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/kawaii_button.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/waifu_portrait.dart';
 
-class GameResultScreen extends StatelessWidget {
+class GameResultScreen extends ConsumerStatefulWidget {
   final GameState result;
 
   const GameResultScreen({super.key, required this.result});
 
   @override
+  ConsumerState<GameResultScreen> createState() => _GameResultScreenState();
+}
+
+class _GameResultScreenState extends ConsumerState<GameResultScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final levelId = ref.read(currentStoryLevelProvider);
+      if (levelId != null && widget.result.phase == GamePhase.playerWon) {
+        ref.read(progressProvider.notifier).completeLevel(levelId);
+      }
+      ref.read(currentStoryLevelProvider.notifier).set(null);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final result = widget.result;
     final playerWon = result.phase == GamePhase.playerWon;
     final isDraw = result.phase == GamePhase.draw;
-    final coinsEarned = playerWon ? 10 : isDraw ? 5 : 2;
+    final coinsEarned = playerWon
+        ? 10
+        : isDraw
+        ? 5
+        : 2;
 
     final resultLabel = playerWon
-        ? '¡Ganaste! 🎉'
+        ? 'You Won! 🎉'
         : isDraw
-            ? '¡Empate! 🤝'
-            : '¡Perdiste! 💔';
+        ? 'Draw! 🤝'
+        : 'You Lost! 💔';
 
-    final lottieFile =
-        playerWon ? 'assets/lottie/win.json' : 'assets/lottie/lose.json';
+    final lottieFile = playerWon
+        ? 'assets/lottie/win.json'
+        : 'assets/lottie/lose.json';
 
     final resultColor = playerWon
         ? const Color(0xFFFFD700)
         : isDraw
-            ? AppColors.secondary
-            : result.primaryWaifu.primaryColor;
+        ? AppColors.secondary
+        : result.primaryWaifu.primaryColor;
 
     return Scaffold(
       body: AnimatedBackground(
@@ -47,18 +73,18 @@ class GameResultScreen extends StatelessWidget {
 
               // ── Lottie / fallback ───────────────────────────────────────────
               SizedBox(
-                width: 160,
-                height: 160,
-                child: LottieBuilder.asset(
-                  lottieFile,
-                  repeat: playerWon,
-                  errorBuilder: (_, __, ___) => _ResultAnimation(
-                    playerWon: playerWon,
-                    isDraw: isDraw,
-                    color: resultColor,
-                  ),
-                ),
-              )
+                    width: 160,
+                    height: 160,
+                    child: LottieBuilder.asset(
+                      lottieFile,
+                      repeat: playerWon,
+                      errorBuilder: (_, __, ___) => _ResultAnimation(
+                        playerWon: playerWon,
+                        isDraw: isDraw,
+                        color: resultColor,
+                      ),
+                    ),
+                  )
                   .animate()
                   .scale(
                     begin: const Offset(0.5, 0.5),
@@ -70,19 +96,23 @@ class GameResultScreen extends StatelessWidget {
 
               // ── Result label ───────────────────────────────────────────────
               Text(
-                resultLabel,
-                style: GoogleFonts.pacifico(
-                  color: resultColor,
-                  fontSize: 38,
-                  shadows: [
-                    Shadow(color: resultColor.withAlpha(100), blurRadius: 20),
-                  ],
-                ),
-              )
+                    resultLabel,
+                    style: GoogleFonts.pacifico(
+                      color: resultColor,
+                      fontSize: 38,
+                      shadows: [
+                        Shadow(
+                          color: resultColor.withAlpha(100),
+                          blurRadius: 20,
+                        ),
+                      ],
+                    ),
+                  )
                   .animate()
                   .fadeIn(
-                      delay: const Duration(milliseconds: 300),
-                      duration: const Duration(milliseconds: 400))
+                    delay: const Duration(milliseconds: 300),
+                    duration: const Duration(milliseconds: 400),
+                  )
                   .slideY(begin: 0.2, end: 0),
 
               const SizedBox(height: 20),
@@ -102,20 +132,22 @@ class GameResultScreen extends StatelessWidget {
                     child: Container(
                       constraints: const BoxConstraints(maxWidth: 220),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 10),
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withAlpha(10),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                            color:
-                                result.primaryWaifu.primaryColor.withAlpha(80)),
+                          color: result.primaryWaifu.primaryColor.withAlpha(80),
+                        ),
                       ),
                       child: Text(
                         result.currentDialogue.isNotEmpty
                             ? result.currentDialogue
                             : (playerWon
-                                ? '${result.primaryWaifu.emoji} ¡Eres increíble!'
-                                : '${result.primaryWaifu.emoji} ¡Mejor suerte la próxima!'),
+                                  ? '${result.primaryWaifu.emoji} You are amazing!'
+                                  : '${result.primaryWaifu.emoji} Better luck next time!'),
                         style: GoogleFonts.nunito(
                           color: AppColors.textOnDark,
                           fontSize: 14,
@@ -125,33 +157,33 @@ class GameResultScreen extends StatelessWidget {
                     ),
                   ),
                 ],
-              )
-                  .animate()
-                  .fadeIn(
-                      delay: const Duration(milliseconds: 500),
-                      duration: const Duration(milliseconds: 400)),
+              ).animate().fadeIn(
+                delay: const Duration(milliseconds: 500),
+                duration: const Duration(milliseconds: 400),
+              ),
 
               const SizedBox(height: 24),
 
               // ── Coins earned ────────────────────────────────────────────────
               Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    '+$coinsEarned ',
-                    style: GoogleFonts.nunito(
-                      color: AppColors.gold,
-                      fontSize: 28,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  CoinDisplay(coins: coinsEarned, large: true),
-                ],
-              )
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        '+$coinsEarned ',
+                        style: GoogleFonts.nunito(
+                          color: AppColors.gold,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      CoinDisplay(coins: coinsEarned, large: true),
+                    ],
+                  )
                   .animate()
                   .fadeIn(
-                      delay: const Duration(milliseconds: 700),
-                      duration: const Duration(milliseconds: 400))
+                    delay: const Duration(milliseconds: 700),
+                    duration: const Duration(milliseconds: 400),
+                  )
                   .slideY(begin: 0.3, end: 0),
 
               const SizedBox(height: 16),
@@ -169,36 +201,40 @@ class GameResultScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     _ScoreStat(
-                        label: 'Tú',
-                        value: '${result.playerScore}',
-                        color: const Color(0xFFFF8FAB)),
+                      label: 'You',
+                      value: '${result.playerScore}',
+                      color: const Color(0xFFFF8FAB),
+                    ),
                     _ScoreStat(
-                        label: 'Empates',
-                        value: '${result.drawScore}',
-                        color: AppColors.secondary),
+                      label: 'Draws',
+                      value: '${result.drawScore}',
+                      color: AppColors.secondary,
+                    ),
                     _ScoreStat(
-                        label: result.primaryWaifu.name,
-                        value: '${result.aiScore}',
-                        color: result.primaryWaifu.primaryColor),
+                      label: result.primaryWaifu.name,
+                      value: '${result.aiScore}',
+                      color: result.primaryWaifu.primaryColor,
+                    ),
                   ],
                 ),
-              )
-                  .animate()
-                  .fadeIn(
-                      delay: const Duration(milliseconds: 800),
-                      duration: const Duration(milliseconds: 400)),
+              ).animate().fadeIn(
+                delay: const Duration(milliseconds: 800),
+                duration: const Duration(milliseconds: 400),
+              ),
 
               const Spacer(),
 
               // ── Action buttons ──────────────────────────────────────────────
               Padding(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 32, vertical: 20),
+                  horizontal: 32,
+                  vertical: 20,
+                ),
                 child: Row(
                   children: [
                     Expanded(
                       child: KawaiiButton(
-                        label: 'Menú',
+                        label: 'Menu',
                         onTap: () => context.go('/menu'),
                         outlined: true,
                       ),
@@ -206,7 +242,7 @@ class GameResultScreen extends StatelessWidget {
                     const SizedBox(width: 16),
                     Expanded(
                       child: KawaiiButton(
-                        label: 'De nuevo ♡',
+                        label: 'Play Again ♡',
                         onTap: () => context.go(
                           '/game/config',
                           extra: GameSetupConfig(
@@ -233,8 +269,11 @@ class _ScoreStat extends StatelessWidget {
   final String value;
   final Color color;
 
-  const _ScoreStat(
-      {required this.label, required this.value, required this.color});
+  const _ScoreStat({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -250,10 +289,7 @@ class _ScoreStat extends StatelessWidget {
         ),
         Text(
           label,
-          style: GoogleFonts.nunito(
-            color: AppColors.textLight,
-            fontSize: 12,
-          ),
+          style: GoogleFonts.nunito(color: AppColors.textLight, fontSize: 12),
         ),
       ],
     );
@@ -265,16 +301,19 @@ class _ResultAnimation extends StatelessWidget {
   final bool isDraw;
   final Color color;
 
-  const _ResultAnimation(
-      {required this.playerWon, required this.isDraw, required this.color});
+  const _ResultAnimation({
+    required this.playerWon,
+    required this.isDraw,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
     final emoji = playerWon
         ? '🏆'
         : isDraw
-            ? '🤝'
-            : '💔';
+        ? '🤝'
+        : '💔';
     return Center(
       child: Text(emoji, style: const TextStyle(fontSize: 80))
           .animate(onPlay: (c) => c.repeat(reverse: true))

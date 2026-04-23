@@ -26,3 +26,4 @@ class GameSetupConfig {
 
   const GameSetupConfig({required this.waifuId, this.secondWaifuId});
 }
+
