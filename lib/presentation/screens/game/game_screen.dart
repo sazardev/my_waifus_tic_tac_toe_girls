@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vibration/vibration.dart';
 import 'package:my_waifus_tic_tac_toe_girls/core/constants/app_colors.dart';
+import 'package:my_waifus_tic_tac_toe_girls/core/services/sound_service.dart';
 import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_config.dart';
 import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_state.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/game_provider.dart';
@@ -58,6 +59,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   }
 
   Future<void> _onCellTap(int row, int col) async {
+    // Play place sound
+    ref.read(soundProvider).play(SoundEffect.place);
+
     // Detect trick cell BEFORE the move clears it
     final gs = ref.read(gameProvider);
     if (gs?.trickRow == row && gs?.trickCol == col) {
@@ -83,8 +87,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       }
       await Future.delayed(const Duration(milliseconds: 1600));
       final finalState = ref.read(gameProvider);
-      if (mounted && finalState != null)
+      if (mounted && finalState != null) {
         context.go('/game/result', extra: finalState);
+      }
     }
   }
 
@@ -96,10 +101,32 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
     // Block input while dialogue is typing
     ref.listen<GameState?>(gameProvider, (prev, next) {
-      if (next != null &&
-          prev?.currentDialogue != next.currentDialogue &&
+      if (next == null) return;
+      final sound = ref.read(soundProvider);
+
+      // Dialogue changed → pop sound + start typing block
+      if (prev?.currentDialogue != next.currentDialogue &&
           next.currentDialogue.isNotEmpty) {
+        sound.play(SoundEffect.dialoguePop);
         if (mounted) setState(() => _dialogueTyping = true);
+      }
+
+      // AI just placed (thinking ended, game still running)
+      if (prev?.isAIThinking == true &&
+          next.isAIThinking == false &&
+          !next.isGameOver) {
+        sound.play(SoundEffect.aiPlace);
+      }
+
+      // Game just ended
+      if ((prev?.isGameOver ?? false) == false && next.isGameOver) {
+        if (next.phase == GamePhase.playerWon) {
+          sound.play(SoundEffect.win);
+        } else if (next.phase == GamePhase.aiWon) {
+          sound.play(SoundEffect.lose);
+        } else {
+          sound.play(SoundEffect.draw);
+        }
       }
     });
 
@@ -130,6 +157,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                       children: [
                         IconButton(
                           onPressed: () {
+                            ref.read(soundProvider).play(SoundEffect.navigate);
                             ref.read(gameProvider.notifier).clearGame();
                             context.go('/menu');
                           },
@@ -146,8 +174,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                           Tooltip(
                             message: 'Undo last move (-5 🪙)',
                             child: IconButton(
-                              onPressed: () =>
-                                  ref.read(gameProvider.notifier).undoMove(),
+                              onPressed: () {
+                                ref.read(soundProvider).play(SoundEffect.tap);
+                                ref.read(gameProvider.notifier).undoMove();
+                              },
                               icon: const Icon(
                                 Icons.undo_rounded,
                                 color: AppColors.textOnDark,
@@ -240,9 +270,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                                   gameState.isPlayerTurn &&
                                   !gameState.isAIThinking &&
                                   !_dialogueTyping,
-                              onTap: () => ref
-                                  .read(gameProvider.notifier)
-                                  .activatePower(),
+                              onTap: () {
+                                ref.read(soundProvider).play(SoundEffect.tap);
+                                ref.read(gameProvider.notifier).activatePower();
+                              },
                             ),
                           ),
                       ],
@@ -330,6 +361,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                           : (gameState.secondaryWaifu ??
                                 gameState.primaryWaifu),
                       text: gameState.currentDialogue,
+                      onCharTyped: () =>
+                          ref.read(soundProvider).play(SoundEffect.typingTick),
                       onDone: () {
                         if (mounted) setState(() => _dialogueTyping = false);
                       },

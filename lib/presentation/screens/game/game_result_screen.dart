@@ -17,6 +17,7 @@ import 'package:my_waifus_tic_tac_toe_girls/domain/entities/level_data.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/progress_provider.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/storage_provider.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/animated_background.dart';
+import 'package:my_waifus_tic_tac_toe_girls/core/services/sound_service.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/coin_display.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/kawaii_button.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/waifu_portrait.dart';
@@ -53,9 +54,10 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
   void _goToNextLevel(BuildContext context) {
     final result = widget.result;
     final isDraw = result.phase == GamePhase.draw;
+    final playerWon = result.phase == GamePhase.playerWon;
 
-    // On draw: replay the same level/config
-    if (isDraw) {
+    // On draw or loss: replay the same level/config
+    if (isDraw || !playerWon) {
       final completedId = _completedLevelId;
       if (completedId != null) {
         final sameLevel = allLevels.firstWhere(
@@ -65,7 +67,7 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
         ref.read(currentStoryLevelProvider.notifier).set(sameLevel.id);
         context.go('/game/play', extra: sameLevel.toGameConfig());
       } else {
-        // Free-play draw: replay with same config
+        // Free-play draw/loss: replay with same config
         context.go(
           '/game/play',
           extra: GameConfig(
@@ -164,8 +166,8 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
     final hasNextLevel =
         _completedLevelId != null && _completedLevelId! < allLevels.length;
 
-    final continueLabel = isDraw
-        ? 'Retry ↺'
+    final continueLabel = (isDraw || !playerWon)
+        ? 'Try Again ↺'
         : hasNextLevel
         ? 'Continue ♡'
         : 'To Map ♡';
@@ -191,7 +193,12 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
                         children: [
                           // Map button
                           GestureDetector(
-                            onTap: () => context.go('/menu'),
+                            onTap: () {
+                              ref
+                                  .read(soundProvider)
+                                  .play(SoundEffect.navigate);
+                              context.go('/menu');
+                            },
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 14,
@@ -476,7 +483,12 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
                             width: double.infinity,
                             child: KawaiiButton(
                               label: continueLabel,
-                              onTap: () => _goToNextLevel(context),
+                              onTap: () {
+                                ref
+                                    .read(soundProvider)
+                                    .play(SoundEffect.navigate);
+                                _goToNextLevel(context);
+                              },
                               color: result.primaryWaifu.primaryColor,
                             ),
                           )

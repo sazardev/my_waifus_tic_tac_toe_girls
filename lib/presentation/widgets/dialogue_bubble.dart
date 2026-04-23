@@ -9,12 +9,14 @@ class DialogueBubble extends StatefulWidget {
   final WaifuModel waifu;
   final String text;
   final VoidCallback? onDone;
+  final VoidCallback? onCharTyped;
 
   const DialogueBubble({
     super.key,
     required this.waifu,
     required this.text,
     this.onDone,
+    this.onCharTyped,
   });
 
   @override
@@ -53,6 +55,8 @@ class _DialogueBubbleState extends State<DialogueBubble> {
       await Future.delayed(const Duration(milliseconds: 22));
       if (!mounted || _lastText != text) return;
       setState(() => _displayed = text.substring(0, i));
+      // Fire tick every 3rd visible character
+      if (i > 0 && i % 3 == 0) widget.onCharTyped?.call();
     }
     if (mounted && _lastText == text && !_isDone) {
       _isDone = true;

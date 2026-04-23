@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:my_waifus_tic_tac_toe_girls/core/constants/app_colors.dart';
+import 'package:my_waifus_tic_tac_toe_girls/core/services/sound_service.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/game_provider.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/progress_provider.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/animated_background.dart';
@@ -112,22 +113,56 @@ class MenuScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 14),
                     _menuButton(
-                      label: '🛝  Store',
-                      onTap: () => context.go('/store'),
+                      label: '💖  Play',
+                      onTap: () {
+                        ref.read(soundProvider).play(SoundEffect.navigate);
+                        context.go('/game/select');
+                      },
+                      delay: 0,
+                      color: AppColors.primary,
+                    ),
+                    const SizedBox(height: 14),
+                    _menuButton(
+                      label: '▶  Continue',
+                      onTap: gameNotifier.hasCurrentGame()
+                          ? () {
+                              ref
+                                  .read(soundProvider)
+                                  .play(SoundEffect.navigate);
+                              gameNotifier.resumeFromSaved();
+                              context.go('/game/play');
+                            }
+                          : null,
+                      delay: 100,
+                      color: AppColors.secondary,
+                    ),
+                    const SizedBox(height: 14),
+                    _menuButton(
+                      label: '🛞  Store',
+                      onTap: () {
+                        ref.read(soundProvider).play(SoundEffect.navigate);
+                        context.go('/store');
+                      },
                       delay: 200,
                       color: const Color(0xFFFF8C61),
                     ),
                     const SizedBox(height: 14),
                     _menuButton(
                       label: '📈  Progress',
-                      onTap: () => context.go('/progress'),
+                      onTap: () {
+                        ref.read(soundProvider).play(SoundEffect.navigate);
+                        context.go('/progress');
+                      },
                       delay: 300,
                       color: const Color(0xFF66C7A5),
                     ),
                     const SizedBox(height: 14),
                     _menuButton(
                       label: '📖  History',
-                      onTap: () => context.go('/history'),
+                      onTap: () {
+                        ref.read(soundProvider).play(SoundEffect.navigate);
+                        context.go('/history');
+                      },
                       delay: 400,
                       color: const Color(0xFF9B72CF),
                     ),
