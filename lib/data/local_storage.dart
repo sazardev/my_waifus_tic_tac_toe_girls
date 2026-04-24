@@ -94,6 +94,28 @@ class LocalStorage {
   bool getMusicEnabled() => _prefs.getBool('music_enabled') ?? true;
   Future<void> setMusicEnabled(bool v) => _prefs.setBool('music_enabled', v);
 
+  // ── Chat History (per waifu) ───────────────────────────────────────────────
+  List<Map<String, String>> getChatHistory(int waifuId) {
+    final raw = _prefs.getString('chat_history_$waifuId');
+    if (raw == null) return [];
+    final list = jsonDecode(raw) as List;
+    return list.map((e) => Map<String, String>.from(e as Map)).toList();
+  }
+
+  Future<void> saveChatHistory(
+    int waifuId,
+    List<Map<String, String>> messages,
+  ) {
+    // Trim to last 50 messages to keep storage bounded
+    final trimmed = messages.length > 50
+        ? messages.sublist(messages.length - 50)
+        : messages;
+    return _prefs.setString('chat_history_$waifuId', jsonEncode(trimmed));
+  }
+
+  Future<void> clearChatHistory(int waifuId) =>
+      _prefs.remove('chat_history_$waifuId');
+
   // ── Level Completion ────────────────────────────────────────────────────────
   List<int> getCompletedLevels() {
     final raw = _prefs.getStringList('completed_levels') ?? [];

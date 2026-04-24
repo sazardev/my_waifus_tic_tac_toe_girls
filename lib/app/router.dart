@@ -11,6 +11,7 @@ import 'package:my_waifu_playground/presentation/screens/game/gift_box_screen.da
 import 'package:my_waifu_playground/presentation/screens/game/waifu_select_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/history/history_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/waifu/waifu_profile_screen.dart';
+import 'package:my_waifu_playground/presentation/screens/waifu/waifu_chat_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/map/level_map_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/minigames/minigame_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/progress/progress_screen.dart';
@@ -73,6 +74,13 @@ final appRouter = GoRouter(
       builder: (context, state) {
         final id = int.tryParse(state.pathParameters['id'] ?? '0') ?? 0;
         return WaifuProfileScreen(waifuId: id);
+      },
+    ),
+    GoRoute(
+      path: '/waifu/:id/chat',
+      builder: (context, state) {
+        final id = int.tryParse(state.pathParameters['id'] ?? '0') ?? 0;
+        return WaifuChatScreen(waifuId: id);
       },
     ),
     GoRoute(path: '/progress', builder: (_, __) => const ProgressScreen()),
