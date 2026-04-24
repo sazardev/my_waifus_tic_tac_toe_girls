@@ -8,11 +8,16 @@ import 'package:my_waifus_tic_tac_toe_girls/domain/entities/minigame_config.dart
 import 'package:my_waifus_tic_tac_toe_girls/domain/entities/play_result.dart';
 import 'package:my_waifus_tic_tac_toe_girls/domain/entities/waifu_model.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/progress_provider.dart';
+import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/minigames/balloon_pop_screen.dart';
+import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/minigames/color_chain_screen.dart';
+import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/minigames/emoji_sequence_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/minigames/heart_catch_screen.dart';
+import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/minigames/math_sprint_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/minigames/memory_match_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/minigames/pattern_mirror_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/minigames/simon_says_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/minigames/tap_rush_screen.dart';
+import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/minigames/word_scramble_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/animated_background.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/dialogue_bubble.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/waifu_portrait.dart';
@@ -106,6 +111,16 @@ class _MiniGameScreenState extends ConsumerState<MiniGameScreen> {
         return TapRushGame(waifu: config.waifu, onGameEnd: _onGameEnd);
       case MiniGameType.patternMirror:
         return PatternMirrorGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.wordScramble:
+        return WordScrambleGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.balloonPop:
+        return BalloonPopGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.colorChain:
+        return ColorChainGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.mathSprint:
+        return MathSprintGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.emojiSequence:
+        return EmojiSequenceGame(waifu: config.waifu, onGameEnd: _onGameEnd);
     }
   }
 

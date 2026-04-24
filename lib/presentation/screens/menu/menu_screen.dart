@@ -94,26 +94,7 @@ class MenuScreen extends ConsumerWidget {
                 child: Column(
                   children: [
                     _menuButton(
-                      label: '💖  Play',
-                      onTap: () => context.go('/game/select'),
-                      delay: 0,
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(height: 14),
-                    _menuButton(
-                      label: '▶  Continue',
-                      onTap: gameNotifier.hasCurrentGame()
-                          ? () {
-                              gameNotifier.resumeFromSaved();
-                              context.go('/game/play');
-                            }
-                          : null,
-                      delay: 100,
-                      color: AppColors.secondary,
-                    ),
-                    const SizedBox(height: 14),
-                    _menuButton(
-                      label: '💖  Play',
+                      label: '🎮  Free Mode',
                       onTap: () {
                         ref.read(soundProvider).play(SoundEffect.navigate);
                         context.go('/game/select');

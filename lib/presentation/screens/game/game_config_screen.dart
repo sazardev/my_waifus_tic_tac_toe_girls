@@ -112,66 +112,49 @@ class _GameConfigScreenState extends State<GameConfigScreen> {
 
                       const SizedBox(height: 32),
 
-                      // Grid size
+                      // Grid size — fixed 3×3
                       _SectionCard(
                         title: '📏 Board Size',
-                        child: Wrap(
-                          spacing: 12,
-                          runSpacing: 12,
-                          children: [3, 4, 5, 6].map((size) {
-                            final selected = _gridSize == size;
-                            return GestureDetector(
-                              onTap: () => setState(() => _gridSize = size),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                width: 72,
-                                height: 72,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(16),
-                                  color: selected
-                                      ? primaryWaifu.primaryColor
-                                      : Colors.white.withAlpha(10),
-                                  border: Border.all(
-                                    color: selected
-                                        ? primaryWaifu.primaryColor
-                                        : Colors.white.withAlpha(40),
-                                    width: 2,
-                                  ),
-                                  boxShadow: selected
-                                      ? [
-                                          BoxShadow(
-                                            color: primaryWaifu.primaryColor
-                                                .withAlpha(80),
-                                            blurRadius: 12,
-                                          ),
-                                        ]
-                                      : null,
-                                ),
-                                child: Center(
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        '$size×$size',
-                                        style: GoogleFonts.nunito(
-                                          color: Colors.white,
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w900,
-                                        ),
-                                      ),
-                                      Text(
-                                        '${GameState.winLengthForGrid(size)}-row',
-                                        style: GoogleFonts.nunito(
-                                          color: Colors.white.withAlpha(180),
-                                          fontSize: 10,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 14,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            color: primaryWaifu.primaryColor.withAlpha(40),
+                            border: Border.all(
+                              color: primaryWaifu.primaryColor,
+                              width: 2,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: primaryWaifu.primaryColor.withAlpha(60),
+                                blurRadius: 10,
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '3×3',
+                                style: GoogleFonts.nunito(
+                                  color: Colors.white,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w900,
                                 ),
                               ),
-                            );
-                          }).toList(),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Classic',
+                                style: GoogleFonts.nunito(
+                                  color: Colors.white.withAlpha(180),
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ).animate().fadeIn(
                         delay: const Duration(milliseconds: 100),
