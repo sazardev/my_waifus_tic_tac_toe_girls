@@ -113,8 +113,6 @@ class _TopBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final coins = ref.watch(progressProvider).value?.coins ?? 0;
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
@@ -128,9 +126,6 @@ class _TopBar extends ConsumerWidget {
             ),
           ),
           const Spacer(),
-          // Coins
-          CoinDisplay(coins: coins),
-          const SizedBox(width: 8),
           // Free Play button
           _IconBtn(
             tooltip: 'Free Play',

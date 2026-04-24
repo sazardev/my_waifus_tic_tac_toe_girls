@@ -25,10 +25,10 @@ class ColorChainGame extends StatefulWidget {
 enum _Phase { showing, inputting, result }
 
 class _ColorChainGameState extends State<ColorChainGame> {
-  static const _roundsToWin = 6;
-  static const _maxFails = 3;
-  static const _showDuration = Duration(milliseconds: 2500);
-  static const _baseLength = 4;
+  static const _roundsToWin = 4;
+  static const _maxFails = 5;
+  static const _showDuration = Duration(milliseconds: 4000);
+  static const _baseLength = 3;
 
   final _rnd = Random();
   final _palette = const [
