@@ -78,8 +78,8 @@ class WaifuChatState {
 
 // ── Provider ──────────────────────────────────────────────────────────────────
 
-final waifuChatProvider =
-    AsyncNotifierProvider.autoDispose.family<WaifuChatNotifier, WaifuChatState, int>(
+final waifuChatProvider = AsyncNotifierProvider.autoDispose
+    .family<WaifuChatNotifier, WaifuChatState, int>(
       (int arg) => WaifuChatNotifier(arg),
     );
 
@@ -170,7 +170,7 @@ class WaifuChatNotifier extends AsyncNotifier<WaifuChatState> {
         error: null,
       ),
     );
-    _saveHistory(waifu.id, withUser);
+    _saveHistory(withUser);
 
     // Add empty waifu placeholder (shows typing indicator in UI)
     state = AsyncData(
@@ -238,7 +238,7 @@ class WaifuChatNotifier extends AsyncNotifier<WaifuChatState> {
       state = AsyncData(
         state.value!.copyWith(messages: finalMsgs, isGenerating: false),
       );
-      _saveHistory(waifu.id, finalMsgs);
+      _saveHistory(finalMsgs);
     } catch (e) {
       // Strip empty placeholder if present
       final msgs = List<WaifuChatMessage>.from(state.value!.messages);
@@ -255,7 +255,7 @@ class WaifuChatNotifier extends AsyncNotifier<WaifuChatState> {
       // Reset model so it reloads cleanly next attempt
       try {
         // ignore: avoid_dynamic_calls
-        await (_model as dynamic?)?.close();
+        await (_model as dynamic)?.close();
       } catch (_) {}
       _model = null;
       _chat = null;
@@ -265,11 +265,11 @@ class WaifuChatNotifier extends AsyncNotifier<WaifuChatState> {
   // ── Clear history ──────────────────────────────────────────────────────────
 
   Future<void> clearHistory() async {
-    await ref.read(storageProvider).clearChatHistory(arg);
+    await ref.read(storageProvider).clearChatHistory(waifuId);
     // Reset session model so system prompt applies to a fresh conversation
     try {
       // ignore: avoid_dynamic_calls
-      await (_model as dynamic?)?.close();
+      await (_model as dynamic)?.close();
     } catch (_) {}
     _model = null;
     _chat = null;
@@ -278,7 +278,7 @@ class WaifuChatNotifier extends AsyncNotifier<WaifuChatState> {
 
   // ── Helpers ────────────────────────────────────────────────────────────────
 
-  void _saveHistory(int waifuId, List<WaifuChatMessage> messages) {
+  void _saveHistory(List<WaifuChatMessage> messages) {
     final trimmed = messages.length > _maxChatHistory
         ? messages.sublist(messages.length - _maxChatHistory)
         : messages;
