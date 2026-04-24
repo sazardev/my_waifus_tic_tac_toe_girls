@@ -1,6 +1,7 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:my_waifus_tic_tac_toe_girls/domain/entities/waifu_model.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/waifu_portrait.dart';
@@ -99,10 +100,16 @@ class _DialogueBubbleState extends State<DialogueBubble> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      WaifuPortrait(
-                        waifu: waifu,
-                        size: 64,
-                        speaking: _displayed.isNotEmpty,
+                      GestureDetector(
+                        onTap: () => context.push('/waifu/${waifu.id}'),
+                        child: Tooltip(
+                          message: '${waifu.name}\'s Profile',
+                          child: WaifuPortrait(
+                            waifu: waifu,
+                            size: 64,
+                            speaking: _displayed.isNotEmpty,
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(

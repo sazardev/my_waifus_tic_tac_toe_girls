@@ -9,6 +9,7 @@ import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/game/game_scree
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/game/free_mode_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/game/waifu_select_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/history/history_screen.dart';
+import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/waifu/waifu_profile_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/map/level_map_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/minigames/minigame_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/progress/progress_screen.dart';
@@ -58,6 +59,13 @@ final appRouter = GoRouter(
       },
     ),
     GoRoute(path: '/store', builder: (_, __) => const StoreScreen()),
+    GoRoute(
+      path: '/waifu/:id',
+      builder: (context, state) {
+        final id = int.tryParse(state.pathParameters['id'] ?? '0') ?? 0;
+        return WaifuProfileScreen(waifuId: id);
+      },
+    ),
     GoRoute(path: '/progress', builder: (_, __) => const ProgressScreen()),
     GoRoute(path: '/history', builder: (_, __) => const HistoryScreen()),
   ],
