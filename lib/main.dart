@@ -9,7 +9,7 @@ import 'package:my_waifu_playground/presentation/providers/storage_provider.dart
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  FlutterGemma.initialize(maxDownloadRetries: 5);
+  await FlutterGemma.initialize(maxDownloadRetries: 5);
   final prefs = await SharedPreferences.getInstance();
   runApp(
     ProviderScope(

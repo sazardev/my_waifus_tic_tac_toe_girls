@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_waifu_playground/domain/entities/waifu_model.dart';
@@ -97,6 +98,16 @@ class WaifuChatNotifier extends AsyncNotifier<WaifuChatState> {
   Future<WaifuChatState> build() async {
     final storage = ref.read(storageProvider);
     final isInstalled = await FlutterGemma.isModelInstalled(_modelFileName);
+
+    // Restore active model spec lost on app restart (spec is in-memory only).
+    // installModel skips download if file is already present on disk.
+    if (isInstalled) {
+      await FlutterGemma.installModel(
+        modelType: ModelType.qwen,
+        fileType: ModelFileType.litertlm,
+      ).fromNetwork(_modelUrl).install();
+    }
+
     final rawHistory = storage.getChatHistory(waifuId);
     final messages = rawHistory
         .map((m) => WaifuChatMessage.fromJson(m))
@@ -127,6 +138,7 @@ class WaifuChatNotifier extends AsyncNotifier<WaifuChatState> {
     try {
       await FlutterGemma.installModel(
         modelType: ModelType.qwen,
+        fileType: ModelFileType.litertlm,
       ).fromNetwork(_modelUrl).withProgress((int progress) {
         state = AsyncData(
           state.value!.copyWith(
@@ -239,7 +251,8 @@ class WaifuChatNotifier extends AsyncNotifier<WaifuChatState> {
         state.value!.copyWith(messages: finalMsgs, isGenerating: false),
       );
       _saveHistory(finalMsgs);
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('[WaifuChat] sendMessage error: $e\n$st');
       // Strip empty placeholder if present
       final msgs = List<WaifuChatMessage>.from(state.value!.messages);
       if (msgs.isNotEmpty && !msgs.last.isUser && msgs.last.text.isEmpty) {
