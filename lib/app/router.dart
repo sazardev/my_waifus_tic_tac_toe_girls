@@ -6,6 +6,7 @@ import 'package:my_waifus_tic_tac_toe_girls/domain/entities/play_result.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/game/game_config_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/game/game_result_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/game/game_screen.dart';
+import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/game/free_mode_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/game/waifu_select_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/history/history_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/map/level_map_screen.dart';
@@ -20,10 +21,7 @@ final appRouter = GoRouter(
     GoRoute(path: '/splash', builder: (_, __) => const SplashScreen()),
     // '/menu' now shows the Duolingo-style level map
     GoRoute(path: '/menu', builder: (_, __) => const LevelMapScreen()),
-    GoRoute(
-      path: '/game/select',
-      builder: (_, __) => const WaifuSelectScreen(),
-    ),
+    GoRoute(path: '/game/select', builder: (_, __) => const FreeModeScreen()),
     GoRoute(
       path: '/game/config',
       builder: (context, state) {

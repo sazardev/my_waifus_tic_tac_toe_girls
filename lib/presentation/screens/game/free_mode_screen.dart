@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:my_waifus_tic_tac_toe_girls/core/constants/app_colors.dart';
 import 'package:my_waifus_tic_tac_toe_girls/core/constants/waifus.dart';
 import 'package:my_waifus_tic_tac_toe_girls/core/services/sound_service.dart';
+import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_config.dart';
 import 'package:my_waifus_tic_tac_toe_girls/domain/entities/minigame_config.dart';
 import 'package:my_waifus_tic_tac_toe_girls/domain/entities/waifu_model.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/animated_background.dart';
@@ -26,16 +27,16 @@ class _FreeModeScreenState extends ConsumerState<FreeModeScreen> {
   WaifuModel get _waifu => getWaifuById(_waifuIdx);
 
   static const _games = [
-    (type: MiniGameType.memoryMatch,    label: 'Memory Match',   emoji: '🃏'),
-    (type: MiniGameType.simonSays,      label: 'Simon Says',     emoji: '🎵'),
-    (type: MiniGameType.heartCatch,     label: 'Heart Catch',    emoji: '♥'),
-    (type: MiniGameType.tapRush,        label: 'Tap Rush',       emoji: '⚡'),
-    (type: MiniGameType.patternMirror,  label: 'Pattern Mirror', emoji: '🔮'),
-    (type: MiniGameType.wordScramble,   label: 'Word Scramble',  emoji: '🔤'),
-    (type: MiniGameType.balloonPop,     label: 'Balloon Pop',    emoji: '🎈'),
-    (type: MiniGameType.colorChain,     label: 'Color Chain',    emoji: '🎨'),
-    (type: MiniGameType.mathSprint,     label: 'Math Sprint',    emoji: '🔢'),
-    (type: MiniGameType.emojiSequence,  label: 'Emoji Sequence', emoji: '😺'),
+    (type: MiniGameType.memoryMatch, label: 'Memory Match', emoji: '🃏'),
+    (type: MiniGameType.simonSays, label: 'Simon Says', emoji: '🎵'),
+    (type: MiniGameType.heartCatch, label: 'Heart Catch', emoji: '♥'),
+    (type: MiniGameType.tapRush, label: 'Tap Rush', emoji: '⚡'),
+    (type: MiniGameType.patternMirror, label: 'Pattern Mirror', emoji: '🔮'),
+    (type: MiniGameType.wordScramble, label: 'Word Scramble', emoji: '🔤'),
+    (type: MiniGameType.balloonPop, label: 'Balloon Pop', emoji: '🎈'),
+    (type: MiniGameType.colorChain, label: 'Color Chain', emoji: '🎨'),
+    (type: MiniGameType.mathSprint, label: 'Math Sprint', emoji: '🔢'),
+    (type: MiniGameType.emojiSequence, label: 'Emoji Sequence', emoji: '😺'),
   ];
 
   void _launch(MiniGameType type) {
@@ -44,6 +45,7 @@ class _FreeModeScreenState extends ConsumerState<FreeModeScreen> {
       type: type,
       waifu: _waifu,
       levelId: 0,
+      difficulty: Difficulty.normal,
     );
     context.go('/game/minigame', extra: config);
   }
@@ -60,7 +62,10 @@ class _FreeModeScreenState extends ConsumerState<FreeModeScreen> {
             children: [
               // ── App bar ─────────────────────────────────────────────
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: Row(
                   children: [
                     IconButton(
@@ -68,7 +73,10 @@ class _FreeModeScreenState extends ConsumerState<FreeModeScreen> {
                         ref.read(soundProvider).play(SoundEffect.navigate);
                         context.go('/menu');
                       },
-                      icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.textOnDark),
+                      icon: const Icon(
+                        Icons.arrow_back_ios_rounded,
+                        color: AppColors.textOnDark,
+                      ),
                     ),
                     Expanded(
                       child: Text(
@@ -108,18 +116,31 @@ class _FreeModeScreenState extends ConsumerState<FreeModeScreen> {
                             width: selected ? 2.5 : 1,
                           ),
                           boxShadow: selected
-                              ? [BoxShadow(color: w.primaryColor.withValues(alpha: 0.5), blurRadius: 12)]
+                              ? [
+                                  BoxShadow(
+                                    color: w.primaryColor.withValues(
+                                      alpha: 0.5,
+                                    ),
+                                    blurRadius: 12,
+                                  ),
+                                ]
                               : null,
                         ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            WaifuPortrait(waifu: w, size: 52, glowing: selected),
+                            WaifuPortrait(
+                              waifu: w,
+                              size: 52,
+                              glowing: selected,
+                            ),
                             const SizedBox(height: 2),
                             Text(
                               w.name,
                               style: GoogleFonts.nunito(
-                                color: selected ? w.primaryColor : Colors.white54,
+                                color: selected
+                                    ? w.primaryColor
+                                    : Colors.white54,
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -136,7 +157,10 @@ class _FreeModeScreenState extends ConsumerState<FreeModeScreen> {
 
               Text(
                 'Pick a game to play ♡',
-                style: GoogleFonts.pacifico(color: Colors.white70, fontSize: 16),
+                style: GoogleFonts.pacifico(
+                  color: Colors.white70,
+                  fontSize: 16,
+                ),
               ).animate().fadeIn(duration: 300.ms, delay: 150.ms),
 
               const SizedBox(height: 12),
@@ -196,7 +220,9 @@ class _GameCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           color: color.withValues(alpha: 0.12),
           border: Border.all(color: color.withValues(alpha: 0.5), width: 1.5),
-          boxShadow: [BoxShadow(color: color.withValues(alpha: 0.15), blurRadius: 10)],
+          boxShadow: [
+            BoxShadow(color: color.withValues(alpha: 0.15), blurRadius: 10),
+          ],
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -215,6 +241,9 @@ class _GameCard extends StatelessWidget {
           ],
         ),
       ),
-    ).animate().fadeIn(duration: 300.ms, delay: Duration(milliseconds: delay));
+    ).animate().fadeIn(
+      duration: 300.ms,
+      delay: Duration(milliseconds: delay),
+    );
   }
 }

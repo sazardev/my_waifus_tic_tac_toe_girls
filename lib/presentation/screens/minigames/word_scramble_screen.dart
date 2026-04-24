@@ -165,7 +165,6 @@ class _WordScrambleGameState extends State<WordScrambleGame>
   @override
   Widget build(BuildContext context) {
     final color = widget.waifu.primaryColor;
-    final remaining = _scrambled.where((l) => l.isNotEmpty).toList();
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
