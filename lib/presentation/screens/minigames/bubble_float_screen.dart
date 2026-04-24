@@ -31,6 +31,8 @@ class _BubbleFloatGameState extends State<BubbleFloatGame> {
   int _timeLeft = _totalSeconds;
   bool _ended = false;
   List<bool> _tapped = List.filled(_count, false);
+  final Set<int> _wrongFlash = {}; // indices currently flashing red
+  String _wrongMsg = '';
 
   // Bubble positions and velocities (normalized 0..1)
   late List<Offset> _positions;
@@ -90,7 +92,21 @@ class _BubbleFloatGameState extends State<BubbleFloatGame> {
 
   void _onBubbleTap(int num) {
     if (_ended) return;
-    if (num != _nextTap) return; // wrong order — ignore
+    if (num != _nextTap) {
+      // Wrong order — flash red and show message
+      setState(() {
+        _wrongFlash.add(num - 1);
+        _wrongMsg = 'Tap #$_nextTap first!';
+      });
+      Future.delayed(const Duration(milliseconds: 400), () {
+        if (mounted)
+          setState(() {
+            _wrongFlash.remove(num - 1);
+            _wrongMsg = '';
+          });
+      });
+      return;
+    }
     setState(() {
       _tapped[num - 1] = true;
       _nextTap++;
@@ -130,6 +146,18 @@ class _BubbleFloatGameState extends State<BubbleFloatGame> {
               _BChip(label: 'Next: #$_nextTap', color: Colors.white70),
             ],
           ).animate().fadeIn(duration: 300.ms),
+          if (_wrongMsg.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                _wrongMsg,
+                style: GoogleFonts.nunito(
+                  color: Colors.redAccent,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
+              ).animate().shake(duration: 300.ms),
+            ),
           const SizedBox(height: 8),
           Expanded(
             child: LayoutBuilder(
@@ -141,6 +169,7 @@ class _BubbleFloatGameState extends State<BubbleFloatGame> {
                     final num = idx + 1;
                     final isTapped = _tapped[idx];
                     final isNext = num == _nextTap;
+                    final isWrong = _wrongFlash.contains(idx);
                     final pos = _positions[idx];
 
                     return Positioned(
@@ -159,19 +188,31 @@ class _BubbleFloatGameState extends State<BubbleFloatGame> {
                                 height: _bubbleSize,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: isNext
+                                  color: isWrong
+                                      ? Colors.redAccent.withValues(alpha: 0.45)
+                                      : isNext
                                       ? color.withValues(alpha: 0.35)
                                       : color.withValues(alpha: 0.12),
                                   border: Border.all(
-                                    color: isNext
+                                    color: isWrong
+                                        ? Colors.redAccent
+                                        : isNext
                                         ? Colors.white
                                         : color.withValues(alpha: 0.5),
-                                    width: isNext ? 3 : 1.5,
+                                    width: isWrong
+                                        ? 3
+                                        : isNext
+                                        ? 3
+                                        : 1.5,
                                   ),
-                                  boxShadow: isNext
+                                  boxShadow: (isNext || isWrong)
                                       ? [
                                           BoxShadow(
-                                            color: color.withValues(alpha: 0.6),
+                                            color: isWrong
+                                                ? Colors.redAccent.withValues(
+                                                    alpha: 0.7,
+                                                  )
+                                                : color.withValues(alpha: 0.6),
                                             blurRadius: 12,
                                             spreadRadius: 2,
                                           ),
@@ -182,7 +223,7 @@ class _BubbleFloatGameState extends State<BubbleFloatGame> {
                                   child: Text(
                                     '$num',
                                     style: GoogleFonts.pacifico(
-                                      color: isNext
+                                      color: (isNext || isWrong)
                                           ? Colors.white
                                           : Colors.white60,
                                       fontSize: 20,

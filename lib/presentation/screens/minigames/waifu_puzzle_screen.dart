@@ -29,6 +29,7 @@ class _WaifuPuzzleGameState extends State<WaifuPuzzleGame> {
   int? _selected;
   bool _ended = false;
   int _moves = 0;
+  final Set<int> _justSwapped = {}; // indices with pending bounce anim
 
   @override
   void initState() {
@@ -72,6 +73,12 @@ class _WaifuPuzzleGameState extends State<WaifuPuzzleGame> {
       _tiles[idx] = tmp;
       _selected = null;
       _moves++;
+      _justSwapped
+        ..clear()
+        ..addAll([prev, idx]);
+    });
+    Future.delayed(const Duration(milliseconds: 150), () {
+      if (mounted) setState(() => _justSwapped.clear());
     });
 
     if (_tiles.join() == _solved.join()) {
@@ -142,41 +149,49 @@ class _WaifuPuzzleGameState extends State<WaifuPuzzleGame> {
                     final isSelected = _selected == idx;
                     final isCorrect = _tiles[idx] == _solved[idx];
 
-                    return GestureDetector(
-                      onTap: () => _onTap(idx),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        decoration: BoxDecoration(
+                    final tile = AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? color.withValues(alpha: 0.35)
+                            : isCorrect
+                            ? Colors.greenAccent.withValues(alpha: 0.15)
+                            : color.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
                           color: isSelected
-                              ? color.withValues(alpha: 0.35)
+                              ? Colors.white
                               : isCorrect
-                              ? Colors.greenAccent.withValues(alpha: 0.15)
-                              : color.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: isSelected
-                                ? Colors.white
-                                : isCorrect
-                                ? Colors.greenAccent
-                                : color.withValues(alpha: 0.4),
-                            width: isSelected ? 3 : 2,
-                          ),
-                          boxShadow: isSelected
-                              ? [
-                                  BoxShadow(
-                                    color: color.withValues(alpha: 0.6),
-                                    blurRadius: 12,
-                                  ),
-                                ]
-                              : null,
+                              ? Colors.greenAccent
+                              : color.withValues(alpha: 0.4),
+                          width: isSelected ? 3 : 2,
                         ),
-                        child: Center(
-                          child: Text(
-                            _tiles[idx],
-                            style: const TextStyle(fontSize: 44),
-                          ),
+                        boxShadow: isSelected
+                            ? [
+                                BoxShadow(
+                                  color: color.withValues(alpha: 0.6),
+                                  blurRadius: 12,
+                                ),
+                              ]
+                            : null,
+                      ),
+                      child: Center(
+                        child: Text(
+                          _tiles[idx],
+                          style: const TextStyle(fontSize: 44),
                         ),
                       ),
+                    );
+                    return GestureDetector(
+                      onTap: () => _onTap(idx),
+                      child: _justSwapped.contains(idx)
+                          ? tile.animate().scaleXY(
+                              begin: 0.82,
+                              end: 1.0,
+                              duration: 130.ms,
+                              curve: Curves.easeOut,
+                            )
+                          : tile,
                     );
                   },
                 ),

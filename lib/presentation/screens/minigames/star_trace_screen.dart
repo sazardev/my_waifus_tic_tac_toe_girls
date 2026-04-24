@@ -35,6 +35,8 @@ class _StarTraceGameState extends State<StarTraceGame> {
   int _nextTap = 1;
   List<int> _tapped = [];
   bool _ended = false;
+  int? _wrongFlash; // starNum currently flashing red
+  String _hintText = '';
 
   void _onTap(int starNum) {
     if (_ended) return;
@@ -42,6 +44,8 @@ class _StarTraceGameState extends State<StarTraceGame> {
       setState(() {
         _tapped.add(starNum);
         _nextTap++;
+        _hintText = '';
+        _wrongFlash = null;
       });
       if (_nextTap > _total) {
         _ended = true;
@@ -49,8 +53,20 @@ class _StarTraceGameState extends State<StarTraceGame> {
           if (mounted) widget.onGameEnd(true);
         });
       }
+    } else {
+      // Wrong order — flash red
+      setState(() {
+        _wrongFlash = starNum;
+        _hintText = 'Tap ⭐ #$_nextTap first!';
+      });
+      Future.delayed(const Duration(milliseconds: 450), () {
+        if (mounted)
+          setState(() {
+            _wrongFlash = null;
+            _hintText = '';
+          });
+      });
     }
-    // wrong order — do nothing (stars just wait)
   }
 
   @override
@@ -85,10 +101,20 @@ class _StarTraceGameState extends State<StarTraceGame> {
             ],
           ).animate().fadeIn(duration: 300.ms),
           const SizedBox(height: 8),
-          Text(
-            _nextTap <= _total ? 'Tap star #$_nextTap next!' : '🎉 Complete!',
-            style: GoogleFonts.nunito(color: Colors.white60, fontSize: 13),
-          ),
+          if (_hintText.isNotEmpty)
+            Text(
+              _hintText,
+              style: GoogleFonts.nunito(
+                color: Colors.redAccent,
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+              ),
+            ).animate().shake(duration: 300.ms)
+          else
+            Text(
+              _nextTap <= _total ? 'Tap star #$_nextTap next!' : '🎉 Complete!',
+              style: GoogleFonts.nunito(color: Colors.white60, fontSize: 13),
+            ),
           const SizedBox(height: 8),
           Expanded(
             child: LayoutBuilder(
@@ -115,6 +141,7 @@ class _StarTraceGameState extends State<StarTraceGame> {
                       final num = idx + 1;
                       final isTapped = _tapped.contains(num);
                       final isNext = num == _nextTap;
+                      final isWrong = _wrongFlash == num;
 
                       return Positioned(
                         left: pos.dx * w - 28,
@@ -123,12 +150,16 @@ class _StarTraceGameState extends State<StarTraceGame> {
                             GestureDetector(
                                   onTap: () => _onTap(num),
                                   child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 200),
+                                    duration: const Duration(milliseconds: 150),
                                     width: 56,
                                     height: 56,
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: isTapped
+                                      color: isWrong
+                                          ? Colors.redAccent.withValues(
+                                              alpha: 0.45,
+                                            )
+                                          : isTapped
                                           ? color.withValues(alpha: 0.45)
                                           : isNext
                                           ? color.withValues(alpha: 0.2)
@@ -136,19 +167,26 @@ class _StarTraceGameState extends State<StarTraceGame> {
                                               alpha: 0.07,
                                             ),
                                       border: Border.all(
-                                        color: isTapped
+                                        color: isWrong
+                                            ? Colors.redAccent
+                                            : isTapped
                                             ? color
                                             : isNext
                                             ? Colors.white70
                                             : Colors.white30,
-                                        width: isTapped ? 3 : 2,
+                                        width: (isTapped || isWrong) ? 3 : 2,
                                       ),
-                                      boxShadow: isTapped || isNext
+                                      boxShadow: (isTapped || isNext || isWrong)
                                           ? [
                                               BoxShadow(
-                                                color: color.withValues(
-                                                  alpha: 0.5,
-                                                ),
+                                                color: isWrong
+                                                    ? Colors.redAccent
+                                                          .withValues(
+                                                            alpha: 0.7,
+                                                          )
+                                                    : color.withValues(
+                                                        alpha: 0.5,
+                                                      ),
                                                 blurRadius: 12,
                                               ),
                                             ]

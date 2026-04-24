@@ -25,7 +25,13 @@ enum MiniGameType {
   starTrace, // connect numbered star dots in constellation order
   waifuPuzzle, // drag 6 jigsaw tiles to their correct slots
   bubbleFloat, // tap floating numbered bubbles in ascending order
-}
+  // ── Vs-Machine 6 ──────────────────────────────────────────────────────────
+  reactionDuel, // tap faster than the waifu when 'GO!' appears
+  colorTerritory, // claim cells on a grid before the waifu claims them all
+  cardBattle, // pick the highest-value card to win rounds vs waifu
+  numberDuel, // tap the target number before the waifu does
+  whackBattle, // whack more hearts than the waifu
+  tileRace, // tap tiles 1→8 before the waifu finishes
 
 extension MiniGameTypeLabel on MiniGameType {
   String get label => switch (this) {
@@ -49,6 +55,12 @@ extension MiniGameTypeLabel on MiniGameType {
     MiniGameType.starTrace => 'Star Trace',
     MiniGameType.waifuPuzzle => 'Waifu Puzzle',
     MiniGameType.bubbleFloat => 'Bubble Float',
+    MiniGameType.reactionDuel => 'Reaction Duel',
+    MiniGameType.colorTerritory => 'Color Territory',
+    MiniGameType.cardBattle => 'Card Battle',
+    MiniGameType.numberDuel => 'Number Duel',
+    MiniGameType.whackBattle => 'Whack Battle',
+    MiniGameType.tileRace => 'Tile Race',
   };
 
   String get emoji => switch (this) {
@@ -71,8 +83,12 @@ extension MiniGameTypeLabel on MiniGameType {
     MiniGameType.colorPaint => '🖌️',
     MiniGameType.starTrace => '⭐',
     MiniGameType.waifuPuzzle => '🖼️',
-    MiniGameType.bubbleFloat => '🫧',
-  };
+    MiniGameType.bubbleFloat => '🫧',    MiniGameType.reactionDuel => '⚔️',
+    MiniGameType.colorTerritory => '🗺️',
+    MiniGameType.cardBattle => '🃏',
+    MiniGameType.numberDuel => '🔢',
+    MiniGameType.whackBattle => '🐹',
+    MiniGameType.tileRace => '🏁',  };
 }
 
 class MiniGameConfig {

@@ -28,6 +28,7 @@ class _PuzzleSlideGameState extends State<PuzzleSlideGame> {
 
   late List<int> _board;
   bool _ended = false;
+  int? _invalidFlash; // tile index that is invalid (not adjacent)
 
   @override
   void initState() {
@@ -62,10 +63,18 @@ class _PuzzleSlideGameState extends State<PuzzleSlideGame> {
   void _onTap(int idx) {
     if (_ended) return;
     final blank = _board.indexOf(0);
-    if (!_getNeighbors(blank).contains(idx)) return;
+    if (!_getNeighbors(blank).contains(idx)) {
+      // Flash red on invalid tap
+      setState(() => _invalidFlash = idx);
+      Future.delayed(const Duration(milliseconds: 350), () {
+        if (mounted) setState(() => _invalidFlash = null);
+      });
+      return;
+    }
     setState(() {
       _board[blank] = _board[idx];
       _board[idx] = 0;
+      _invalidFlash = null;
     });
     if (_board.join() == _solved.join()) _end(true);
   }
@@ -125,20 +134,27 @@ class _PuzzleSlideGameState extends State<PuzzleSlideGame> {
                           ),
                         );
                       }
+                      final isInvalid = _invalidFlash == i;
                       return GestureDetector(
                         onTap: () => _onTap(i),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 120),
                           decoration: BoxDecoration(
-                            color: color.withValues(alpha: 0.2),
+                            color: isInvalid
+                                ? Colors.redAccent.withValues(alpha: 0.35)
+                                : color.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: color.withValues(alpha: 0.6),
-                              width: 1.5,
+                              color: isInvalid
+                                  ? Colors.redAccent
+                                  : color.withValues(alpha: 0.6),
+                              width: isInvalid ? 2.5 : 1.5,
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: color.withValues(alpha: 0.2),
+                                color: isInvalid
+                                    ? Colors.redAccent.withValues(alpha: 0.4)
+                                    : color.withValues(alpha: 0.2),
                                 blurRadius: 6,
                               ),
                             ],
