@@ -32,6 +32,7 @@ enum MiniGameType {
   numberDuel, // tap the target number before the waifu does
   whackBattle, // whack more hearts than the waifu
   tileRace, // tap tiles 1→8 before the waifu finishes
+}
 
 extension MiniGameTypeLabel on MiniGameType {
   String get label => switch (this) {
@@ -83,12 +84,14 @@ extension MiniGameTypeLabel on MiniGameType {
     MiniGameType.colorPaint => '🖌️',
     MiniGameType.starTrace => '⭐',
     MiniGameType.waifuPuzzle => '🖼️',
-    MiniGameType.bubbleFloat => '🫧',    MiniGameType.reactionDuel => '⚔️',
+    MiniGameType.bubbleFloat => '🪷',
+    MiniGameType.reactionDuel => '⚔️',
     MiniGameType.colorTerritory => '🗺️',
     MiniGameType.cardBattle => '🃏',
     MiniGameType.numberDuel => '🔢',
     MiniGameType.whackBattle => '🐹',
-    MiniGameType.tileRace => '🏁',  };
+    MiniGameType.tileRace => '🏁',
+  };
 }
 
 class MiniGameConfig {
