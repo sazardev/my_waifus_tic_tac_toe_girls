@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Kawaii sound effects for the game.
@@ -231,6 +232,108 @@ class SoundService {
 /// Global Riverpod provider. Disposed automatically when the app closes.
 final soundProvider = Provider<SoundService>((ref) {
   final service = SoundService();
+  ref.onDispose(service.dispose);
+  return service;
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Background Music
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Plays background music continuously at low volume (~30%).
+/// Shuffles all tracks, auto-advances when each ends, and pauses/resumes
+/// automatically with the app lifecycle.
+class MusicService with WidgetsBindingObserver {
+  static const double _volume = 0.30;
+
+  static const List<String> _allTracks = [
+    'music/main_theme.mp3',
+    'music/theme_1.mp3',
+    'music/theme_2.mp3',
+    'music/theme_3.mp3',
+    'music/theme_4.mp3',
+    'music/Pink Satin.mp3',
+    'music/Soft Plush.mp3',
+    'music/Velvet Petals.mp3',
+    'music/Aroma de Caramelo Sensual.mp3',
+    'music/Dulce Intimidad Kawaii (Instrumental).mp3',
+    'music/Dulce Seducción Kawaii (Versión 1).mp3',
+    'music/Dulce Seducción Kawaii (Versión 2).mp3',
+    'music/Suspiros de Seda (Instrumental).mp3',
+  ];
+
+  final AudioPlayer _player = AudioPlayer();
+  final List<String> _queue = List.from(_allTracks);
+  int _index = 0;
+  bool _enabled = true;
+
+  MusicService() {
+    _queue.shuffle(Random());
+    _player.setReleaseMode(ReleaseMode.stop);
+    _player.onPlayerComplete.listen((_) => _playNext());
+    WidgetsBinding.instance.addObserver(this);
+    _playCurrentTrack();
+  }
+
+  bool get enabled => _enabled;
+
+  /// Toggle background music on/off at runtime.
+  void setEnabled(bool value) {
+    _enabled = value;
+    if (!value) {
+      _player.pause();
+    } else {
+      if (_player.state == PlayerState.paused) {
+        _player.resume();
+      } else {
+        _playCurrentTrack();
+      }
+    }
+  }
+
+  void _playCurrentTrack() async {
+    if (!_enabled) return;
+    try {
+      await _player.setVolume(_volume);
+      await _player.play(AssetSource(_queue[_index]));
+    } catch (_) {
+      // Skip tracks that fail to load (e.g. encoding issues on some devices)
+      _playNext();
+    }
+  }
+
+  void _playNext() {
+    _index = (_index + 1) % _queue.length;
+    // Re-shuffle after completing a full cycle
+    if (_index == 0) _queue.shuffle(Random());
+    _playCurrentTrack();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.paused:
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.hidden:
+        _player.pause();
+        break;
+      case AppLifecycleState.resumed:
+        if (_enabled) _player.resume();
+        break;
+      case AppLifecycleState.detached:
+        break;
+    }
+  }
+
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _player.dispose();
+  }
+}
+
+/// Global Riverpod provider for background music.
+final musicProvider = Provider<MusicService>((ref) {
+  final service = MusicService();
   ref.onDispose(service.dispose);
   return service;
 });
