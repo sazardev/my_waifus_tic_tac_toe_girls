@@ -38,6 +38,7 @@ flutter:
 
   assets:
     - assets/lottie/
+    - assets/music/
     - assets/images/waifus/
     - assets/images/store/
     - assets/images/backgrounds/
