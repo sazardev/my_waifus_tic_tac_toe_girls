@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:my_waifus_tic_tac_toe_girls/core/constants/waifus.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/progress_state.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/storage_provider.dart';
+import 'package:my_waifu_playground/core/constants/waifus.dart';
+import 'package:my_waifu_playground/domain/entities/progress_state.dart';
+import 'package:my_waifu_playground/presentation/providers/storage_provider.dart';
 
 final progressProvider = AsyncNotifierProvider<ProgressNotifier, ProgressState>(
   ProgressNotifier.new,

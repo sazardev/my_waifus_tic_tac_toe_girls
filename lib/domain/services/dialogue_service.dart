@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/waifu_model.dart';
+import 'package:my_waifu_playground/domain/entities/waifu_model.dart';
 
 class DialogueService {
   final Random _rng = Random();

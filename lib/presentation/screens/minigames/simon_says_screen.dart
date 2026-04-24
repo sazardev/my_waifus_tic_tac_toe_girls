@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/waifu_model.dart';
+import 'package:my_waifu_playground/domain/entities/waifu_model.dart';
 
 /// Yuki's mini-game: watch the colour sequence, then repeat it exactly.
 /// Sequence starts at length 3 and grows to 8 — get all 8 right to win.

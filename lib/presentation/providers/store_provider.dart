@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:my_waifus_tic_tac_toe_girls/core/constants/store_items.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/store_item_model.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/progress_provider.dart';
+import 'package:my_waifu_playground/core/constants/store_items.dart';
+import 'package:my_waifu_playground/domain/entities/store_item_model.dart';
+import 'package:my_waifu_playground/presentation/providers/progress_provider.dart';
 
 class StoreState {
   final List<String> ownedItemKeys;

@@ -1,6 +1,6 @@
-import 'package:my_waifus_tic_tac_toe_girls/core/constants/waifus.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_config.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/minigame_config.dart';
+import 'package:my_waifu_playground/core/constants/waifus.dart';
+import 'package:my_waifu_playground/domain/entities/game_config.dart';
+import 'package:my_waifu_playground/domain/entities/minigame_config.dart';
 
 enum LevelGameType { ticTacToe, miniGame }
 

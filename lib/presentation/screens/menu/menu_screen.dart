@@ -3,13 +3,13 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:my_waifus_tic_tac_toe_girls/core/constants/app_colors.dart';
-import 'package:my_waifus_tic_tac_toe_girls/core/services/sound_service.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/game_provider.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/progress_provider.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/animated_background.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/coin_display.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/kawaii_button.dart';
+import 'package:my_waifu_playground/core/constants/app_colors.dart';
+import 'package:my_waifu_playground/core/services/sound_service.dart';
+import 'package:my_waifu_playground/presentation/providers/game_provider.dart';
+import 'package:my_waifu_playground/presentation/providers/progress_provider.dart';
+import 'package:my_waifu_playground/presentation/widgets/animated_background.dart';
+import 'package:my_waifu_playground/presentation/widgets/coin_display.dart';
+import 'package:my_waifu_playground/presentation/widgets/kawaii_button.dart';
 
 class MenuScreen extends ConsumerWidget {
   const MenuScreen({super.key});

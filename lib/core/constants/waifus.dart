@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/waifu_model.dart';
+import 'package:my_waifu_playground/domain/entities/waifu_model.dart';
 
 const WaifuModel sakura = WaifuModel(
   id: 0,

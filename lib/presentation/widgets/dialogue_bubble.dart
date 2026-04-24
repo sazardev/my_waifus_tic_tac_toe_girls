@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/waifu_model.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/waifu_portrait.dart';
+import 'package:my_waifu_playground/domain/entities/waifu_model.dart';
+import 'package:my_waifu_playground/presentation/widgets/waifu_portrait.dart';
 
 class DialogueBubble extends StatefulWidget {
   final WaifuModel waifu;

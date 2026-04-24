@@ -1,6 +1,6 @@
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_config.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_state.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/waifu_model.dart';
+import 'package:my_waifu_playground/domain/entities/game_config.dart';
+import 'package:my_waifu_playground/domain/entities/game_state.dart';
+import 'package:my_waifu_playground/domain/entities/waifu_model.dart';
 
 /// Unified result passed to GameResultScreen — works for both tic-tac-toe
 /// games and mini-games so the result screen never needs to know the source.

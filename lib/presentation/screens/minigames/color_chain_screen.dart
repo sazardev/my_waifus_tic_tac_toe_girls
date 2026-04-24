@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/waifu_model.dart';
+import 'package:my_waifu_playground/domain/entities/waifu_model.dart';
 
 /// Color Chain — all colors in the sequence are shown SIMULTANEOUSLY for 2.5 s,
 /// then hidden. Player reproduces the order by tapping. Start 4 colors → 8.

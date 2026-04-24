@@ -10,16 +10,16 @@ import 'package:lottie/lottie.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
-import 'package:my_waifus_tic_tac_toe_girls/core/constants/app_colors.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/level_data.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/play_result.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/progress_provider.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/storage_provider.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/animated_background.dart';
-import 'package:my_waifus_tic_tac_toe_girls/core/services/sound_service.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/coin_display.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/kawaii_button.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/waifu_portrait.dart';
+import 'package:my_waifu_playground/core/constants/app_colors.dart';
+import 'package:my_waifu_playground/domain/entities/level_data.dart';
+import 'package:my_waifu_playground/domain/entities/play_result.dart';
+import 'package:my_waifu_playground/presentation/providers/progress_provider.dart';
+import 'package:my_waifu_playground/presentation/providers/storage_provider.dart';
+import 'package:my_waifu_playground/presentation/widgets/animated_background.dart';
+import 'package:my_waifu_playground/core/services/sound_service.dart';
+import 'package:my_waifu_playground/presentation/widgets/coin_display.dart';
+import 'package:my_waifu_playground/presentation/widgets/kawaii_button.dart';
+import 'package:my_waifu_playground/presentation/widgets/waifu_portrait.dart';
 
 class GameResultScreen extends ConsumerStatefulWidget {
   final PlayResult result;
@@ -119,8 +119,8 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
       final waifu = widget.result.primaryWaifu;
       final playerWon = widget.result.playerWon;
       final text = playerWon
-          ? 'I just beat ${waifu.name} ${waifu.emoji} in My Waifus Tic Tac Toe! ♡'
-          : 'Playing My Waifus Tic Tac Toe with ${waifu.name} ${waifu.emoji}! ♡';
+          ? 'I just beat ${waifu.name} ${waifu.emoji} in My Waifu Playground! ♡'
+          : 'Playing My Waifu Playground with ${waifu.name} ${waifu.emoji}! ♡';
 
       await Share.shareXFiles([XFile(file.path)], text: text);
     } catch (_) {

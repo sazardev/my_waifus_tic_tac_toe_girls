@@ -3,7 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
-import 'package:my_waifus_tic_tac_toe_girls/core/constants/app_colors.dart';
+import 'package:my_waifu_playground/core/constants/app_colors.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -33,48 +33,50 @@ class _SplashScreenState extends State<SplashScreen> {
             Positioned(
               top: -100,
               left: -100,
-              child: Container(
-                width: 400,
-                height: 400,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      AppColors.primary.withAlpha(50),
-                      Colors.transparent
-                    ],
-                  ),
-                ),
-              )
-                  .animate(onPlay: (c) => c.repeat(reverse: true))
-                  .scale(
-                    begin: const Offset(1, 1),
-                    end: const Offset(1.2, 1.2),
-                    duration: const Duration(seconds: 3),
-                  ),
+              child:
+                  Container(
+                        width: 400,
+                        height: 400,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: RadialGradient(
+                            colors: [
+                              AppColors.primary.withAlpha(50),
+                              Colors.transparent,
+                            ],
+                          ),
+                        ),
+                      )
+                      .animate(onPlay: (c) => c.repeat(reverse: true))
+                      .scale(
+                        begin: const Offset(1, 1),
+                        end: const Offset(1.2, 1.2),
+                        duration: const Duration(seconds: 3),
+                      ),
             ),
             Positioned(
               bottom: -80,
               right: -80,
-              child: Container(
-                width: 350,
-                height: 350,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      AppColors.secondary.withAlpha(50),
-                      Colors.transparent
-                    ],
-                  ),
-                ),
-              )
-                  .animate(onPlay: (c) => c.repeat(reverse: true))
-                  .scale(
-                    begin: const Offset(1, 1),
-                    end: const Offset(1.15, 1.15),
-                    duration: const Duration(seconds: 4),
-                  ),
+              child:
+                  Container(
+                        width: 350,
+                        height: 350,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: RadialGradient(
+                            colors: [
+                              AppColors.secondary.withAlpha(50),
+                              Colors.transparent,
+                            ],
+                          ),
+                        ),
+                      )
+                      .animate(onPlay: (c) => c.repeat(reverse: true))
+                      .scale(
+                        begin: const Offset(1, 1),
+                        end: const Offset(1.15, 1.15),
+                        duration: const Duration(seconds: 4),
+                      ),
             ),
             // Center content
             Center(
@@ -90,42 +92,44 @@ class _SplashScreenState extends State<SplashScreen> {
                       repeat: true,
                       errorBuilder: (_, __, ___) => _HeartAnimation(),
                     ),
-                  )
-                      .animate()
-                      .fadeIn(duration: const Duration(milliseconds: 600)),
+                  ).animate().fadeIn(
+                    duration: const Duration(milliseconds: 600),
+                  ),
                   const SizedBox(height: 24),
                   // Title
                   Text(
-                    'My Waifus',
-                    style: GoogleFonts.pacifico(
-                      color: AppColors.primary,
-                      fontSize: 42,
-                      shadows: [
-                        Shadow(
-                          color: AppColors.primary.withAlpha(120),
-                          blurRadius: 20,
+                        'My Waifu',
+                        style: GoogleFonts.pacifico(
+                          color: AppColors.primary,
+                          fontSize: 42,
+                          shadows: [
+                            Shadow(
+                              color: AppColors.primary.withAlpha(120),
+                              blurRadius: 20,
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  )
+                      )
                       .animate()
                       .fadeIn(
-                          delay: const Duration(milliseconds: 300),
-                          duration: const Duration(milliseconds: 600))
+                        delay: const Duration(milliseconds: 300),
+                        duration: const Duration(milliseconds: 600),
+                      )
                       .slideY(begin: 0.3, end: 0),
                   Text(
-                    'Tic Tac Toe Girls',
-                    style: GoogleFonts.nunito(
-                      color: AppColors.secondary,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 2,
-                    ),
-                  )
+                        'Playground',
+                        style: GoogleFonts.nunito(
+                          color: AppColors.secondary,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 2,
+                        ),
+                      )
                       .animate()
                       .fadeIn(
-                          delay: const Duration(milliseconds: 500),
-                          duration: const Duration(milliseconds: 600))
+                        delay: const Duration(milliseconds: 500),
+                        duration: const Duration(milliseconds: 600),
+                      )
                       .slideY(begin: 0.3, end: 0),
                   const SizedBox(height: 48),
                   // Hearts row
@@ -135,29 +139,32 @@ class _SplashScreenState extends State<SplashScreen> {
                       5,
                       (i) => Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: Text(
-                          '♡',
-                          style: TextStyle(
-                            color: AppColors.primary.withAlpha(150 + i * 20),
-                            fontSize: 18 + i.toDouble() * 2,
-                          ),
-                        )
-                            .animate(
-                                onPlay: (c) => c.repeat(reverse: true),
-                                delay: Duration(milliseconds: i * 150))
-                            .moveY(
-                              begin: 0,
-                              end: -6,
-                              duration: const Duration(milliseconds: 700),
-                              curve: Curves.easeInOut,
-                            ),
+                        child:
+                            Text(
+                                  '♡',
+                                  style: TextStyle(
+                                    color: AppColors.primary.withAlpha(
+                                      150 + i * 20,
+                                    ),
+                                    fontSize: 18 + i.toDouble() * 2,
+                                  ),
+                                )
+                                .animate(
+                                  onPlay: (c) => c.repeat(reverse: true),
+                                  delay: Duration(milliseconds: i * 150),
+                                )
+                                .moveY(
+                                  begin: 0,
+                                  end: -6,
+                                  duration: const Duration(milliseconds: 700),
+                                  curve: Curves.easeInOut,
+                                ),
                       ),
                     ),
-                  )
-                      .animate()
-                      .fadeIn(
-                          delay: const Duration(milliseconds: 700),
-                          duration: const Duration(milliseconds: 600)),
+                  ).animate().fadeIn(
+                    delay: const Duration(milliseconds: 700),
+                    duration: const Duration(milliseconds: 600),
+                  ),
                 ],
               ),
             ),
@@ -174,10 +181,7 @@ class _HeartAnimation extends StatelessWidget {
     return Stack(
       alignment: Alignment.center,
       children: [
-        Text(
-          '💕',
-          style: const TextStyle(fontSize: 80),
-        )
+        Text('💕', style: const TextStyle(fontSize: 80))
             .animate(onPlay: (c) => c.repeat(reverse: true))
             .scale(
               begin: const Offset(1, 1),
@@ -193,4 +197,3 @@ class _HeartAnimation extends StatelessWidget {
     );
   }
 }
-

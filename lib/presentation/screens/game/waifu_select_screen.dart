@@ -3,14 +3,14 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:my_waifus_tic_tac_toe_girls/core/constants/app_colors.dart';
-import 'package:my_waifus_tic_tac_toe_girls/core/constants/waifus.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_config.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/waifu_model.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/progress_provider.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/animated_background.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/kawaii_button.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/waifu_portrait.dart';
+import 'package:my_waifu_playground/core/constants/app_colors.dart';
+import 'package:my_waifu_playground/core/constants/waifus.dart';
+import 'package:my_waifu_playground/domain/entities/game_config.dart';
+import 'package:my_waifu_playground/domain/entities/waifu_model.dart';
+import 'package:my_waifu_playground/presentation/providers/progress_provider.dart';
+import 'package:my_waifu_playground/presentation/widgets/animated_background.dart';
+import 'package:my_waifu_playground/presentation/widgets/kawaii_button.dart';
+import 'package:my_waifu_playground/presentation/widgets/waifu_portrait.dart';
 
 class WaifuSelectScreen extends ConsumerStatefulWidget {
   const WaifuSelectScreen({super.key});

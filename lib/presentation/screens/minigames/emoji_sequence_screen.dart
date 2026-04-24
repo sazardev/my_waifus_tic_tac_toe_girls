@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/waifu_model.dart';
+import 'package:my_waifu_playground/domain/entities/waifu_model.dart';
 
 /// Emoji Sequence — a row of 5 emojis is shown for 3 seconds, then hidden.
 /// The player taps "Yes" or "No" for each of 8 emojis: "Was this in the sequence?"

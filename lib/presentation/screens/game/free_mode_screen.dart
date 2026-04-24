@@ -3,14 +3,14 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:my_waifus_tic_tac_toe_girls/core/constants/app_colors.dart';
-import 'package:my_waifus_tic_tac_toe_girls/core/constants/waifus.dart';
-import 'package:my_waifus_tic_tac_toe_girls/core/services/sound_service.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_config.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/minigame_config.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/waifu_model.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/animated_background.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/waifu_portrait.dart';
+import 'package:my_waifu_playground/core/constants/app_colors.dart';
+import 'package:my_waifu_playground/core/constants/waifus.dart';
+import 'package:my_waifu_playground/core/services/sound_service.dart';
+import 'package:my_waifu_playground/domain/entities/game_config.dart';
+import 'package:my_waifu_playground/domain/entities/minigame_config.dart';
+import 'package:my_waifu_playground/domain/entities/waifu_model.dart';
+import 'package:my_waifu_playground/presentation/widgets/animated_background.dart';
+import 'package:my_waifu_playground/presentation/widgets/waifu_portrait.dart';
 
 /// Free Mode — pick a waifu then pick any mini-game to play for fun.
 /// No story progression is recorded (levelId = 0).

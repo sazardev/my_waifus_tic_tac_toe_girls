@@ -1,4 +1,4 @@
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/store_item_model.dart';
+import 'package:my_waifu_playground/domain/entities/store_item_model.dart';
 
 const List<StoreItemModel> allStoreItems = [
   // ── Sakura Backgrounds ──────────────────────────────

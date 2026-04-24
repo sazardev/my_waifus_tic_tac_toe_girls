@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "com.sazardev.mywaifusttt"
+    namespace = "com.sazardev.mywaifuplayground"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -39,7 +39,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.sazardev.mywaifusttt"
+        applicationId = "com.sazardev.mywaifuplayground"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

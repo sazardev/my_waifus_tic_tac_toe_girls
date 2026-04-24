@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:my_waifus_tic_tac_toe_girls/core/constants/app_colors.dart';
-import 'package:my_waifus_tic_tac_toe_girls/core/constants/waifus.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/store_item_model.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/waifu_model.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/progress_provider.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/store_provider.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/waifu_portrait.dart';
+import 'package:my_waifu_playground/core/constants/app_colors.dart';
+import 'package:my_waifu_playground/core/constants/waifus.dart';
+import 'package:my_waifu_playground/domain/entities/store_item_model.dart';
+import 'package:my_waifu_playground/domain/entities/waifu_model.dart';
+import 'package:my_waifu_playground/presentation/providers/progress_provider.dart';
+import 'package:my_waifu_playground/presentation/providers/store_provider.dart';
+import 'package:my_waifu_playground/presentation/widgets/waifu_portrait.dart';
 
 // ─── Static biography data ───────────────────────────────────────────────────
 

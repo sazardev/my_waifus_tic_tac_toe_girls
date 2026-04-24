@@ -1,14 +1,14 @@
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:my_waifus_tic_tac_toe_girls/core/constants/waifus.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_config.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_session_data.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_state.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/waifu_model.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/services/game_engine.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/progress_provider.dart';
-import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/storage_provider.dart';
+import 'package:my_waifu_playground/core/constants/waifus.dart';
+import 'package:my_waifu_playground/domain/entities/game_config.dart';
+import 'package:my_waifu_playground/domain/entities/game_session_data.dart';
+import 'package:my_waifu_playground/domain/entities/game_state.dart';
+import 'package:my_waifu_playground/domain/entities/waifu_model.dart';
+import 'package:my_waifu_playground/domain/services/game_engine.dart';
+import 'package:my_waifu_playground/presentation/providers/progress_provider.dart';
+import 'package:my_waifu_playground/presentation/providers/storage_provider.dart';
 
 final gameProvider = NotifierProvider<GameNotifier, GameState?>(
   GameNotifier.new,

@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_session_data.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/progress_state.dart';
+import 'package:my_waifu_playground/domain/entities/game_session_data.dart';
+import 'package:my_waifu_playground/domain/entities/progress_state.dart';
 
 class LocalStorage {
   final SharedPreferences _prefs;

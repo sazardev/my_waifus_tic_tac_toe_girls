@@ -1,5 +1,5 @@
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_config.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/waifu_model.dart';
+import 'package:my_waifu_playground/domain/entities/game_config.dart';
+import 'package:my_waifu_playground/domain/entities/waifu_model.dart';
 
 /// The type of mini-game assigned to a level
 enum MiniGameType {

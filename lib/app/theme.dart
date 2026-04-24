@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:my_waifus_tic_tac_toe_girls/core/constants/app_colors.dart';
+import 'package:my_waifu_playground/core/constants/app_colors.dart';
 
 class AppTheme {
   static ThemeData get dark {

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:my_waifus_tic_tac_toe_girls/data/local_storage.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/services/dialogue_service.dart';
+import 'package:my_waifu_playground/data/local_storage.dart';
+import 'package:my_waifu_playground/domain/services/dialogue_service.dart';
 
 /// Override this provider in main.dart with a real SharedPreferences instance.
 final sharedPrefsProvider = Provider<SharedPreferences>(
