@@ -18,6 +18,16 @@ import 'package:my_waifu_playground/presentation/screens/minigames/pattern_mirro
 import 'package:my_waifu_playground/presentation/screens/minigames/simon_says_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/minigames/tap_rush_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/minigames/word_scramble_screen.dart';
+import 'package:my_waifu_playground/presentation/screens/minigames/draw_trace_screen.dart';
+import 'package:my_waifu_playground/presentation/screens/minigames/puzzle_slide_screen.dart';
+import 'package:my_waifu_playground/presentation/screens/minigames/spot_diff_screen.dart';
+import 'package:my_waifu_playground/presentation/screens/minigames/rhythm_tap_screen.dart';
+import 'package:my_waifu_playground/presentation/screens/minigames/shadow_match_screen.dart';
+import 'package:my_waifu_playground/presentation/screens/minigames/heart_connect_screen.dart';
+import 'package:my_waifu_playground/presentation/screens/minigames/color_paint_screen.dart';
+import 'package:my_waifu_playground/presentation/screens/minigames/star_trace_screen.dart';
+import 'package:my_waifu_playground/presentation/screens/minigames/waifu_puzzle_screen.dart';
+import 'package:my_waifu_playground/presentation/screens/minigames/bubble_float_screen.dart';
 import 'package:my_waifu_playground/presentation/widgets/animated_background.dart';
 import 'package:my_waifu_playground/presentation/widgets/dialogue_bubble.dart';
 import 'package:my_waifu_playground/presentation/widgets/waifu_portrait.dart';
@@ -121,6 +131,26 @@ class _MiniGameScreenState extends ConsumerState<MiniGameScreen> {
         return MathSprintGame(waifu: config.waifu, onGameEnd: _onGameEnd);
       case MiniGameType.emojiSequence:
         return EmojiSequenceGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.drawTrace:
+        return DrawTraceGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.puzzleSlide:
+        return PuzzleSlideGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.spotDiff:
+        return SpotDiffGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.rhythmTap:
+        return RhythmTapGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.shadowMatch:
+        return ShadowMatchGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.heartConnect:
+        return HeartConnectGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.colorPaint:
+        return ColorPaintGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.starTrace:
+        return StarTraceGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.waifuPuzzle:
+        return WaifuPuzzleGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.bubbleFloat:
+        return BubbleFloatGame(waifu: config.waifu, onGameEnd: _onGameEnd);
     }
   }
 

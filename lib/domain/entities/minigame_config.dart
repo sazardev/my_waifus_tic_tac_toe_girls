@@ -3,6 +3,7 @@ import 'package:my_waifu_playground/domain/entities/waifu_model.dart';
 
 /// The type of mini-game assigned to a level
 enum MiniGameType {
+  // ── Original 10 ──────────────────────────────────────────────────────────
   memoryMatch, // flip cards and find pairs
   simonSays, // repeat a colour sequence
   heartCatch, // tap falling hearts
@@ -13,6 +14,17 @@ enum MiniGameType {
   colorChain, // see & reproduce simultaneous color sequence
   mathSprint, // answer quick kawaii math questions
   emojiSequence, // remember which emojis were shown
+  // ── New 10 ───────────────────────────────────────────────────────────────
+  drawTrace, // trace kawaii waypoints with your finger in order
+  puzzleSlide, // slide tiles into the correct order (8-puzzle)
+  spotDiff, // find 3 differences between two emoji panels
+  rhythmTap, // tap the circle at the perfect moment (beat window)
+  shadowMatch, // match the blurred emoji to its correct option
+  heartConnect, // connect matching-color heart pairs
+  colorPaint, // paint zones with the correct color
+  starTrace, // connect numbered star dots in constellation order
+  waifuPuzzle, // drag 6 jigsaw tiles to their correct slots
+  bubbleFloat, // tap floating numbered bubbles in ascending order
 }
 
 extension MiniGameTypeLabel on MiniGameType {
@@ -27,6 +39,16 @@ extension MiniGameTypeLabel on MiniGameType {
     MiniGameType.colorChain => 'Color Chain',
     MiniGameType.mathSprint => 'Math Sprint',
     MiniGameType.emojiSequence => 'Emoji Sequence',
+    MiniGameType.drawTrace => 'Draw Trace',
+    MiniGameType.puzzleSlide => 'Puzzle Slide',
+    MiniGameType.spotDiff => 'Spot the Diff',
+    MiniGameType.rhythmTap => 'Rhythm Tap',
+    MiniGameType.shadowMatch => 'Shadow Match',
+    MiniGameType.heartConnect => 'Heart Connect',
+    MiniGameType.colorPaint => 'Color Paint',
+    MiniGameType.starTrace => 'Star Trace',
+    MiniGameType.waifuPuzzle => 'Waifu Puzzle',
+    MiniGameType.bubbleFloat => 'Bubble Float',
   };
 
   String get emoji => switch (this) {
@@ -40,6 +62,16 @@ extension MiniGameTypeLabel on MiniGameType {
     MiniGameType.colorChain => '🎨',
     MiniGameType.mathSprint => '🔢',
     MiniGameType.emojiSequence => '😺',
+    MiniGameType.drawTrace => '✏️',
+    MiniGameType.puzzleSlide => '🧩',
+    MiniGameType.spotDiff => '🔍',
+    MiniGameType.rhythmTap => '🥁',
+    MiniGameType.shadowMatch => '🌑',
+    MiniGameType.heartConnect => '💕',
+    MiniGameType.colorPaint => '🖌️',
+    MiniGameType.starTrace => '⭐',
+    MiniGameType.waifuPuzzle => '🖼️',
+    MiniGameType.bubbleFloat => '🫧',
   };
 }
 
