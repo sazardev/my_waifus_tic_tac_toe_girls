@@ -145,6 +145,22 @@ class _GalleryTabState extends ConsumerState<_GalleryTab> {
   int _filterWaifuId = -1;
 
   @override
+  void initState() {
+    super.initState();
+    // Proactively request gallery permission when the tab first opens.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _requestGalleryAccess(),
+    );
+  }
+
+  Future<void> _requestGalleryAccess() async {
+    final hasAccess = await Gal.hasAccess();
+    if (!hasAccess && mounted) {
+      await Gal.requestAccess();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final galleryAsync = ref.watch(galleryItemsProvider);
     final storeState = ref.watch(storeProvider).value;
@@ -716,6 +732,98 @@ class _ImageViewerDialog extends StatelessWidget {
   }
 
   Future<void> _saveImage(BuildContext context) async {
+    // 1. Check current access.
+    bool hasAccess = await Gal.hasAccess();
+
+    // 2. If not granted, request it and show a rationale first.
+    if (!hasAccess && context.mounted) {
+      final shouldRequest =
+          await showDialog<bool>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              backgroundColor: const Color(0xFF2A1A3E),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              title: Text(
+                '🖼️ Gallery Permission',
+                style: GoogleFonts.nunito(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              content: Text(
+                'To save this image to your gallery, the app needs permission to write to your photos.',
+                style: GoogleFonts.nunito(color: Colors.white70),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(
+                    'Cancel',
+                    style: GoogleFonts.nunito(color: Colors.white54),
+                  ),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFFF8FAB),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text(
+                    'Allow',
+                    style: GoogleFonts.nunito(color: Colors.white),
+                  ),
+                ),
+              ],
+            ),
+          ) ??
+          false;
+
+      if (!shouldRequest) return;
+      hasAccess = await Gal.requestAccess();
+    }
+
+    // 3. Still no access → guide to Settings.
+    if (!hasAccess && context.mounted) {
+      showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: const Color(0xFF2A1A3E),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: Text(
+            '❌ Permission Denied',
+            style: GoogleFonts.nunito(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          content: Text(
+            'Gallery access was denied. To save images, please go to:\n\nSettings → Apps → My Waifus TTT → Permissions → Photos / Media\n\nand allow access.',
+            style: GoogleFonts.nunito(color: Colors.white70),
+          ),
+          actions: [
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFFF8FAB),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              onPressed: () => Navigator.pop(ctx),
+              child: Text('OK', style: GoogleFonts.nunito(color: Colors.white)),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    // 4. Save.
     try {
       final bytes = await rootBundle.load(item.assetPath);
       final uint8bytes = bytes.buffer.asUint8List();
@@ -725,6 +833,22 @@ class _ImageViewerDialog extends StatelessWidget {
           SnackBar(
             content: Text('Saved to gallery! 🖼️', style: GoogleFonts.nunito()),
             backgroundColor: Colors.green.withAlpha(200),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
+      }
+    } on GalException catch (e) {
+      if (context.mounted) {
+        final msg = e.type == GalExceptionType.accessDenied
+            ? 'Gallery access denied. Please allow it in Settings.'
+            : 'Error saving: ${e.type.message}';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(msg, style: GoogleFonts.nunito()),
+            backgroundColor: Colors.red.withAlpha(200),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
