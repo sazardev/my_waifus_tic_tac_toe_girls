@@ -3,7 +3,6 @@
         android:label="@string/app_name"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon"
-        android:roundIcon="@mipmap/launcher_icon_round"
         android:description="@string/app_description"
         android:banner="@mipmap/launcher_icon"
         android:allowBackup="false"

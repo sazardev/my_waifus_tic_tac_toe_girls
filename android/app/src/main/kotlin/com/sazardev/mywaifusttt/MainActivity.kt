@@ -1,4 +1,4 @@
-package com.example.my_waifus_tic_tac_toe_girls
+package com.sazardev.mywaifusttt
 
 import io.flutter.embedding.android.FlutterActivity
 
