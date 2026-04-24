@@ -75,6 +75,20 @@ class StoreNotifier extends AsyncNotifier<StoreState> {
     );
     return true;
   }
+
+  /// Unlocks a gallery item for free (level-win reward). No coins spent.
+  Future<void> unlockGalleryItemFree(GalleryItem item) async {
+    final current = state.value;
+    if (current == null) return;
+    if (current.owns(item.purchaseKey)) return;
+
+    await ref.read(progressProvider.notifier).unlockItem(item.purchaseKey);
+    state = AsyncValue.data(
+      current.copyWith(
+        ownedItemKeys: [...current.ownedItemKeys, item.purchaseKey],
+      ),
+    );
+  }
 }
 
 /// Dynamically discovers all waifu gallery images from the asset bundle.
