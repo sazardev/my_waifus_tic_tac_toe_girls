@@ -246,6 +246,11 @@ class WaifuChatNotifier extends AsyncNotifier<WaifuChatState> {
 
       await completer.future;
 
+      // Empty response means the GPU/session was interrupted — treat as failure
+      if (buffer.isEmpty) {
+        throw StateError('Empty response from model (session interrupted)');
+      }
+
       final finalMsgs = List<WaifuChatMessage>.from(state.value!.messages);
       state = AsyncData(
         state.value!.copyWith(messages: finalMsgs, isGenerating: false),
@@ -262,7 +267,7 @@ class WaifuChatNotifier extends AsyncNotifier<WaifuChatState> {
         state.value!.copyWith(
           messages: msgs,
           isGenerating: false,
-          error: 'Something went wrong. Please try again.',
+          error: 'No response received. Please send your message again.',
         ),
       );
       // Reset model so it reloads cleanly next attempt
