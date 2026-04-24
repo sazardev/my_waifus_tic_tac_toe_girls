@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_waifus_tic_tac_toe_girls/core/constants/store_items.dart';
 import 'package:my_waifus_tic_tac_toe_girls/domain/entities/store_item_model.dart';
@@ -14,8 +15,9 @@ class StoreState {
   bool owns(String key) => ownedItemKeys.contains(key);
 }
 
-final storeProvider =
-    AsyncNotifierProvider<StoreNotifier, StoreState>(StoreNotifier.new);
+final storeProvider = AsyncNotifierProvider<StoreNotifier, StoreState>(
+  StoreNotifier.new,
+);
 
 class StoreNotifier extends AsyncNotifier<StoreState> {
   @override
@@ -34,9 +36,9 @@ class StoreNotifier extends AsyncNotifier<StoreState> {
     if (!spent) return false;
 
     await progressNotifier.unlockItem(item.key);
-    state = AsyncValue.data(current.copyWith(
-      ownedItemKeys: [...current.ownedItemKeys, item.key],
-    ));
+    state = AsyncValue.data(
+      current.copyWith(ownedItemKeys: [...current.ownedItemKeys, item.key]),
+    );
     return true;
   }
 
@@ -55,5 +57,43 @@ class StoreNotifier extends AsyncNotifier<StoreState> {
 
   List<StoreItemModel> getAvailableItems(int waifuId) =>
       getStoreItemsForWaifu(waifuId);
+
+  Future<bool> purchaseGalleryItem(GalleryItem item) async {
+    final current = state.value;
+    if (current == null) return false;
+    if (current.owns(item.purchaseKey)) return true;
+
+    final progressNotifier = ref.read(progressProvider.notifier);
+    final spent = await progressNotifier.spendCoins(GalleryItem.price);
+    if (!spent) return false;
+
+    await progressNotifier.unlockItem(item.purchaseKey);
+    state = AsyncValue.data(
+      current.copyWith(
+        ownedItemKeys: [...current.ownedItemKeys, item.purchaseKey],
+      ),
+    );
+    return true;
+  }
 }
 
+/// Dynamically discovers all waifu gallery images from the asset bundle.
+/// Only returns items whose waifu folder is registered in [_waifuFolderIds].
+final galleryItemsProvider = FutureProvider<List<GalleryItem>>((ref) async {
+  final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+  final allKeys = manifest.listAssets();
+  final items = <GalleryItem>[];
+  for (final key in allKeys) {
+    if (!key.startsWith('assets/images/waifus/')) continue;
+    final lower = key.toLowerCase();
+    if (!lower.endsWith('.jpg') &&
+        !lower.endsWith('.jpeg') &&
+        !lower.endsWith('.png')) {
+      continue;
+    }
+    final item = GalleryItem.fromAssetPath(key);
+    if (item != null) items.add(item);
+  }
+  items.sort((a, b) => a.assetPath.compareTo(b.assetPath));
+  return items;
+});

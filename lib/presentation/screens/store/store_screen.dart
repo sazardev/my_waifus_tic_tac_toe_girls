@@ -1,8 +1,14 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:my_waifus_tic_tac_toe_girls/core/constants/app_colors.dart';
 import 'package:my_waifus_tic_tac_toe_girls/core/constants/store_items.dart';
 import 'package:my_waifus_tic_tac_toe_girls/core/constants/waifus.dart';
@@ -13,6 +19,10 @@ import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/animated_backgr
 import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/coin_display.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/waifu_portrait.dart';
 
+// ─────────────────────────────────────────────────────────────────────────────
+// StoreScreen — top-level shell with Gallery | Backgrounds tabs
+// ─────────────────────────────────────────────────────────────────────────────
+
 class StoreScreen extends ConsumerStatefulWidget {
   const StoreScreen({super.key});
 
@@ -20,25 +30,32 @@ class StoreScreen extends ConsumerStatefulWidget {
   ConsumerState<StoreScreen> createState() => _StoreScreenState();
 }
 
-class _StoreScreenState extends ConsumerState<StoreScreen> {
-  int _selectedWaifuFilter = -1; // -1 = all
+class _StoreScreenState extends ConsumerState<StoreScreen>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final progressAsync = ref.watch(progressProvider);
-    final storeAsync = ref.watch(storeProvider);
-    final coins = progressAsync.value?.coins ?? 0;
-
-    final filtered = _selectedWaifuFilter == -1
-        ? allStoreItems
-        : getStoreItemsForWaifu(_selectedWaifuFilter);
+    final coins = ref.watch(progressProvider).value?.coins ?? 0;
 
     return Scaffold(
       body: AnimatedBackground(
         child: SafeArea(
           child: Column(
             children: [
-              // App bar
+              // ── Header ──────────────────────────────────────────────────
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -55,7 +72,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                     ),
                     Expanded(
                       child: Text(
-                        '🛝  Store',
+                        '🛍️  Tienda',
                         textAlign: TextAlign.center,
                         style: GoogleFonts.pacifico(
                           color: AppColors.primary,
@@ -68,91 +85,39 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                 ),
               ),
 
-              // Waifu filter tabs
-              SizedBox(
-                height: 72,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  children: [
-                    _FilterChip(
-                      label: 'All',
-                      emoji: '🌸',
-                      selected: _selectedWaifuFilter == -1,
-                      color: AppColors.primary,
-                      onTap: () => setState(() => _selectedWaifuFilter = -1),
-                    ),
-                    ...allWaifus.map(
-                      (w) => _FilterChip(
-                        label: w.name,
-                        emoji: w.emoji,
-                        selected: _selectedWaifuFilter == w.id,
-                        color: w.primaryColor,
-                        onTap: () =>
-                            setState(() => _selectedWaifuFilter = w.id),
-                      ),
-                    ),
+              // ── Tab bar ─────────────────────────────────────────────────
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: TabBar(
+                  controller: _tabController,
+                  indicator: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    color: AppColors.primary.withAlpha(40),
+                  ),
+                  dividerColor: Colors.transparent,
+                  labelColor: AppColors.primary,
+                  unselectedLabelColor: Colors.white54,
+                  labelStyle: GoogleFonts.nunito(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
+                  ),
+                  tabs: const [
+                    Tab(text: '📷  Galería'),
+                    Tab(text: '🖼️  Fondos'),
                   ],
                 ),
               ),
 
-              // Store grid
-              Expanded(
-                child: storeAsync.when(
-                  loading: () => const Center(
-                    child: CircularProgressIndicator(color: AppColors.primary),
-                  ),
-                  error: (e, _) => Center(
-                    child: Text(
-                      'Error: $e',
-                      style: const TextStyle(color: Colors.white70),
-                    ),
-                  ),
-                  data: (storeState) => GridView.builder(
-                    padding: const EdgeInsets.all(16),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 16,
-                          crossAxisSpacing: 16,
-                          childAspectRatio: 0.72,
-                        ),
-                    itemCount: filtered.length,
-                    itemBuilder: (context, i) {
-                      final item = filtered[i];
-                      final owned = storeState.owns(item.key);
-                      final waifuWins =
-                          progressAsync
-                              .value
-                              ?.waifuProgress[item.waifuId]
-                              ?.wins ??
-                          0;
-                      final meetsWins =
-                          item.requiredWins == null ||
-                          waifuWins >= (item.requiredWins ?? 0);
-                      final canAfford = coins >= item.coinCost || item.isFree;
+              const SizedBox(height: 4),
 
-                      return _StoreItemCard(
-                            item: item,
-                            owned: owned,
-                            meetsWins: meetsWins,
-                            canAfford: canAfford,
-                            onBuy: () async {
-                              if (owned || item.isFree) return;
-                              _showPurchaseDialog(item, canAfford && meetsWins);
-                            },
-                          )
-                          .animate()
-                          .fadeIn(
-                            delay: Duration(milliseconds: i * 60),
-                            duration: const Duration(milliseconds: 350),
-                          )
-                          .scale(
-                            begin: const Offset(0.9, 0.9),
-                            end: const Offset(1, 1),
-                          );
-                    },
-                  ),
+              // ── Tab content ─────────────────────────────────────────────
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    _GalleryTab(coins: coins),
+                    _BackgroundsTab(coins: coins),
+                  ],
                 ),
               ),
             ],
@@ -161,22 +126,803 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
       ),
     );
   }
+}
 
-  void _showPurchaseDialog(StoreItemModel item, bool canBuy) {
+// ─────────────────────────────────────────────────────────────────────────────
+// Gallery Tab
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _GalleryTab extends ConsumerStatefulWidget {
+  final int coins;
+  const _GalleryTab({required this.coins});
+
+  @override
+  ConsumerState<_GalleryTab> createState() => _GalleryTabState();
+}
+
+class _GalleryTabState extends ConsumerState<_GalleryTab> {
+  int _filterWaifuId = -1;
+
+  @override
+  Widget build(BuildContext context) {
+    final galleryAsync = ref.watch(galleryItemsProvider);
+    final storeState = ref.watch(storeProvider).value;
+
+    return galleryAsync.when(
+      loading: () => const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      ),
+      error: (e, _) => Center(
+        child: Text('Error: $e', style: const TextStyle(color: Colors.white70)),
+      ),
+      data: (items) {
+        final waifuIdsWithImages = items.map((i) => i.waifuId).toSet().toList()
+          ..sort();
+
+        final filtered = _filterWaifuId == -1
+            ? items
+            : items.where((i) => i.waifuId == _filterWaifuId).toList();
+
+        if (items.isEmpty) {
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('📷', style: TextStyle(fontSize: 48)),
+                const SizedBox(height: 12),
+                Text(
+                  'Aún no hay imágenes disponibles.',
+                  style: GoogleFonts.nunito(color: Colors.white54),
+                ),
+              ],
+            ),
+          );
+        }
+
+        return Column(
+          children: [
+            // Filter chips — only shown if more than one waifu has images
+            if (waifuIdsWithImages.length > 1)
+              SizedBox(
+                height: 52,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  children: [
+                    _FilterChip(
+                      label: 'Todas',
+                      emoji: '💫',
+                      color: AppColors.primary,
+                      selected: _filterWaifuId == -1,
+                      onTap: () => setState(() => _filterWaifuId = -1),
+                    ),
+                    ...waifuIdsWithImages.map((id) {
+                      final w = allWaifus[id];
+                      return _FilterChip(
+                        label: w.name,
+                        emoji: w.emoji,
+                        color: w.primaryColor,
+                        selected: _filterWaifuId == id,
+                        onTap: () => setState(() => _filterWaifuId = id),
+                      );
+                    }),
+                  ],
+                ),
+              ),
+
+            // Grid
+            Expanded(
+              child: GridView.builder(
+                padding: const EdgeInsets.all(12),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 0.75,
+                ),
+                itemCount: filtered.length,
+                itemBuilder: (context, i) {
+                  final item = filtered[i];
+                  final owned = storeState?.owns(item.purchaseKey) ?? false;
+                  return _GalleryCard(
+                        item: item,
+                        owned: owned,
+                        canAfford: widget.coins >= GalleryItem.price,
+                      )
+                      .animate()
+                      .fadeIn(
+                        delay: Duration(milliseconds: i * 40),
+                        duration: const Duration(milliseconds: 300),
+                      )
+                      .scale(
+                        begin: const Offset(0.92, 0.92),
+                        end: const Offset(1, 1),
+                      );
+                },
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Gallery Card
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _GalleryCard extends ConsumerWidget {
+  final GalleryItem item;
+  final bool owned;
+  final bool canAfford;
+
+  const _GalleryCard({
+    required this.item,
+    required this.owned,
+    required this.canAfford,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final waifu = allWaifus[item.waifuId];
+
+    return GestureDetector(
+      onTap: () => owned ? _openViewer(context) : _showBuyDialog(context, ref),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: owned
+                ? waifu.primaryColor.withAlpha(180)
+                : Colors.white.withAlpha(25),
+            width: owned ? 2 : 1,
+          ),
+          boxShadow: owned
+              ? [
+                  BoxShadow(
+                    color: waifu.primaryColor.withAlpha(70),
+                    blurRadius: 10,
+                    spreadRadius: 1,
+                  ),
+                ]
+              : null,
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(15),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // Actual image — blurred when not owned
+              owned
+                  ? Image.asset(item.assetPath, fit: BoxFit.cover)
+                  : ImageFiltered(
+                      imageFilter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                      child: Image.asset(item.assetPath, fit: BoxFit.cover),
+                    ),
+
+              // Dark scrim on locked images
+              if (!owned)
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withAlpha(50),
+                        Colors.black.withAlpha(130),
+                      ],
+                    ),
+                  ),
+                ),
+
+              // Lock icon (center)
+              if (!owned)
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withAlpha(100),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.lock_outline,
+                      color: Colors.white70,
+                      size: 24,
+                    ),
+                  ),
+                ),
+
+              // Price badge (bottom-left, not owned)
+              if (!owned)
+                Positioned(
+                  bottom: 8,
+                  left: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: canAfford
+                          ? const Color(0xFFFFD700).withAlpha(230)
+                          : Colors.red.withAlpha(210),
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withAlpha(80),
+                          blurRadius: 4,
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('🪙', style: TextStyle(fontSize: 12)),
+                        const SizedBox(width: 3),
+                        Text(
+                          '${GalleryItem.price}',
+                          style: GoogleFonts.nunito(
+                            color: Colors.black87,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+              // Owned badge (bottom-right)
+              if (owned)
+                Positioned(
+                  bottom: 8,
+                  right: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: waifu.primaryColor.withAlpha(210),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      '♡ Guardada',
+                      style: GoogleFonts.nunito(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+
+              // View icon (top-right, owned)
+              if (owned)
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withAlpha(110),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.zoom_in_rounded,
+                      color: Colors.white,
+                      size: 16,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openViewer(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierColor: Colors.black.withAlpha(230),
+      builder: (_) => _ImageViewerDialog(item: item),
+    );
+  }
+
+  void _showBuyDialog(BuildContext context, WidgetRef ref) {
+    final waifu = allWaifus[item.waifuId];
+    showDialog(
+      context: context,
+      builder: (ctx) => BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+        child: Dialog(
+          backgroundColor: const Color(0xFF1E0F1A),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${waifu.emoji} Desbloquear imagen',
+                  style: GoogleFonts.pacifico(
+                    color: AppColors.primary,
+                    fontSize: 18,
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                // Blurred preview
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 180,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ImageFiltered(
+                          imageFilter: ui.ImageFilter.blur(
+                            sigmaX: 14,
+                            sigmaY: 14,
+                          ),
+                          child: Image.asset(item.assetPath, fit: BoxFit.cover),
+                        ),
+                        Container(color: Colors.black.withAlpha(60)),
+                        Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.lock,
+                                color: Colors.white70,
+                                size: 32,
+                              ),
+                              const SizedBox(height: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFFD700).withAlpha(230),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Text(
+                                      '🪙',
+                                      style: TextStyle(fontSize: 20),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      '${GalleryItem.price} monedas',
+                                      style: GoogleFonts.nunito(
+                                        color: Colors.black87,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () => Navigator.pop(ctx),
+                        child: Text(
+                          'Cancelar',
+                          style: GoogleFonts.nunito(color: Colors.white54),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: canAfford
+                          ? ElevatedButton.icon(
+                              icon: const Text(
+                                '🪙',
+                                style: TextStyle(fontSize: 16),
+                              ),
+                              label: Text(
+                                'Comprar',
+                                style: GoogleFonts.nunito(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: waifu.primaryColor,
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                              ),
+                              onPressed: () async {
+                                Navigator.pop(ctx);
+                                final success = await ref
+                                    .read(storeProvider.notifier)
+                                    .purchaseGalleryItem(item);
+                                if (success && context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Row(
+                                        children: [
+                                          const Text('✨ '),
+                                          Text(
+                                            '¡Imagen desbloqueada!',
+                                            style: GoogleFonts.nunito(),
+                                          ),
+                                        ],
+                                      ),
+                                      backgroundColor: waifu.primaryColor
+                                          .withAlpha(200),
+                                      behavior: SnackBarBehavior.floating,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                            )
+                          : Container(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              decoration: BoxDecoration(
+                                color: Colors.red.withAlpha(40),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: Colors.redAccent.withAlpha(80),
+                                ),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  '💸 Sin monedas',
+                                  style: GoogleFonts.nunito(
+                                    color: Colors.redAccent,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Full-screen image viewer
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _ImageViewerDialog extends StatelessWidget {
+  final GalleryItem item;
+  const _ImageViewerDialog({required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog.fullscreen(
+      backgroundColor: Colors.black,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Blurred background
+          ImageFiltered(
+            imageFilter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+            child: Image.asset(item.assetPath, fit: BoxFit.cover),
+          ),
+          Container(color: Colors.black.withAlpha(100)),
+
+          // Zoomable image
+          InteractiveViewer(
+            minScale: 0.5,
+            maxScale: 4.0,
+            child: Center(
+              child: Image.asset(item.assetPath, fit: BoxFit.contain),
+            ),
+          ),
+
+          // Close button
+          Positioned(
+            top: 48,
+            right: 16,
+            child: GestureDetector(
+              onTap: () => Navigator.pop(context),
+              child: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.black.withAlpha(160),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.close_rounded,
+                  color: Colors.white,
+                  size: 24,
+                ),
+              ),
+            ),
+          ),
+
+          // Bottom actions
+          Positioned(
+            bottom: 40,
+            left: 0,
+            right: 0,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _ActionButton(
+                  icon: Icons.share_rounded,
+                  label: 'Compartir',
+                  onTap: () => _shareImage(context),
+                ),
+                const SizedBox(width: 20),
+                _ActionButton(
+                  icon: Icons.download_rounded,
+                  label: 'Guardar',
+                  onTap: () => _saveImage(context),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _shareImage(BuildContext context) async {
+    try {
+      final bytes = await rootBundle.load(item.assetPath);
+      final dir = await getTemporaryDirectory();
+      final fileName = item.assetPath.split('/').last;
+      final file = File('${dir.path}/$fileName');
+      await file.writeAsBytes(bytes.buffer.asUint8List());
+      await Share.shareXFiles([XFile(file.path)], text: '✨ My Waifus Gallery');
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error al compartir: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _saveImage(BuildContext context) async {
+    try {
+      final bytes = await rootBundle.load(item.assetPath);
+      final dir = await getTemporaryDirectory();
+      final fileName = item.assetPath.split('/').last;
+      final file = File('${dir.path}/$fileName');
+      await file.writeAsBytes(bytes.buffer.asUint8List());
+      // Share sheet allows user to save to gallery
+      await Share.shareXFiles([XFile(file.path)]);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '¡Usa "Guardar imagen" en el menú que se abrió! 💾',
+              style: GoogleFonts.nunito(),
+            ),
+            backgroundColor: Colors.green.withAlpha(200),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error al guardar: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+}
+
+class _ActionButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _ActionButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
+        decoration: BoxDecoration(
+          color: Colors.black.withAlpha(170),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: Colors.white.withAlpha(50)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: Colors.white, size: 20),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: GoogleFonts.nunito(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Backgrounds Tab (existing static store items)
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _BackgroundsTab extends ConsumerStatefulWidget {
+  final int coins;
+  const _BackgroundsTab({required this.coins});
+
+  @override
+  ConsumerState<_BackgroundsTab> createState() => _BackgroundsTabState();
+}
+
+class _BackgroundsTabState extends ConsumerState<_BackgroundsTab> {
+  int _selectedWaifuFilter = -1;
+
+  @override
+  Widget build(BuildContext context) {
+    final progressAsync = ref.watch(progressProvider);
+    final storeAsync = ref.watch(storeProvider);
+
+    final filtered = _selectedWaifuFilter == -1
+        ? allStoreItems
+        : getStoreItemsForWaifu(_selectedWaifuFilter);
+
+    return storeAsync.when(
+      loading: () => const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      ),
+      error: (e, _) => Center(
+        child: Text('Error: $e', style: const TextStyle(color: Colors.white70)),
+      ),
+      data: (storeState) => Column(
+        children: [
+          // Filter chips
+          SizedBox(
+            height: 52,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              children: [
+                _FilterChip(
+                  label: 'Todas',
+                  emoji: '🌸',
+                  color: AppColors.primary,
+                  selected: _selectedWaifuFilter == -1,
+                  onTap: () => setState(() => _selectedWaifuFilter = -1),
+                ),
+                ...allWaifus.map(
+                  (w) => _FilterChip(
+                    label: w.name,
+                    emoji: w.emoji,
+                    color: w.primaryColor,
+                    selected: _selectedWaifuFilter == w.id,
+                    onTap: () => setState(() => _selectedWaifuFilter = w.id),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Grid
+          Expanded(
+            child: GridView.builder(
+              padding: const EdgeInsets.all(12),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 0.72,
+              ),
+              itemCount: filtered.length,
+              itemBuilder: (context, i) {
+                final item = filtered[i];
+                final owned = storeState.owns(item.key);
+                final waifuWins =
+                    progressAsync.value?.waifuProgress[item.waifuId]?.wins ?? 0;
+                final meetsWins =
+                    item.requiredWins == null ||
+                    waifuWins >= (item.requiredWins ?? 0);
+                final canAfford = widget.coins >= item.coinCost || item.isFree;
+
+                return _StoreItemCard(
+                      item: item,
+                      owned: owned,
+                      meetsWins: meetsWins,
+                      canAfford: canAfford,
+                      onBuy: () {
+                        if (owned || item.isFree) return;
+                        _showPurchaseDialog(
+                          context,
+                          item,
+                          canAfford && meetsWins,
+                        );
+                      },
+                    )
+                    .animate()
+                    .fadeIn(
+                      delay: Duration(milliseconds: i * 60),
+                      duration: const Duration(milliseconds: 350),
+                    )
+                    .scale(
+                      begin: const Offset(0.9, 0.9),
+                      end: const Offset(1, 1),
+                    );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showPurchaseDialog(
+    BuildContext context,
+    StoreItemModel item,
+    bool canBuy,
+  ) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF2A1525),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
-          'Buy ${item.name}?',
+          'Comprar ${item.name}?',
           style: GoogleFonts.pacifico(color: AppColors.primary),
           textAlign: TextAlign.center,
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Preview placeholder
             Container(
               width: 120,
               height: 120,
@@ -217,7 +963,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                 const Text('🪙', style: TextStyle(fontSize: 20)),
                 const SizedBox(width: 6),
                 Text(
-                  '${item.coinCost} coins',
+                  '${item.coinCost} monedas',
                   style: GoogleFonts.nunito(
                     color: AppColors.gold,
                     fontSize: 18,
@@ -243,11 +989,11 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                 final success = await ref
                     .read(storeProvider.notifier)
                     .purchaseItem(item);
-                if (success && mounted) {
+                if (success && context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
-                        '${item.name} unlocked! 🎉',
+                        '${item.name} ¡desbloqueado! 🎉',
                         style: GoogleFonts.nunito(),
                       ),
                       backgroundColor: const Color(0xFF2A1525),
@@ -266,7 +1012,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                 ),
               ),
               child: Text(
-                'Buy',
+                'Comprar',
                 style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
               ),
             )
@@ -274,7 +1020,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Text(
-                'Not enough coins',
+                'Sin monedas suficientes',
                 style: GoogleFonts.nunito(
                   color: Colors.redAccent,
                   fontSize: 12,
@@ -286,6 +1032,10 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
     );
   }
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Shared: filter chip
+// ─────────────────────────────────────────────────────────────────────────────
 
 class _FilterChip extends StatelessWidget {
   final String label;
@@ -309,7 +1059,7 @@ class _FilterChip extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         margin: const EdgeInsets.only(right: 10, top: 8, bottom: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           color: selected ? color.withAlpha(40) : Colors.white.withAlpha(10),
@@ -337,6 +1087,10 @@ class _FilterChip extends StatelessWidget {
     );
   }
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Background store item card (original design)
+// ─────────────────────────────────────────────────────────────────────────────
 
 class _StoreItemCard extends StatelessWidget {
   final StoreItemModel item;
@@ -384,7 +1138,6 @@ class _StoreItemCard extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    // Background placeholder
                     Container(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
@@ -400,7 +1153,6 @@ class _StoreItemCard extends StatelessWidget {
                         child: WaifuPortrait(waifu: waifu, size: 72),
                       ),
                     ),
-                    // Lock overlay
                     if (locked)
                       Container(
                         color: Colors.black.withAlpha(140),
@@ -425,7 +1177,6 @@ class _StoreItemCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                    // Owned checkmark
                     if (owned)
                       Positioned(
                         top: 8,
