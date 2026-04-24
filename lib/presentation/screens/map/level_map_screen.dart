@@ -23,7 +23,18 @@ class _LevelMapScreenState extends ConsumerState<LevelMapScreen> {
   final ScrollController _scrollController = ScrollController();
 
   // Winding path x-alignments per position-in-section (0–4)
-  static const List<double> _xAlign = [0.5, 0.72, 0.5, 0.28, 0.5];
+  static const List<double> _xAlign = [
+    0.5,
+    0.72,
+    0.88,
+    0.72,
+    0.5,
+    0.28,
+    0.12,
+    0.28,
+    0.5,
+    0.72,
+  ];
 
   @override
   void initState() {
@@ -36,10 +47,10 @@ class _LevelMapScreenState extends ConsumerState<LevelMapScreen> {
   void _scrollToCurrentLevel() {
     final progress = ref.read(progressProvider).value;
     if (progress == null) return;
-    final currentId = progress.highestUnlockedLevel.clamp(1, 25);
+    final currentId = progress.highestUnlockedLevel.clamp(1, 50);
     // Each level node is ~110px, section headers ~130px, connector ~40px
     // Rough estimate: scroll position = section headers before + level nodes before
-    final sectionIdx = (currentId - 1) ~/ 5;
+    final sectionIdx = (currentId - 1) ~/ 10;
     final nodeIdx = currentId - 1;
     final estimated = sectionIdx * 130.0 + nodeIdx * 150.0;
     final target = (estimated - 200).clamp(0.0, double.infinity);
@@ -197,7 +208,7 @@ class _LevelPath extends StatelessWidget {
     final List<Widget> items = [];
     for (int section = 0; section < 5; section++) {
       final waifu = allWaifus[section];
-      final firstLevel = section * 5 + 1;
+      final firstLevel = section * 10 + 1;
       final sectionUnlocked = progress.highestUnlockedLevel >= firstLevel;
 
       // Section header
@@ -209,9 +220,9 @@ class _LevelPath extends StatelessWidget {
         ),
       );
 
-      // 5 levels in this section
-      for (int pos = 0; pos < 5; pos++) {
-        final levelId = section * 5 + pos + 1;
+      // 10 levels in this section
+      for (int pos = 0; pos < 10; pos++) {
+        final levelId = section * 10 + pos + 1;
         final level = allLevels[levelId - 1];
         final isComplete = progress.isLevelComplete(levelId);
         final isCurrent = progress.highestUnlockedLevel == levelId;
@@ -253,7 +264,7 @@ class _LevelPath extends StatelessWidget {
 
     // Final completion banner
     items.add(
-      _CompletionBanner(allDone: progress.completedLevels.length >= 25),
+      _CompletionBanner(allDone: progress.completedLevels.length >= 50),
     );
     items.add(const SizedBox(height: 48));
 
