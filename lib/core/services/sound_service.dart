@@ -30,6 +30,12 @@ class SoundService {
     _buildCache();
     for (final effect in SoundEffect.values) {
       final p = AudioPlayer()..setReleaseMode(ReleaseMode.stop);
+      // Do not request audio focus for SFX — prevents stealing focus from BGM
+      p.setAudioContext(
+        AudioContext(
+          android: AudioContextAndroid(audioFocus: AndroidAudioFocus.none),
+        ),
+      );
       _players[effect] = p;
     }
   }
@@ -266,13 +272,25 @@ class MusicService with WidgetsBindingObserver {
   final List<String> _queue = List.from(_allTracks);
   int _index = 0;
   bool _enabled = true;
+  int _consecutiveFails = 0;
 
   MusicService() {
     _queue.shuffle(Random());
     _player.setReleaseMode(ReleaseMode.stop);
+    // Request music-appropriate audio focus so BGM holds its focus
+    _player.setAudioContext(
+      AudioContext(
+        android: AudioContextAndroid(
+          audioFocus: AndroidAudioFocus.gain,
+          contentType: AndroidContentType.music,
+          usageType: AndroidUsageType.media,
+        ),
+      ),
+    );
     _player.onPlayerComplete.listen((_) => _playNext());
     WidgetsBinding.instance.addObserver(this);
-    _playCurrentTrack();
+    // Defer until after the first frame so audioplayers plugin is fully ready
+    WidgetsBinding.instance.addPostFrameCallback((_) => _playCurrentTrack());
   }
 
   bool get enabled => _enabled;
@@ -293,11 +311,13 @@ class MusicService with WidgetsBindingObserver {
 
   void _playCurrentTrack() async {
     if (!_enabled) return;
+    if (_consecutiveFails >= _queue.length) return; // all tracks failed, stop
     try {
       await _player.setVolume(_volume);
       await _player.play(AssetSource(_queue[_index]));
+      _consecutiveFails = 0;
     } catch (_) {
-      // Skip tracks that fail to load (e.g. encoding issues on some devices)
+      _consecutiveFails++;
       _playNext();
     }
   }
@@ -313,9 +333,12 @@ class MusicService with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     switch (state) {
       case AppLifecycleState.paused:
+        _player.pause();
+        break;
       case AppLifecycleState.inactive:
       case AppLifecycleState.hidden:
-        _player.pause();
+        // Do NOT pause on inactive/hidden — these fire during in-app navigation
+        // transitions on Android and would silence BGM between screens.
         break;
       case AppLifecycleState.resumed:
         if (_enabled) _player.resume();

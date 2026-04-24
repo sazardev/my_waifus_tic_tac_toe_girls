@@ -402,4 +402,23 @@ class GameEngine {
     if (bestMoves.isEmpty) return _getRandomMove(board, gridSize, rng);
     return bestMoves[rng.nextInt(bestMoves.length)];
   }
+
+  /// Returns true if [who] can win in exactly one more move.
+  static bool hasImmediateThreat(
+    List<List<int?>> board,
+    int gridSize,
+    int winLength,
+    int who,
+  ) {
+    for (int r = 0; r < gridSize; r++) {
+      for (int c = 0; c < gridSize; c++) {
+        if (board[r][c] != null) continue;
+        board[r][c] = who;
+        final hasWin = checkWin(board, gridSize, winLength) != null;
+        board[r][c] = null;
+        if (hasWin) return true;
+      }
+    }
+    return false;
+  }
 }

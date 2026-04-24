@@ -373,27 +373,56 @@ class GameNotifier extends Notifier<GameState?> {
       return;
     }
 
-    // Maybe show trick suggestion
+    // Detect immediate threats for reactive dialogue
+    final aiHasThreat = GameEngine.hasImmediateThreat(
+      newBoard,
+      s.gridSize,
+      s.winLength,
+      GameEngine.ai,
+    );
+    final playerHasThreat = GameEngine.hasImmediateThreat(
+      newBoard,
+      s.gridSize,
+      s.winLength,
+      GameEngine.player,
+    );
+
+    // Maybe show trick suggestion (skip when a threat is active)
     int? trickRow, trickCol;
-    final shouldTrick =
-        s.difficulty != Difficulty.easy &&
-        _rng.nextDouble() < _trickProbability;
-    if (shouldTrick) {
-      final trick = GameEngine.getTrickMove(
-        newBoard,
-        s.gridSize,
-        s.winLength,
-        _rng,
-      );
-      if (trick != null) {
-        trickRow = trick.$1;
-        trickCol = trick.$2;
+    if (!aiHasThreat && !playerHasThreat) {
+      final shouldTrick =
+          s.difficulty != Difficulty.easy &&
+          _rng.nextDouble() < _trickProbability;
+      if (shouldTrick) {
+        final trick = GameEngine.getTrickMove(
+          newBoard,
+          s.gridSize,
+          s.winLength,
+          _rng,
+        );
+        if (trick != null) {
+          trickRow = trick.$1;
+          trickCol = trick.$2;
+        }
       }
     }
 
+    // Board fill ratio — used for mid-game commentary
+    final filledCells = newBoard
+        .expand((row) => row)
+        .where((c) => c != null)
+        .length;
+    final fillRatio = filledCells / (s.gridSize * s.gridSize);
+
     final String line;
-    if (trickRow != null) {
+    if (aiHasThreat) {
+      line = dialogue.getDialogue(activeWaifu, DialogueTrigger.onAIThreat);
+    } else if (playerHasThreat) {
+      line = dialogue.getDialogue(activeWaifu, DialogueTrigger.onPlayerThreat);
+    } else if (trickRow != null) {
       line = dialogue.getDialogue(activeWaifu, DialogueTrigger.onTrick);
+    } else if (fillRatio >= 0.4 && _rng.nextDouble() < 0.30) {
+      line = dialogue.getDialogue(activeWaifu, DialogueTrigger.onMidGame);
     } else {
       line = dialogue.getDialogue(activeWaifu, DialogueTrigger.onAITurn);
     }

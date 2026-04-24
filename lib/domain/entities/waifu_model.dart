@@ -16,6 +16,9 @@ enum DialogueTrigger {
   onMiniGameWin,
   onMiniGameLose,
   onMiniGameIdle,
+  onPlayerThreat, // Player is one move from winning
+  onAIThreat, // AI (waifu) is one move from winning
+  onMidGame, // Mid-game commentary (board ~40%+ filled)
 }
 
 class WaifuModel {

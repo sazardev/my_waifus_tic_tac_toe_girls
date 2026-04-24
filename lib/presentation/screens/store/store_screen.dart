@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gal/gal.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
@@ -717,19 +718,12 @@ class _ImageViewerDialog extends StatelessWidget {
   Future<void> _saveImage(BuildContext context) async {
     try {
       final bytes = await rootBundle.load(item.assetPath);
-      final dir = await getTemporaryDirectory();
-      final fileName = item.assetPath.split('/').last;
-      final file = File('${dir.path}/$fileName');
-      await file.writeAsBytes(bytes.buffer.asUint8List());
-      // Share sheet allows user to save to gallery
-      await Share.shareXFiles([XFile(file.path)]);
+      final uint8bytes = bytes.buffer.asUint8List();
+      await Gal.putImageBytes(uint8bytes);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              'Use "Save Image" from the share menu! 💾',
-              style: GoogleFonts.nunito(),
-            ),
+            content: Text('Saved to gallery! 🖼️', style: GoogleFonts.nunito()),
             backgroundColor: Colors.green.withAlpha(200),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
