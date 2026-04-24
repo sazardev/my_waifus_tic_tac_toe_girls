@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:my_waifu_playground/presentation/providers/storage_provider.dart';
 
 /// Kawaii sound effects for the game.
 enum SoundEffect {
@@ -23,10 +25,12 @@ class SoundService {
 
   final Map<SoundEffect, AudioPlayer> _players = {};
   final Map<SoundEffect, Uint8List> _cache = {};
+  final SharedPreferences _prefs;
 
   bool enabled = true;
 
-  SoundService() {
+  SoundService(this._prefs) {
+    enabled = _prefs.getBool('sound_enabled') ?? true;
     _buildCache();
     for (final effect in SoundEffect.values) {
       final p = AudioPlayer()..setReleaseMode(ReleaseMode.stop);
@@ -38,6 +42,12 @@ class SoundService {
       );
       _players[effect] = p;
     }
+  }
+
+  /// Toggle SFX on/off and persist the preference.
+  void setEnabled(bool value) {
+    enabled = value;
+    _prefs.setBool('sound_enabled', value);
   }
 
   // ── Build all sounds once at startup ──────────────────────────────────────
@@ -237,7 +247,8 @@ class SoundService {
 
 /// Global Riverpod provider. Disposed automatically when the app closes.
 final soundProvider = Provider<SoundService>((ref) {
-  final service = SoundService();
+  final prefs = ref.read(sharedPrefsProvider);
+  final service = SoundService(prefs);
   ref.onDispose(service.dispose);
   return service;
 });
@@ -270,11 +281,13 @@ class MusicService with WidgetsBindingObserver {
 
   final AudioPlayer _player = AudioPlayer();
   final List<String> _queue = List.from(_allTracks);
+  final SharedPreferences _prefs;
   int _index = 0;
   bool _enabled = true;
   int _consecutiveFails = 0;
 
-  MusicService() {
+  MusicService(this._prefs) {
+    _enabled = _prefs.getBool('music_enabled') ?? true;
     _queue.shuffle(Random());
     _player.setReleaseMode(ReleaseMode.stop);
     // Request music-appropriate audio focus so BGM holds its focus
@@ -295,9 +308,10 @@ class MusicService with WidgetsBindingObserver {
 
   bool get enabled => _enabled;
 
-  /// Toggle background music on/off at runtime.
+  /// Toggle background music on/off at runtime and persist the preference.
   void setEnabled(bool value) {
     _enabled = value;
+    _prefs.setBool('music_enabled', value);
     if (!value) {
       _player.pause();
     } else {
@@ -356,7 +370,8 @@ class MusicService with WidgetsBindingObserver {
 
 /// Global Riverpod provider for background music.
 final musicProvider = Provider<MusicService>((ref) {
-  final service = MusicService();
+  final prefs = ref.read(sharedPrefsProvider);
+  final service = MusicService(prefs);
   ref.onDispose(service.dispose);
   return service;
 });

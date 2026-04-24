@@ -87,6 +87,13 @@ class LocalStorage {
 
   bool hasCurrentGame() => _prefs.containsKey('current_game');
 
+  // ── Sound / Music Settings ─────────────────────────────────────────────────
+  bool getSoundEnabled() => _prefs.getBool('sound_enabled') ?? true;
+  Future<void> setSoundEnabled(bool v) => _prefs.setBool('sound_enabled', v);
+
+  bool getMusicEnabled() => _prefs.getBool('music_enabled') ?? true;
+  Future<void> setMusicEnabled(bool v) => _prefs.setBool('music_enabled', v);
+
   // ── Level Completion ────────────────────────────────────────────────────────
   List<int> getCompletedLevels() {
     final raw = _prefs.getStringList('completed_levels') ?? [];

@@ -585,6 +585,9 @@ class GameNotifier extends Notifier<GameState?> {
       'drawScore': s.drawScore,
       'currentRound': s.currentRound,
       'sessionId': s.sessionId,
+      'winStreak': s.winStreak,
+      'timerMode': s.timerMode,
+      'storyLevelId': ref.read(currentStoryLevelProvider),
     });
   }
 
@@ -680,7 +683,18 @@ class GameNotifier extends Notifier<GameState?> {
           (m) => m.name == saved['mode'],
           orElse: () => GameMode.solo,
         ),
+        timerMode: saved['timerMode'] as bool? ?? false,
       ),
     );
+    // Restore win streak from before the app was killed
+    final savedStreak = saved['winStreak'] as int? ?? 0;
+    if (savedStreak > 0 && state != null) {
+      state = state!.copyWith(winStreak: savedStreak);
+    }
+    // Restore story level so completeLevel() fires correctly on win
+    final storyLevelId = saved['storyLevelId'] as int?;
+    if (storyLevelId != null) {
+      ref.read(currentStoryLevelProvider.notifier).set(storyLevelId);
+    }
   }
 }
