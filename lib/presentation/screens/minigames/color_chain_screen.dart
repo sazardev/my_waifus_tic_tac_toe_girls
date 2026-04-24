@@ -57,7 +57,7 @@ class _ColorChainGameState extends State<ColorChainGame> {
 
   void _startRound() {
     final len = _baseLength + _round;
-    final capped = len.clamp(_baseLength, 8);
+    final capped = len.clamp(_baseLength, 5);
     _sequence = List.generate(capped, (_) => _rnd.nextInt(_palette.length));
     _playerInput = [];
     _feedback = '';
@@ -132,7 +132,7 @@ class _ColorChainGameState extends State<ColorChainGame> {
   Widget build(BuildContext context) {
     final waifu = widget.waifu;
     final color = waifu.primaryColor;
-    final seqLen = (_baseLength + _round).clamp(_baseLength, 8);
+    final seqLen = (_baseLength + _round).clamp(_baseLength, 5);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
