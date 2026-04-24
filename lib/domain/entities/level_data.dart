@@ -1,4 +1,8 @@
+import 'package:my_waifus_tic_tac_toe_girls/core/constants/waifus.dart';
 import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_config.dart';
+import 'package:my_waifus_tic_tac_toe_girls/domain/entities/minigame_config.dart';
+
+enum LevelGameType { ticTacToe, miniGame }
 
 class LevelData {
   final int id;
@@ -8,6 +12,7 @@ class LevelData {
   final String title;
   final String description;
   final int coinsReward;
+  final LevelGameType gameType;
 
   const LevelData({
     required this.id,
@@ -17,6 +22,7 @@ class LevelData {
     required this.title,
     required this.description,
     required this.coinsReward,
+    this.gameType = LevelGameType.ticTacToe,
   });
 
   /// Which waifu section this level belongs to (0–4)
@@ -25,6 +31,9 @@ class LevelData {
   /// Position in its section (0–4)
   int get positionInSection => (id - 1) % 5;
 
+  /// Whether this level is a mini-game
+  bool get isMiniGame => gameType == LevelGameType.miniGame;
+
   /// Build a GameConfig from this level (always solo mode)
   GameConfig toGameConfig() => GameConfig(
     waifuId: waifuId,
@@ -32,6 +41,24 @@ class LevelData {
     difficulty: difficulty,
     mode: GameMode.solo,
   );
+
+  /// Build a MiniGameConfig — only valid when [isMiniGame] is true
+  MiniGameConfig toMiniGameConfig() {
+    assert(isMiniGame, 'toMiniGameConfig() called on a tic-tac-toe level');
+    final miniGameTypes = [
+      MiniGameType.memoryMatch, // waifuId 0 → Sakura
+      MiniGameType.simonSays, // waifuId 1 → Yuki
+      MiniGameType.heartCatch, // waifuId 2 → Hana
+      MiniGameType.tapRush, // waifuId 3 → Miku
+      MiniGameType.patternMirror, // waifuId 4 → Rei
+    ];
+    return MiniGameConfig(
+      type: miniGameTypes[waifuId],
+      waifu: allWaifus[waifuId],
+      difficulty: difficulty,
+      levelId: id,
+    );
+  }
 }
 
 const List<LevelData> allLevels = [
@@ -62,6 +89,7 @@ const List<LevelData> allLevels = [
     title: 'Cherry Rivalry',
     description: "Don't underestimate her shy smile.",
     coinsReward: 15,
+    gameType: LevelGameType.miniGame,
   ),
   LevelData(
     id: 4,
@@ -109,6 +137,7 @@ const List<LevelData> allLevels = [
     title: 'Snowstorm',
     description: "She's really trying now.",
     coinsReward: 20,
+    gameType: LevelGameType.miniGame,
   ),
   LevelData(
     id: 9,
@@ -156,6 +185,7 @@ const List<LevelData> allLevels = [
     title: 'Wildfire',
     description: 'No holding back.',
     coinsReward: 25,
+    gameType: LevelGameType.miniGame,
   ),
   LevelData(
     id: 14,
@@ -203,6 +233,7 @@ const List<LevelData> allLevels = [
     title: 'Hyper Mode',
     description: 'Pure chaos.',
     coinsReward: 30,
+    gameType: LevelGameType.miniGame,
   ),
   LevelData(
     id: 19,
@@ -250,6 +281,7 @@ const List<LevelData> allLevels = [
     title: 'Eclipse',
     description: 'Darkness descends.',
     coinsReward: 40,
+    gameType: LevelGameType.miniGame,
   ),
   LevelData(
     id: 24,

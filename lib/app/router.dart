@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_config.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_state.dart';
+import 'package:my_waifus_tic_tac_toe_girls/domain/entities/minigame_config.dart';
+import 'package:my_waifus_tic_tac_toe_girls/domain/entities/play_result.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/game/game_config_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/game/game_result_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/game/game_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/game/waifu_select_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/history/history_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/map/level_map_screen.dart';
+import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/minigames/minigame_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/progress/progress_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/splash/splash_screen.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/store/store_screen.dart';
@@ -40,9 +42,17 @@ final appRouter = GoRouter(
       },
     ),
     GoRoute(
+      path: '/game/minigame',
+      builder: (context, state) {
+        final config = state.extra as MiniGameConfig?;
+        if (config == null) return const LevelMapScreen();
+        return MiniGameScreen(config: config);
+      },
+    ),
+    GoRoute(
       path: '/game/result',
       builder: (context, state) {
-        final result = state.extra as GameState?;
+        final result = state.extra as PlayResult?;
         if (result == null) {
           return const LevelMapScreen();
         }

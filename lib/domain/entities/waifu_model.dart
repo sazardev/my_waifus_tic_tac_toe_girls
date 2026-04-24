@@ -12,6 +12,10 @@ enum DialogueTrigger {
   onTrick,
   onIdle,
   onPowerActivate,
+  onMiniGameStart,
+  onMiniGameWin,
+  onMiniGameLose,
+  onMiniGameIdle,
 }
 
 class WaifuModel {

@@ -10,6 +10,7 @@ import 'package:my_waifus_tic_tac_toe_girls/core/constants/app_colors.dart';
 import 'package:my_waifus_tic_tac_toe_girls/core/services/sound_service.dart';
 import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_config.dart';
 import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_state.dart';
+import 'package:my_waifus_tic_tac_toe_girls/domain/entities/play_result.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/game_provider.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/progress_provider.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/animated_background.dart';
@@ -88,7 +89,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       await Future.delayed(const Duration(milliseconds: 1600));
       final finalState = ref.read(gameProvider);
       if (mounted && finalState != null) {
-        context.go('/game/result', extra: finalState);
+        context.go('/game/result', extra: PlayResult.fromGameState(finalState));
       }
     }
   }

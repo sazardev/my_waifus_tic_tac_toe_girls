@@ -103,6 +103,30 @@ const WaifuModel sakura = WaifuModel(
       'I-I did it! My peek power is ready~ The pink cell... watch it! >///<',
       'Using my power feels scary but... I did it for you~! ♡ *blushes deeply*',
     ],
+    DialogueTrigger.onMiniGameStart: [
+      'U-um... a special game for me~? I\'ll do my best! Please don\'t laugh...! >///<',
+      'I\'ve never played a game like this before... *takes a deep breath* Here I go~!',
+      'A mini-game~?! Oh... okay! I\'ll try really hard for you~ ♡',
+      'This looks different from tic-tac-toe... I can do this...! Probably~! *whispers* >///<',
+    ],
+    DialogueTrigger.onMiniGameWin: [
+      'I... I did it~?! I really did it!! *spins around* Thank you for believing in me~! ♡',
+      'Ehehe~ I won~! I\'m so happy I could float away~! >//< ♡',
+      'I did my best and it worked~!! You\'re the reason I tried so hard~ ♡',
+      'We did it~! ...Well, I did it, but you were cheering me on~ >///<',
+    ],
+    DialogueTrigger.onMiniGameLose: [
+      'I\'m sorry... I tried so hard... *wipes eyes* Let\'s try again, okay~? >///<',
+      'I lost... *sniffles* B-but I won\'t give up~! I\'ll practice more...! ♡',
+      'Ugh, I got so close... *pouts shyly* One more try? Please~? >///<',
+      'I\'m sorry for losing... I\'ll do better next time, I promise~! *fidgets*',
+    ],
+    DialogueTrigger.onMiniGameIdle: [
+      'U-um... take your time~! I\'ll be right here~ *fidgets nervously*',
+      'No rush...! I\'m just... watching you concentrate~ >///<',
+      '...You can do it~! I believe in you~ *whispers encouragement*',
+      'Ehehe... I\'m a little nervous too~! *peeks through fingers*',
+    ],
   },
 );
 
@@ -207,6 +231,30 @@ const WaifuModel yuki = WaifuModel(
       'Freeze activated. One less turn for her. Not that I\'m doing this for YOU.',
       'Fine. She\'s frozen. Now make good use of it or I\'ll regret this. Hmph.',
       '...I just used my power for you. Don\'t. Make. This. Awkward.',
+    ],
+    DialogueTrigger.onMiniGameStart: [
+      'A different game? Fine. I\'ll master it in two minutes. Watch.',
+      'Hmph. I don\'t need tic-tac-toe to prove I\'m better than you. Let\'s go.',
+      'This is... unexpected. But I\'m adaptable. Unlike some people.',
+      '...A new challenge. I\'ll accept it. Don\'t expect me to fail.',
+    ],
+    DialogueTrigger.onMiniGameWin: [
+      'Obviously I won. Did you think I couldn\'t? ...Good. Keep thinking that.',
+      'Hmph. A win\'s a win. Don\'t make it weird by cheering for me.',
+      '...I won. I\'m going to pretend I\'m not pleased about this.',
+      'There. Satisfied? ...I am. A little. Don\'t tell anyone.',
+    ],
+    DialogueTrigger.onMiniGameLose: [
+      'I... I just need to warm up! That doesn\'t count as a real loss!',
+      'Hmph. The controls were weird. I want a rematch. Now.',
+      '...Fine. I lost. Are you happy? Don\'t answer that.',
+      'I lost, but I was clearly rusty. Next time will be different. Obviously.',
+    ],
+    DialogueTrigger.onMiniGameIdle: [
+      '...I\'m watching. Don\'t misinterpret that.',
+      'Hurry up. Not because I\'m impatient. Because efficiency matters.',
+      '...You\'re thinking. Good. I\'m thinking too. Separately.',
+      'Hmph. I\'m not rooting for you. I just... don\'t want you to fail spectacularly.',
     ],
   },
 );
@@ -313,6 +361,30 @@ const WaifuModel hana = WaifuModel(
       'Ready? Swap mode is ON~! Two cells... and just like that, everything changes ♡',
       'Hana special~! ♡ Tap two cells and I\'ll rearrange the whole board just for you ♡',
     ],
+    DialogueTrigger.onMiniGameStart: [
+      'Ooh~? Something spicier than tic-tac-toe? I\'m intrigued~ ♡ Let\'s see what you\'ve got!',
+      'A mini-game~? With me watching?! Darling, no pressure... but also all the pressure ♡',
+      'This looks fun~! Show me those skills~! Hana\'s cheering for you ♡',
+      'Ahaha~ A new kind of challenge~ How exciting! Don\'t let me down now~ ♡',
+    ],
+    DialogueTrigger.onMiniGameWin: [
+      'See~? I knew you could do it! You\'re just full of surprises, aren\'t you~? ♡',
+      'Yayyy~! You won! I\'m so proud I could kiss you on the cheek~ ...Maybe~ ♡',
+      'That was SO impressive~! You make everything look easy~ ♡ My hero~',
+      'You did it~! Hana is officially impressed~ That deserves a reward ♡',
+    ],
+    DialogueTrigger.onMiniGameLose: [
+      'Aww~... don\'t pout~! You\'ll get it next time, I believe in you~ ♡',
+      'So close~! But close only counts in hugs~ which you also deserve right now ♡',
+      'Hmm~... maybe if you focused a little less on me and a little more on the game~? ♡ Teasing~!',
+      'You lost~? Okay~! I\'ll be here cheering louder next round~ ♡',
+    ],
+    DialogueTrigger.onMiniGameIdle: [
+      'Mmm~ take your time~... I\'m enjoying watching you concentrate ♡',
+      'No rush darling~! Hana\'s patience is... moderate ♡ But she\'s trying~',
+      '*tilts head* You\'re adorable when you\'re focused~ ♡',
+      'I\'m right here~! Cheering silently~! ...Mostly silently~ ♡',
+    ],
   },
 );
 
@@ -418,6 +490,30 @@ const WaifuModel miku = WaifuModel(
       'MY SPECIAL POWER~!! TWO MOVES!! BEST POWER EVER!! *jumps in place* ♡',
       'Oh oh oh~!! Double play~!! Place wisely twice~!! YOU CAN DO IT!! (/≧▽≦)/',
     ],
+    DialogueTrigger.onMiniGameStart: [
+      'A DIFFERENT GAME?! THIS IS THE BEST DAY!! LET\'S GOOO~!! (/≧▽≦)/',
+      'Kyaa~!! A mini-game~!! I\'m SO ready!! I WAS BORN READY!! ☆',
+      'EHHHH this looks SO fun~!! I\'m going to try SO hard~!! ✧',
+      'New game new game new game~!! Miku is HYPE~!! (≧▽≦)',
+    ],
+    DialogueTrigger.onMiniGameWin: [
+      'WE DID IT WE DID IT WE DID IT~!! *spins in circles* THIS IS AMAZING~!! ✧*。',
+      'YESSSS~!! Victory~!! I\'m so happy~!! I love this~!! I love YOU for playing~!! ♡',
+      'EHHH I WON~?! I MEAN, I KNEW I WOULD~!! HAHAHA~!! (*≧▽≦)',
+      'I WON I WON I WON~!! *happy tears* This is the GREATEST MOMENT~!! ☆',
+    ],
+    DialogueTrigger.onMiniGameLose: [
+      'Nooooo~!! That\'s okay~!! Round two~!! I\'m not even sad!! (Okay maybe a little) ♡',
+      'Waaaah~!! I lost~!! But I\'ll win NEXT time~!! Count on it~!! (/≧▽≦)/',
+      'EHH~!! So close~!! I was SO close~!! One more try~!! Please please please~!! ☆',
+      'I lost~! But now I know the strategy~!! Next round is MINE~!! ✧',
+    ],
+    DialogueTrigger.onMiniGameIdle: [
+      'I\'m cheering SO hard right now~!! You can do it~!! ✧ ✧ ✧',
+      '*bounces impatiently* COME ON COME ON YOU\'VE GOT THIS~!! (/≧▽≦)/',
+      'I believe in you~!! My belief level is at 1000%~!! ☆',
+      'Take your time~!! ...ACTUALLY GO FASTER~!! Hehe sorry~!! ♪',
+    ],
   },
 );
 
@@ -522,6 +618,30 @@ const WaifuModel rei = WaifuModel(
       'Follow the oracle. The answer was always there. You just needed me to show you.',
       '...The path is clear now. Don\'t look away.',
       '...I revealed the truth of the board for you. What you do with it... is yours.',
+    ],
+    DialogueTrigger.onMiniGameStart: [
+      '...A different kind of test. Interesting. Show me what you can do.',
+      'Every game is a mirror. This one will be no different. Begin.',
+      '...I\'ll be observing. Carefully.',
+      'A mini-game. Another way to understand you. I accept.',
+    ],
+    DialogueTrigger.onMiniGameWin: [
+      '...You won. I find this outcome satisfying in a way I didn\'t expect.',
+      'You succeeded. The pattern resolved in your favour. Well done.',
+      '...Impressive. I underestimated what you\'re capable of.',
+      'You won. ...I\'m not surprised. I just didn\'t say it aloud before now.',
+    ],
+    DialogueTrigger.onMiniGameLose: [
+      '...A loss is data. Use it. Try again.',
+      'You lost. This is not the end. Every failure contains the path to success.',
+      '...I saw where it went wrong. You\'ll see it too, if you look.',
+      'Failure. It happens. What matters is what follows.',
+    ],
+    DialogueTrigger.onMiniGameIdle: [
+      '...*observes silently*',
+      '...The pause before action is where clarity lives.',
+      '...Take all the time you need. I\'m patient.',
+      '...I\'m watching. Not to judge. To understand.',
     ],
   },
 );

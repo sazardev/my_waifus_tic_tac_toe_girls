@@ -443,8 +443,13 @@ class _LevelNodeRow extends ConsumerWidget {
     if (!isUnlocked) return;
     // Set current story level provider
     ref.read(currentStoryLevelProvider.notifier).set(level.id);
-    // Navigate to game with auto-configured GameConfig
-    context.go('/game/play', extra: level.toGameConfig());
+    if (level.isMiniGame) {
+      // Navigate to the mini-game screen
+      context.go('/game/minigame', extra: level.toMiniGameConfig());
+    } else {
+      // Navigate to tic-tac-toe game with auto-configured GameConfig
+      context.go('/game/play', extra: level.toGameConfig());
+    }
   }
 
   @override
@@ -471,6 +476,7 @@ class _LevelNodeRow extends ConsumerWidget {
                     isUnlocked: isUnlocked,
                     color: waifuColor,
                     levelId: level.id,
+                    isMiniGame: level.isMiniGame,
                   ),
                   const SizedBox(height: 4),
                   SizedBox(
@@ -506,6 +512,7 @@ class _NodeCircle extends StatelessWidget {
   final bool isUnlocked;
   final Color color;
   final int levelId;
+  final bool isMiniGame;
 
   const _NodeCircle({
     required this.size,
@@ -514,6 +521,7 @@ class _NodeCircle extends StatelessWidget {
     required this.isUnlocked,
     required this.color,
     required this.levelId,
+    this.isMiniGame = false,
   });
 
   @override
@@ -596,6 +604,38 @@ class _NodeCircle extends StatelessWidget {
           border: Border.all(color: Colors.white24, width: 2),
         ),
         child: Icon(Icons.lock, color: Colors.white30, size: size * 0.4),
+      );
+    }
+
+    // Overlay a 🎮 badge in the top-right corner for mini-game levels
+    if (isMiniGame) {
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          circle,
+          Positioned(
+            top: -4,
+            right: -4,
+            child: Container(
+              width: size * 0.36,
+              height: size * 0.36,
+              decoration: BoxDecoration(
+                color: Colors.deepPurple,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 1.5),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.deepPurple.withValues(alpha: 0.6),
+                    blurRadius: 6,
+                  ),
+                ],
+              ),
+              child: Center(
+                child: Text('🎮', style: TextStyle(fontSize: size * 0.16)),
+              ),
+            ),
+          ),
+        ],
       );
     }
 

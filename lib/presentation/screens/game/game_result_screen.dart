@@ -11,9 +11,8 @@ import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
 import 'package:my_waifus_tic_tac_toe_girls/core/constants/app_colors.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_config.dart';
-import 'package:my_waifus_tic_tac_toe_girls/domain/entities/game_state.dart';
 import 'package:my_waifus_tic_tac_toe_girls/domain/entities/level_data.dart';
+import 'package:my_waifus_tic_tac_toe_girls/domain/entities/play_result.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/progress_provider.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/storage_provider.dart';
 import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/animated_background.dart';
@@ -23,7 +22,7 @@ import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/kawaii_button.d
 import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/waifu_portrait.dart';
 
 class GameResultScreen extends ConsumerStatefulWidget {
-  final GameState result;
+  final PlayResult result;
 
   const GameResultScreen({super.key, required this.result});
 
@@ -43,7 +42,7 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
       final levelId = ref.read(currentStoryLevelProvider);
       if (levelId != null) {
         setState(() => _completedLevelId = levelId);
-        if (widget.result.phase == GamePhase.playerWon) {
+        if (widget.result.playerWon) {
           ref.read(progressProvider.notifier).completeLevel(levelId);
         }
       }
@@ -53,8 +52,8 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
 
   void _goToNextLevel(BuildContext context) {
     final result = widget.result;
-    final isDraw = result.phase == GamePhase.draw;
-    final playerWon = result.phase == GamePhase.playerWon;
+    final playerWon = result.playerWon;
+    final isDraw = result.isDraw;
 
     // On draw or loss: replay the same level/config
     if (isDraw || !playerWon) {
@@ -65,19 +64,19 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
           orElse: () => allLevels.first,
         );
         ref.read(currentStoryLevelProvider.notifier).set(sameLevel.id);
-        context.go('/game/play', extra: sameLevel.toGameConfig());
+        if (sameLevel.isMiniGame) {
+          context.go('/game/minigame', extra: sameLevel.toMiniGameConfig());
+        } else {
+          context.go('/game/play', extra: sameLevel.toGameConfig());
+        }
       } else {
         // Free-play draw/loss: replay with same config
-        context.go(
-          '/game/play',
-          extra: GameConfig(
-            waifuId: result.primaryWaifu.id,
-            secondWaifuId: result.secondaryWaifu?.id,
-            gridSize: result.gridSize,
-            difficulty: result.difficulty,
-            mode: result.mode,
-          ),
-        );
+        final cfg = result.gameConfig;
+        if (cfg != null) {
+          context.go('/game/play', extra: cfg);
+        } else {
+          context.go('/menu');
+        }
       }
       return;
     }
@@ -90,7 +89,11 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
       );
       // Set the new story level before navigating
       ref.read(currentStoryLevelProvider.notifier).set(nextLevel.id);
-      context.go('/game/play', extra: nextLevel.toGameConfig());
+      if (nextLevel.isMiniGame) {
+        context.go('/game/minigame', extra: nextLevel.toMiniGameConfig());
+      } else {
+        context.go('/game/play', extra: nextLevel.toGameConfig());
+      }
     } else {
       context.go('/menu');
     }
@@ -114,7 +117,7 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
       await file.writeAsBytes(pngBytes);
 
       final waifu = widget.result.primaryWaifu;
-      final playerWon = widget.result.phase == GamePhase.playerWon;
+      final playerWon = widget.result.playerWon;
       final text = playerWon
           ? 'I just beat ${waifu.name} ${waifu.emoji} in My Waifus Tic Tac Toe! ♡'
           : 'Playing My Waifus Tic Tac Toe with ${waifu.name} ${waifu.emoji}! ♡';
@@ -130,22 +133,16 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
   @override
   Widget build(BuildContext context) {
     final result = widget.result;
-    final playerWon = result.phase == GamePhase.playerWon;
-    final isDraw = result.phase == GamePhase.draw;
+    final playerWon = result.playerWon;
+    final isDraw = result.isDraw;
 
-    final baseCoins = playerWon
-        ? 10
-        : isDraw
-        ? 5
-        : 2;
+    final coinsEarned = result.coinsEarned;
 
     final streakMultiplier = (playerWon && result.winStreak >= 3)
         ? 2.0
         : (playerWon && result.winStreak == 2)
         ? 1.5
         : 1.0;
-
-    final coinsEarned = (baseCoins * streakMultiplier).round();
 
     final resultLabel = playerWon
         ? 'You Won! 🎉'
@@ -405,8 +402,11 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
                                 ),
                               ),
                               child: Text(
-                                result.currentDialogue.isNotEmpty
-                                    ? result.currentDialogue
+                                (result.dialogueLog.isNotEmpty
+                                            ? result.dialogueLog.last
+                                            : '')
+                                        .isNotEmpty
+                                    ? result.dialogueLog.last
                                     : (playerWon
                                           ? '${result.primaryWaifu.emoji} You\'re incredible! I\'ll get you next time... ♡'
                                           : isDraw

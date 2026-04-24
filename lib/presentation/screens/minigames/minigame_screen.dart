@@ -1,0 +1,207 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:my_waifus_tic_tac_toe_girls/core/services/sound_service.dart';
+import 'package:my_waifus_tic_tac_toe_girls/domain/entities/minigame_config.dart';
+import 'package:my_waifus_tic_tac_toe_girls/domain/entities/play_result.dart';
+import 'package:my_waifus_tic_tac_toe_girls/domain/entities/waifu_model.dart';
+import 'package:my_waifus_tic_tac_toe_girls/presentation/providers/progress_provider.dart';
+import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/minigames/heart_catch_screen.dart';
+import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/minigames/memory_match_screen.dart';
+import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/minigames/pattern_mirror_screen.dart';
+import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/minigames/simon_says_screen.dart';
+import 'package:my_waifus_tic_tac_toe_girls/presentation/screens/minigames/tap_rush_screen.dart';
+import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/animated_background.dart';
+import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/dialogue_bubble.dart';
+import 'package:my_waifus_tic_tac_toe_girls/presentation/widgets/waifu_portrait.dart';
+
+/// Shell wrapper for all mini-game levels.
+/// Renders: waifu strip + dialogue + themed game child.
+/// When the child calls [onGameEnd], navigates to /game/result.
+class MiniGameScreen extends ConsumerStatefulWidget {
+  final MiniGameConfig config;
+
+  const MiniGameScreen({super.key, required this.config});
+
+  @override
+  ConsumerState<MiniGameScreen> createState() => _MiniGameScreenState();
+}
+
+class _MiniGameScreenState extends ConsumerState<MiniGameScreen> {
+  String _dialogue = '';
+  final List<String> _dialogueLog = [];
+  bool _gameStarted = false;
+  bool _gameEnded = false;
+
+  MiniGameConfig get config => widget.config;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _triggerDialogue(DialogueTrigger.onMiniGameStart);
+      setState(() => _gameStarted = true);
+    });
+  }
+
+  void _triggerDialogue(DialogueTrigger trigger) {
+    final lines = config.waifu.dialogues[trigger];
+    if (lines == null || lines.isEmpty) return;
+    final line =
+        lines[(lines.length * DateTime.now().millisecond ~/ 1000).clamp(
+          0,
+          lines.length - 1,
+        )];
+    setState(() => _dialogue = line);
+    _dialogueLog.add(line);
+  }
+
+  Future<void> _onGameEnd(bool won) async {
+    if (_gameEnded) return;
+    _gameEnded = true;
+
+    _triggerDialogue(
+      won ? DialogueTrigger.onMiniGameWin : DialogueTrigger.onMiniGameLose,
+    );
+    await ref
+        .read(soundProvider)
+        .play(won ? SoundEffect.win : SoundEffect.lose);
+
+    // Record progress
+    final levelId = config.levelId;
+    if (won) {
+      await ref.read(progressProvider.notifier).completeLevel(levelId);
+      await ref
+          .read(progressProvider.notifier)
+          .awardCoins(config.waifu.id * 5 + 20);
+      ref.read(progressProvider.notifier).recordWin(config.waifu.id);
+    } else {
+      ref.read(progressProvider.notifier).recordLoss(config.waifu.id);
+    }
+
+    await Future.delayed(const Duration(milliseconds: 900));
+    if (!mounted) return;
+
+    final result = PlayResult.fromMiniGame(
+      won: won,
+      waifu: config.waifu,
+      coinsEarned: won ? (config.waifu.id * 5 + 20) : 2,
+      dialogueLog: List.unmodifiable(_dialogueLog),
+    );
+
+    context.go('/game/result', extra: result);
+  }
+
+  Widget _buildGame() {
+    switch (config.type) {
+      case MiniGameType.memoryMatch:
+        return MemoryMatchGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.simonSays:
+        return SimonSaysGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.heartCatch:
+        return HeartCatchGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.tapRush:
+        return TapRushGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.patternMirror:
+        return PatternMirrorGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final waifu = config.waifu;
+
+    return Scaffold(
+      body: AnimatedBackground(
+        waifu: waifu,
+        child: SafeArea(
+          child: Column(
+            children: [
+              // ── Top bar ───────────────────────────────────────────────────
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        ref.read(soundProvider).play(SoundEffect.navigate);
+                        context.go('/menu');
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.close,
+                          color: Colors.white70,
+                          size: 22,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            config.type.emoji + ' ' + config.type.label,
+                            style: GoogleFonts.pacifico(
+                              color: waifu.primaryColor,
+                              fontSize: 18,
+                            ),
+                          ),
+                          Text(
+                            'Level ${config.levelId} · ${waifu.name}',
+                            style: const TextStyle(
+                              color: Colors.white54,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    WaifuPortrait(waifu: waifu, size: 44, glowing: false),
+                  ],
+                ),
+              ).animate().fadeIn(duration: 300.ms),
+
+              // ── Dialogue bubble ───────────────────────────────────────────
+              if (_dialogue.isNotEmpty)
+                Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                      child: DialogueBubble(
+                        waifu: waifu,
+                        text: _dialogue,
+                        onCharTyped: () => ref
+                            .read(soundProvider)
+                            .play(SoundEffect.typingTick),
+                      ),
+                    )
+                    .animate()
+                    .fadeIn(duration: 300.ms)
+                    .slideY(begin: -0.1, end: 0),
+
+              // ── Game area ─────────────────────────────────────────────────
+              Expanded(
+                child: _gameStarted
+                    ? _buildGame()
+                    : Center(
+                        child: CircularProgressIndicator(
+                          color: waifu.primaryColor,
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
