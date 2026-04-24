@@ -7,6 +7,7 @@ import 'package:my_waifu_playground/presentation/screens/game/game_config_screen
 import 'package:my_waifu_playground/presentation/screens/game/game_result_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/game/game_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/game/free_mode_screen.dart';
+import 'package:my_waifu_playground/presentation/screens/game/gift_box_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/game/waifu_select_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/history/history_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/waifu/waifu_profile_screen.dart';
@@ -56,6 +57,14 @@ final appRouter = GoRouter(
           return const LevelMapScreen();
         }
         return GameResultScreen(result: result);
+      },
+    ),
+    GoRoute(
+      path: '/game/gift',
+      builder: (context, state) {
+        final data = state.extra as GiftRouteData?;
+        if (data == null) return const LevelMapScreen();
+        return GiftBoxScreen(item: data.item, waifu: data.waifu);
       },
     ),
     GoRoute(path: '/store', builder: (_, __) => const StoreScreen()),

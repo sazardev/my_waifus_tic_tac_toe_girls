@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
@@ -13,8 +14,11 @@ import 'dart:io';
 import 'package:my_waifu_playground/core/constants/app_colors.dart';
 import 'package:my_waifu_playground/domain/entities/level_data.dart';
 import 'package:my_waifu_playground/domain/entities/play_result.dart';
+import 'package:my_waifu_playground/domain/entities/store_item_model.dart';
 import 'package:my_waifu_playground/presentation/providers/progress_provider.dart';
 import 'package:my_waifu_playground/presentation/providers/storage_provider.dart';
+import 'package:my_waifu_playground/presentation/providers/store_provider.dart';
+import 'package:my_waifu_playground/presentation/screens/game/gift_box_screen.dart';
 import 'package:my_waifu_playground/presentation/widgets/animated_background.dart';
 import 'package:my_waifu_playground/core/services/sound_service.dart';
 import 'package:my_waifu_playground/presentation/widgets/coin_display.dart';
@@ -34,6 +38,7 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
   int? _completedLevelId;
   final GlobalKey _captureKey = GlobalKey();
   bool _isSharing = false;
+  GalleryItem? _giftItem;
 
   @override
   void initState() {
@@ -47,6 +52,22 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
         }
       }
       ref.read(currentStoryLevelProvider.notifier).set(null);
+
+      // Unlock a random free gallery image on every win
+      if (widget.result.playerWon) {
+        ref.read(galleryItemsProvider.future).then((items) {
+          if (!mounted) return;
+          final storeState = ref.read(storeProvider).value;
+          if (storeState == null || items.isEmpty) return;
+          final unowned = items
+              .where((i) => !storeState.owns(i.purchaseKey))
+              .toList();
+          if (unowned.isEmpty) return;
+          final gift = unowned[math.Random().nextInt(unowned.length)];
+          ref.read(storeProvider.notifier).unlockGalleryItemFree(gift);
+          if (mounted) setState(() => _giftItem = gift);
+        });
+      }
     });
   }
 
@@ -54,6 +75,15 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
     final result = widget.result;
     final playerWon = result.playerWon;
     final isDraw = result.isDraw;
+
+    // On win: show gift box screen first if a gift was unlocked
+    if (playerWon && _giftItem != null) {
+      context.push(
+        '/game/gift',
+        extra: GiftRouteData(item: _giftItem!, waifu: result.primaryWaifu),
+      );
+      return;
+    }
 
     // On draw or loss: replay the same level/config
     if (isDraw || !playerWon) {
@@ -475,6 +505,64 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
                             duration: const Duration(milliseconds: 400),
                           )
                           .slideY(begin: 0.3, end: 0),
+
+                      // ── Gift earned banner ───────────────────────────────
+                      if (_giftItem != null) ...[
+                        const SizedBox(height: 16),
+                        Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [
+                                    result.primaryWaifu.primaryColor.withValues(
+                                      alpha: 0.25,
+                                    ),
+                                    result.primaryWaifu.accentColor.withValues(
+                                      alpha: 0.25,
+                                    ),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(24),
+                                border: Border.all(
+                                  color: result.primaryWaifu.primaryColor
+                                      .withValues(alpha: 0.5),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Text(
+                                    '🎁',
+                                    style: TextStyle(fontSize: 22),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    'Gift earned! Tap Continue~',
+                                    style: GoogleFonts.nunito(
+                                      color: Colors.white,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                            .animate(onPlay: (c) => c.repeat(reverse: true))
+                            .scaleXY(
+                              begin: 1.0,
+                              end: 1.04,
+                              duration: const Duration(milliseconds: 800),
+                              curve: Curves.easeInOut,
+                            )
+                            .animate()
+                            .fadeIn(
+                              delay: const Duration(milliseconds: 700),
+                              duration: const Duration(milliseconds: 400),
+                            ),
+                      ],
 
                       const SizedBox(height: 36),
 
