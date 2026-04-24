@@ -55,10 +55,14 @@ class _GameResultScreenState extends ConsumerState<GameResultScreen> {
 
       // Unlock a random free gallery image on every win
       if (widget.result.playerWon) {
-        ref.read(galleryItemsProvider.future).then((items) {
+        Future.wait([
+          ref.read(galleryItemsProvider.future),
+          ref.read(storeProvider.future),
+        ]).then((results) {
           if (!mounted) return;
-          final storeState = ref.read(storeProvider).value;
-          if (storeState == null || items.isEmpty) return;
+          final items = results[0] as List<GalleryItem>;
+          final storeState = results[1] as StoreState;
+          if (items.isEmpty) return;
           final unowned = items
               .where((i) => !storeState.owns(i.purchaseKey))
               .toList();
