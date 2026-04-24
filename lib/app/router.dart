@@ -12,6 +12,7 @@ import 'package:my_waifu_playground/presentation/screens/game/waifu_select_scree
 import 'package:my_waifu_playground/presentation/screens/history/history_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/waifu/waifu_profile_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/waifu/waifu_chat_screen.dart';
+import 'package:my_waifu_playground/presentation/screens/waifus/waifus_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/map/level_map_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/minigames/minigame_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/progress/progress_screen.dart';
@@ -69,6 +70,7 @@ final appRouter = GoRouter(
       },
     ),
     GoRoute(path: '/store', builder: (_, __) => const StoreScreen()),
+    GoRoute(path: '/waifus', builder: (_, __) => const WaifusScreen()),
     GoRoute(
       path: '/waifu/:id',
       builder: (context, state) {
