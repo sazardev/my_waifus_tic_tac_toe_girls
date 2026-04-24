@@ -30,10 +30,10 @@ class LevelData {
   });
 
   /// Which waifu section this level belongs to (0–4)
-  int get section => (id - 1) ~/ 10;
+  int get section => (id - 1) ~/ 20;
 
-  /// Position in its section (0–9)
-  int get positionInSection => (id - 1) % 10;
+  /// Position in its section (0–19)
+  int get positionInSection => (id - 1) % 20;
 
   /// Whether this level is a mini-game
   bool get isMiniGame => gameType == LevelGameType.miniGame;
@@ -63,8 +63,8 @@ class LevelData {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 50 story levels — 5 chapters × 10 levels
-// 20 game types distributed across chapters. All difficulty: easy.
+// 100 story levels — 5 chapters × 20 levels
+// 26 game types distributed across chapters. All difficulty: easy.
 // No TicTacToe in story mode — pure variety!
 // ─────────────────────────────────────────────────────────────────────────────
 const List<LevelData> allLevels = [
@@ -182,11 +182,11 @@ const List<LevelData> allLevels = [
     miniGameType: MiniGameType.simonSays,
   ),
 
-  // ── Chapter 2: Yuki ❄️ ────────────────────────────────────────────────────
+  // ── Chapter 2: Yuki ❄️ — Levels 21–30 ──────────────────────────────────
   // puzzleSlide → wordScramble → shadowMatch → mathSprint → heartConnect →
   // patternMirror → rhythmTap → emojiSequence → colorPaint → balloonPop
   LevelData(
-    id: 11,
+    id: 21,
     waifuId: 1,
     gridSize: 3,
     difficulty: Difficulty.easy,
@@ -197,7 +197,7 @@ const List<LevelData> allLevels = [
     miniGameType: MiniGameType.puzzleSlide,
   ),
   LevelData(
-    id: 12,
+    id: 22,
     waifuId: 1,
     gridSize: 3,
     difficulty: Difficulty.easy,
@@ -208,7 +208,7 @@ const List<LevelData> allLevels = [
     miniGameType: MiniGameType.wordScramble,
   ),
   LevelData(
-    id: 13,
+    id: 23,
     waifuId: 1,
     gridSize: 3,
     difficulty: Difficulty.easy,
@@ -219,7 +219,7 @@ const List<LevelData> allLevels = [
     miniGameType: MiniGameType.shadowMatch,
   ),
   LevelData(
-    id: 14,
+    id: 24,
     waifuId: 1,
     gridSize: 3,
     difficulty: Difficulty.easy,
@@ -230,7 +230,7 @@ const List<LevelData> allLevels = [
     miniGameType: MiniGameType.mathSprint,
   ),
   LevelData(
-    id: 15,
+    id: 25,
     waifuId: 1,
     gridSize: 3,
     difficulty: Difficulty.easy,
@@ -241,7 +241,7 @@ const List<LevelData> allLevels = [
     miniGameType: MiniGameType.heartConnect,
   ),
   LevelData(
-    id: 16,
+    id: 26,
     waifuId: 1,
     gridSize: 3,
     difficulty: Difficulty.easy,
@@ -252,7 +252,7 @@ const List<LevelData> allLevels = [
     miniGameType: MiniGameType.patternMirror,
   ),
   LevelData(
-    id: 17,
+    id: 27,
     waifuId: 1,
     gridSize: 3,
     difficulty: Difficulty.easy,
@@ -263,7 +263,7 @@ const List<LevelData> allLevels = [
     miniGameType: MiniGameType.rhythmTap,
   ),
   LevelData(
-    id: 18,
+    id: 28,
     waifuId: 1,
     gridSize: 3,
     difficulty: Difficulty.easy,
@@ -274,7 +274,7 @@ const List<LevelData> allLevels = [
     miniGameType: MiniGameType.emojiSequence,
   ),
   LevelData(
-    id: 19,
+    id: 29,
     waifuId: 1,
     gridSize: 3,
     difficulty: Difficulty.easy,
@@ -285,7 +285,7 @@ const List<LevelData> allLevels = [
     miniGameType: MiniGameType.colorPaint,
   ),
   LevelData(
-    id: 20,
+    id: 30,
     waifuId: 1,
     gridSize: 3,
     difficulty: Difficulty.easy,
@@ -296,11 +296,11 @@ const List<LevelData> allLevels = [
     miniGameType: MiniGameType.balloonPop,
   ),
 
-  // ── Chapter 3: Hana 🌺 ───────────────────────────────────────────────────
+  // ── Chapter 3: Hana 🌺 — Levels 41–50 ──────────────────────────────────
   // heartCatch → balloonPop → drawTrace → tapRush → emojiSequence →
   // memoryMatch → colorChain → patternMirror → simonSays → mathSprint
   LevelData(
-    id: 21,
+    id: 41,
     waifuId: 2,
     gridSize: 3,
     difficulty: Difficulty.easy,
@@ -311,7 +311,7 @@ const List<LevelData> allLevels = [
     miniGameType: MiniGameType.heartCatch,
   ),
   LevelData(
-    id: 22,
+    id: 42,
     waifuId: 2,
     gridSize: 3,
     difficulty: Difficulty.easy,
@@ -322,7 +322,7 @@ const List<LevelData> allLevels = [
     miniGameType: MiniGameType.balloonPop,
   ),
   LevelData(
-    id: 23,
+    id: 43,
     waifuId: 2,
     gridSize: 3,
     difficulty: Difficulty.easy,
@@ -333,7 +333,7 @@ const List<LevelData> allLevels = [
     miniGameType: MiniGameType.drawTrace,
   ),
   LevelData(
-    id: 24,
+    id: 44,
     waifuId: 2,
     gridSize: 3,
     difficulty: Difficulty.easy,
@@ -344,7 +344,7 @@ const List<LevelData> allLevels = [
     miniGameType: MiniGameType.tapRush,
   ),
   LevelData(
-    id: 25,
+    id: 45,
     waifuId: 2,
     gridSize: 3,
     difficulty: Difficulty.easy,
@@ -355,7 +355,7 @@ const List<LevelData> allLevels = [
     miniGameType: MiniGameType.emojiSequence,
   ),
   LevelData(
-    id: 26,
+    id: 46,
     waifuId: 2,
     gridSize: 3,
     difficulty: Difficulty.easy,
@@ -366,7 +366,7 @@ const List<LevelData> allLevels = [
     miniGameType: MiniGameType.memoryMatch,
   ),
   LevelData(
-    id: 27,
+    id: 47,
     waifuId: 2,
     gridSize: 3,
     difficulty: Difficulty.easy,
@@ -377,7 +377,7 @@ const List<LevelData> allLevels = [
     miniGameType: MiniGameType.colorChain,
   ),
   LevelData(
-    id: 28,
+    id: 48,
     waifuId: 2,
     gridSize: 3,
     difficulty: Difficulty.easy,
@@ -388,7 +388,7 @@ const List<LevelData> allLevels = [
     miniGameType: MiniGameType.patternMirror,
   ),
   LevelData(
-    id: 29,
+    id: 49,
     waifuId: 2,
     gridSize: 3,
     difficulty: Difficulty.easy,
@@ -399,7 +399,7 @@ const List<LevelData> allLevels = [
     miniGameType: MiniGameType.simonSays,
   ),
   LevelData(
-    id: 30,
+    id: 50,
     waifuId: 2,
     gridSize: 3,
     difficulty: Difficulty.easy,

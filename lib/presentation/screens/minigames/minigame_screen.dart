@@ -28,6 +28,12 @@ import 'package:my_waifu_playground/presentation/screens/minigames/color_paint_s
 import 'package:my_waifu_playground/presentation/screens/minigames/star_trace_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/minigames/waifu_puzzle_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/minigames/bubble_float_screen.dart';
+import 'package:my_waifu_playground/presentation/screens/minigames/reaction_duel_screen.dart';
+import 'package:my_waifu_playground/presentation/screens/minigames/color_territory_screen.dart';
+import 'package:my_waifu_playground/presentation/screens/minigames/card_battle_screen.dart';
+import 'package:my_waifu_playground/presentation/screens/minigames/number_duel_screen.dart';
+import 'package:my_waifu_playground/presentation/screens/minigames/whack_battle_screen.dart';
+import 'package:my_waifu_playground/presentation/screens/minigames/tile_race_screen.dart';
 import 'package:my_waifu_playground/presentation/widgets/animated_background.dart';
 import 'package:my_waifu_playground/presentation/widgets/dialogue_bubble.dart';
 import 'package:my_waifu_playground/presentation/widgets/waifu_portrait.dart';
@@ -151,6 +157,18 @@ class _MiniGameScreenState extends ConsumerState<MiniGameScreen> {
         return WaifuPuzzleGame(waifu: config.waifu, onGameEnd: _onGameEnd);
       case MiniGameType.bubbleFloat:
         return BubbleFloatGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.reactionDuel:
+        return ReactionDuelGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.colorTerritory:
+        return ColorTerritoryGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.cardBattle:
+        return CardBattleGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.numberDuel:
+        return NumberDuelGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.whackBattle:
+        return WhackBattleGame(waifu: config.waifu, onGameEnd: _onGameEnd);
+      case MiniGameType.tileRace:
+        return TileRaceGame(waifu: config.waifu, onGameEnd: _onGameEnd);
     }
   }
 
