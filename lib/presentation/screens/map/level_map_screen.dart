@@ -137,14 +137,21 @@ class _TopBar extends ConsumerWidget {
             icon: Icons.sports_esports,
             onTap: () => context.go('/game/select'),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 2),
+          // My Waifus
+          _IconBtn(
+            tooltip: 'My Waifus',
+            icon: Icons.favorite_rounded,
+            onTap: () => context.push('/waifus'),
+          ),
+          const SizedBox(width: 2),
           // Store
           _IconBtn(
             tooltip: 'Store',
             icon: Icons.storefront,
             onTap: () => context.go('/store'),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 2),
           // History
           _IconBtn(
             tooltip: 'History',

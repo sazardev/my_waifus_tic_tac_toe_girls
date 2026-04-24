@@ -559,18 +559,72 @@ class _MessageBubble extends StatelessWidget {
               ),
               child: isTyping
                   ? _TypingIndicator(color: waifu.primaryColor)
-                  : Text(
+                  : isUser
+                  ? Text(
                       message.text,
                       style: GoogleFonts.nunito(
-                        color: Colors.white.withAlpha(isUser ? 255 : 230),
+                        color: Colors.white,
                         fontSize: 14,
                         height: 1.45,
                       ),
+                    )
+                  : _WaifuMessageText(
+                      text: message.text,
+                      primaryColor: waifu.primaryColor,
                     ),
             ),
           ),
           if (isUser) const SizedBox(width: 4),
         ],
+      ),
+    );
+  }
+}
+
+// ── Waifu message text (renders *thoughts* in italic) ─────────────────────────
+
+class _WaifuMessageText extends StatelessWidget {
+  final String text;
+  final Color primaryColor;
+
+  const _WaifuMessageText({required this.text, required this.primaryColor});
+
+  List<TextSpan> _parseSpans() {
+    final spans = <TextSpan>[];
+    final regex = RegExp(r'\*([^*]+)\*');
+    int cursor = 0;
+    for (final match in regex.allMatches(text)) {
+      if (match.start > cursor) {
+        spans.add(TextSpan(text: text.substring(cursor, match.start)));
+      }
+      spans.add(
+        TextSpan(
+          text: match.group(1),
+          style: TextStyle(
+            fontStyle: FontStyle.italic,
+            color: primaryColor.withAlpha(200),
+            fontSize: 13,
+          ),
+        ),
+      );
+      cursor = match.end;
+    }
+    if (cursor < text.length) {
+      spans.add(TextSpan(text: text.substring(cursor)));
+    }
+    return spans;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RichText(
+      text: TextSpan(
+        style: GoogleFonts.nunito(
+          color: Colors.white.withAlpha(230),
+          fontSize: 14,
+          height: 1.5,
+        ),
+        children: _parseSpans(),
       ),
     );
   }
@@ -585,29 +639,43 @@ class _TypingIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const hearts = ['♡', '♥', '♡'];
     return Row(
       mainAxisSize: MainAxisSize.min,
-      children: List.generate(3, (i) {
-        return Padding(
-          padding: EdgeInsets.only(right: i < 2 ? 4 : 0),
-          child:
-              Container(
-                    width: 7,
-                    height: 7,
-                    decoration: BoxDecoration(
-                      color: color,
-                      shape: BoxShape.circle,
-                    ),
-                  )
-                  .animate(onPlay: (c) => c.repeat())
-                  .fadeOut(
-                    delay: Duration(milliseconds: i * 200),
-                    duration: 400.ms,
-                  )
-                  .then()
-                  .fadeIn(duration: 400.ms),
-        );
-      }),
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        ...List.generate(3, (i) {
+          return Padding(
+            padding: EdgeInsets.only(right: i < 2 ? 5 : 0),
+            child: Text(hearts[i], style: TextStyle(color: color, fontSize: 13))
+                .animate(onPlay: (c) => c.repeat(reverse: true))
+                .moveY(
+                  begin: 0,
+                  end: -4,
+                  delay: Duration(milliseconds: i * 160),
+                  duration: 380.ms,
+                  curve: Curves.easeInOut,
+                )
+                .fade(
+                  begin: 0.4,
+                  end: 1.0,
+                  delay: Duration(milliseconds: i * 160),
+                  duration: 380.ms,
+                ),
+          );
+        }),
+        const SizedBox(width: 6),
+        Text(
+              'thinking...',
+              style: GoogleFonts.nunito(
+                color: color.withAlpha(130),
+                fontSize: 11,
+                fontStyle: FontStyle.italic,
+              ),
+            )
+            .animate(onPlay: (c) => c.repeat(reverse: true))
+            .fade(begin: 0.3, end: 0.8, duration: 900.ms),
+      ],
     );
   }
 }
