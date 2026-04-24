@@ -72,7 +72,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                     ),
                     Expanded(
                       child: Text(
-                        '🛍️  Tienda',
+                        '🛍️  Store',
                         textAlign: TextAlign.center,
                         style: GoogleFonts.pacifico(
                           color: AppColors.primary,
@@ -102,8 +102,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                     fontSize: 14,
                   ),
                   tabs: const [
-                    Tab(text: '📷  Galería'),
-                    Tab(text: '🖼️  Fondos'),
+                    Tab(text: '📷  Gallery'),
+                    Tab(text: '🖼️  Backgrounds'),
                   ],
                 ),
               ),
@@ -171,7 +171,7 @@ class _GalleryTabState extends ConsumerState<_GalleryTab> {
                 const Text('📷', style: TextStyle(fontSize: 48)),
                 const SizedBox(height: 12),
                 Text(
-                  'Aún no hay imágenes disponibles.',
+                  'No images available yet.',
                   style: GoogleFonts.nunito(color: Colors.white54),
                 ),
               ],
@@ -190,7 +190,7 @@ class _GalleryTabState extends ConsumerState<_GalleryTab> {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   children: [
                     _FilterChip(
-                      label: 'Todas',
+                      label: 'All',
                       emoji: '💫',
                       color: AppColors.primary,
                       selected: _filterWaifuId == -1,
@@ -388,7 +388,7 @@ class _GalleryCard extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      '♡ Guardada',
+                      '♡ Saved',
                       style: GoogleFonts.nunito(
                         color: Colors.white,
                         fontSize: 10,
@@ -448,7 +448,7 @@ class _GalleryCard extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  '${waifu.emoji} Desbloquear imagen',
+                  '${waifu.emoji} Unlock Image',
                   style: GoogleFonts.pacifico(
                     color: AppColors.primary,
                     fontSize: 18,
@@ -501,7 +501,7 @@ class _GalleryCard extends ConsumerWidget {
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
-                                      '${GalleryItem.price} monedas',
+                                      '${GalleryItem.price} coins',
                                       style: GoogleFonts.nunito(
                                         color: Colors.black87,
                                         fontSize: 16,
@@ -527,7 +527,7 @@ class _GalleryCard extends ConsumerWidget {
                       child: TextButton(
                         onPressed: () => Navigator.pop(ctx),
                         child: Text(
-                          'Cancelar',
+                          'Cancel',
                           style: GoogleFonts.nunito(color: Colors.white54),
                         ),
                       ),
@@ -541,7 +541,7 @@ class _GalleryCard extends ConsumerWidget {
                                 style: TextStyle(fontSize: 16),
                               ),
                               label: Text(
-                                'Comprar',
+                                'Buy',
                                 style: GoogleFonts.nunito(
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -568,7 +568,7 @@ class _GalleryCard extends ConsumerWidget {
                                         children: [
                                           const Text('✨ '),
                                           Text(
-                                            '¡Imagen desbloqueada!',
+                                            'Image unlocked!',
                                             style: GoogleFonts.nunito(),
                                           ),
                                         ],
@@ -595,7 +595,7 @@ class _GalleryCard extends ConsumerWidget {
                               ),
                               child: Center(
                                 child: Text(
-                                  '💸 Sin monedas',
+                                  '💸 No coins',
                                   style: GoogleFonts.nunito(
                                     color: Colors.redAccent,
                                     fontWeight: FontWeight.w700,
@@ -677,13 +677,13 @@ class _ImageViewerDialog extends StatelessWidget {
               children: [
                 _ActionButton(
                   icon: Icons.share_rounded,
-                  label: 'Compartir',
+                  label: 'Share',
                   onTap: () => _shareImage(context),
                 ),
                 const SizedBox(width: 20),
                 _ActionButton(
                   icon: Icons.download_rounded,
-                  label: 'Guardar',
+                  label: 'Save',
                   onTap: () => _saveImage(context),
                 ),
               ],
@@ -706,7 +706,7 @@ class _ImageViewerDialog extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al compartir: $e'),
+            content: Text('Error sharing: $e'),
             backgroundColor: Colors.red,
           ),
         );
@@ -727,7 +727,7 @@ class _ImageViewerDialog extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              '¡Usa "Guardar imagen" en el menú que se abrió! 💾',
+              'Use "Save Image" from the share menu! 💾',
               style: GoogleFonts.nunito(),
             ),
             backgroundColor: Colors.green.withAlpha(200),
@@ -742,7 +742,7 @@ class _ImageViewerDialog extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al guardar: $e'),
+            content: Text('Error saving: $e'),
             backgroundColor: Colors.red,
           ),
         );
@@ -834,7 +834,7 @@ class _BackgroundsTabState extends ConsumerState<_BackgroundsTab> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               children: [
                 _FilterChip(
-                  label: 'Todas',
+                  label: 'All',
                   emoji: '🌸',
                   color: AppColors.primary,
                   selected: _selectedWaifuFilter == -1,
@@ -916,7 +916,7 @@ class _BackgroundsTabState extends ConsumerState<_BackgroundsTab> {
         backgroundColor: const Color(0xFF2A1525),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
-          'Comprar ${item.name}?',
+          'Buy ${item.name}?',
           style: GoogleFonts.pacifico(color: AppColors.primary),
           textAlign: TextAlign.center,
         ),
@@ -963,7 +963,7 @@ class _BackgroundsTabState extends ConsumerState<_BackgroundsTab> {
                 const Text('🪙', style: TextStyle(fontSize: 20)),
                 const SizedBox(width: 6),
                 Text(
-                  '${item.coinCost} monedas',
+                  '${item.coinCost} coins',
                   style: GoogleFonts.nunito(
                     color: AppColors.gold,
                     fontSize: 18,
@@ -978,7 +978,7 @@ class _BackgroundsTabState extends ConsumerState<_BackgroundsTab> {
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
-              'Cancelar',
+              'Cancel',
               style: GoogleFonts.nunito(color: Colors.white54),
             ),
           ),
@@ -993,7 +993,7 @@ class _BackgroundsTabState extends ConsumerState<_BackgroundsTab> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
-                        '${item.name} ¡desbloqueado! 🎉',
+                        '${item.name} unlocked! 🎉',
                         style: GoogleFonts.nunito(),
                       ),
                       backgroundColor: const Color(0xFF2A1525),
@@ -1012,7 +1012,7 @@ class _BackgroundsTabState extends ConsumerState<_BackgroundsTab> {
                 ),
               ),
               child: Text(
-                'Comprar',
+                'Buy',
                 style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
               ),
             )
@@ -1020,7 +1020,7 @@ class _BackgroundsTabState extends ConsumerState<_BackgroundsTab> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Text(
-                'Sin monedas suficientes',
+                'Not enough coins',
                 style: GoogleFonts.nunito(
                   color: Colors.redAccent,
                   fontSize: 12,
