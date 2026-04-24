@@ -360,28 +360,13 @@ class _SectionHeader extends StatelessWidget {
                 ),
               ),
             ),
-            // Top glowing border
+            // Top glowing border (uniform color — borderRadius requires uniform sides)
             Container(
               decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(
-                    color: color.withValues(alpha: unlocked ? 0.7 : 0.2),
-                    width: 2,
-                  ),
-                  left: BorderSide(
-                    color: color.withValues(alpha: unlocked ? 0.4 : 0.1),
-                    width: 1,
-                  ),
-                  right: BorderSide(
-                    color: color.withValues(alpha: unlocked ? 0.4 : 0.1),
-                    width: 1,
-                  ),
-                  bottom: BorderSide(
-                    color: color.withValues(alpha: unlocked ? 0.2 : 0.1),
-                    width: 1,
-                  ),
+                border: Border.all(
+                  color: color.withValues(alpha: unlocked ? 0.45 : 0.15),
+                  width: 1.5,
                 ),
-                borderRadius: BorderRadius.circular(24),
               ),
             ),
             Padding(
