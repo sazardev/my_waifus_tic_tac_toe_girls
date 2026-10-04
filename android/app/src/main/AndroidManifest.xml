@@ -30,10 +30,6 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-        <!-- flutter_gemma: GPU acceleration via OpenCL -->
-        <uses-native-library android:name="libOpenCL.so" android:required="false"/>
-        <uses-native-library android:name="libOpenCL-car.so" android:required="false"/>
-        <uses-native-library android:name="libOpenCL-pixel.so" android:required="false"/>
         <!-- Play Store: game category hint -->
         <meta-data
             android:name="com.google.android.play.games.APP_ID"
@@ -43,9 +39,10 @@
     <!-- Vibration for haptic feedback -->
     <uses-permission android:name="android.permission.VIBRATE"/>
 
-    <!-- gal: save images to gallery (Android 13+) -->
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
-    <!-- gal: save images to gallery (Android 9 and below) -->
+    <!-- gal: save images to gallery (Android 9 and below).
+         READ_MEDIA_IMAGES is intentionally NOT requested: saving through
+         MediaStore does not need it and Play's Photo and Video Permissions
+         policy would require a declaration for it. -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28"/>

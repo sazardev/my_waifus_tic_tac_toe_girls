@@ -8,7 +8,6 @@ import 'package:my_waifu_playground/domain/entities/store_item_model.dart';
 import 'package:my_waifu_playground/domain/entities/waifu_model.dart';
 import 'package:my_waifu_playground/presentation/providers/progress_provider.dart';
 import 'package:my_waifu_playground/presentation/providers/store_provider.dart';
-import 'package:my_waifu_playground/presentation/providers/waifu_chat_provider.dart';
 import 'package:my_waifu_playground/presentation/widgets/waifu_portrait.dart';
 
 // ─── Static biography data ───────────────────────────────────────────────────
@@ -228,7 +227,6 @@ class WaifuProfileScreen extends ConsumerWidget {
     final progressAsync = ref.watch(progressProvider);
     final storeAsync = ref.watch(storeProvider);
     final galleryAsync = ref.watch(galleryItemsProvider);
-    final chatAsync = ref.watch(waifuChatProvider(waifuId));
 
     return Scaffold(
       backgroundColor: AppColors.bgDark,
@@ -265,13 +263,6 @@ class WaifuProfileScreen extends ConsumerWidget {
                     return _buildGalleryCard(context, waifu, waifuItems, owned);
                   },
                   loading: () => _buildGalleryCardLoading(waifu),
-                  error: (_, _) => const SizedBox.shrink(),
-                ),
-                const SizedBox(height: 12),
-                chatAsync.when(
-                  data: (chatState) =>
-                      _buildChatCard(context, waifu, chatState),
-                  loading: () => const SizedBox.shrink(),
                   error: (_, _) => const SizedBox.shrink(),
                 ),
               ]),
@@ -573,155 +564,6 @@ class WaifuProfileScreen extends ConsumerWidget {
     ),
   );
 
-  // ─── Chat card ────────────────────────────────────────────────────────────
-
-  Widget _buildChatCard(
-    BuildContext context,
-    WaifuModel waifu,
-    WaifuChatState chatState,
-  ) {
-    final hasHistory = chatState.messages.isNotEmpty;
-    final lastMsg = hasHistory ? chatState.messages.last : null;
-
-    return GestureDetector(
-      onTap: () => context.push('/waifu/$waifuId/chat'),
-      child: _Card(
-        waifu: waifu,
-        title: 'Chat with ${waifu.name}',
-        icon: Icons.chat_bubble_outline_rounded,
-        trailing: Icon(
-          Icons.arrow_forward_ios_rounded,
-          size: 14,
-          color: waifu.primaryColor,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (!hasHistory)
-              ..._buildChatCardEmpty(waifu, chatState)
-            else
-              ..._buildChatCardPreview(waifu, lastMsg!, chatState),
-            const SizedBox(height: 10),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: BoxDecoration(
-                color: waifu.primaryColor.withAlpha(30),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: waifu.primaryColor.withAlpha(60)),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.chat_rounded, color: waifu.primaryColor, size: 16),
-                  const SizedBox(width: 6),
-                  Text(
-                    hasHistory ? 'Continue Chat' : 'Start Chatting',
-                    style: GoogleFonts.nunito(
-                      color: waifu.primaryColor,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  List<Widget> _buildChatCardEmpty(WaifuModel waifu, WaifuChatState chatState) {
-    return [
-      Row(
-        children: [
-          Text(waifu.emoji, style: const TextStyle(fontSize: 28)),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              'Start a conversation with ${waifu.name}!',
-              style: GoogleFonts.nunito(
-                color: AppColors.textOnDark.withAlpha(200),
-                fontSize: 13,
-              ),
-            ),
-          ),
-        ],
-      ),
-      const SizedBox(height: 6),
-      Row(
-        children: [
-          if (!chatState.isModelInstalled)
-            Icon(
-              Icons.download_outlined,
-              color: AppColors.textLight.withAlpha(140),
-              size: 12,
-            ),
-          if (!chatState.isModelInstalled) const SizedBox(width: 4),
-          Expanded(
-            child: Text(
-              chatState.isModelInstalled
-                  ? 'Powered by on-device AI · Qwen3 0.6B'
-                  : 'Powered by on-device AI · ~614 MB one-time download',
-              style: GoogleFonts.nunito(
-                color: AppColors.textLight.withAlpha(120),
-                fontSize: 11,
-              ),
-            ),
-          ),
-        ],
-      ),
-    ];
-  }
-
-  List<Widget> _buildChatCardPreview(
-    WaifuModel waifu,
-    WaifuChatMessage lastMsg,
-    WaifuChatState chatState,
-  ) {
-    final preview = lastMsg.text.length > 90
-        ? '${lastMsg.text.substring(0, 90)}…'
-        : lastMsg.text;
-    return [
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            lastMsg.isUser
-                ? Icons.person_outline_rounded
-                : Icons.chat_bubble_outline_rounded,
-            color: lastMsg.isUser
-                ? AppColors.primary.withAlpha(180)
-                : waifu.primaryColor.withAlpha(180),
-            size: 16,
-          ),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              preview,
-              style: GoogleFonts.nunito(
-                color: AppColors.textOnDark.withAlpha(180),
-                fontSize: 13,
-                fontStyle: FontStyle.italic,
-                height: 1.4,
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
-      const SizedBox(height: 4),
-      Text(
-        '${chatState.messages.length} message${chatState.messages.length == 1 ? '' : 's'} · tap to continue',
-        style: GoogleFonts.nunito(
-          color: AppColors.textLight.withAlpha(100),
-          fontSize: 11,
-        ),
-      ),
-    ];
-  }
 }
 
 // ─── Reusable sub-widgets ─────────────────────────────────────────────────────

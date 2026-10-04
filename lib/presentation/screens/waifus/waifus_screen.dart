@@ -8,7 +8,6 @@ import 'package:my_waifu_playground/core/constants/waifus.dart';
 import 'package:my_waifu_playground/domain/entities/progress_state.dart';
 import 'package:my_waifu_playground/domain/entities/waifu_model.dart';
 import 'package:my_waifu_playground/presentation/providers/progress_provider.dart';
-import 'package:my_waifu_playground/presentation/providers/waifu_chat_provider.dart';
 import 'package:my_waifu_playground/presentation/widgets/waifu_portrait.dart';
 
 class WaifusScreen extends ConsumerWidget {
@@ -146,9 +145,6 @@ class _WaifuCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final chatAsync = ref.watch(waifuChatProvider(waifu.id));
-    final msgCount = chatAsync.value?.messages.length ?? 0;
-
     return GestureDetector(
       onTap: isMet ? () => context.push('/waifu/${waifu.id}') : null,
       child: AnimatedContainer(
@@ -203,7 +199,6 @@ class _WaifuCard extends ConsumerWidget {
                       child: _CardInfo(
                         waifu: waifu,
                         isMet: isMet,
-                        msgCount: msgCount,
                       ),
                     ),
                     // Arrow
@@ -287,12 +282,10 @@ class _PortraitArea extends StatelessWidget {
 class _CardInfo extends StatelessWidget {
   final WaifuModel waifu;
   final bool isMet;
-  final int msgCount;
 
   const _CardInfo({
     required this.waifu,
     required this.isMet,
-    required this.msgCount,
   });
 
   @override
@@ -343,7 +336,7 @@ class _CardInfo extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        _QuickActions(waifu: waifu, msgCount: msgCount),
+        _QuickActions(waifu: waifu),
       ],
     );
   }
@@ -391,9 +384,8 @@ class _PersonalityBadge extends StatelessWidget {
 
 class _QuickActions extends StatelessWidget {
   final WaifuModel waifu;
-  final int msgCount;
 
-  const _QuickActions({required this.waifu, required this.msgCount});
+  const _QuickActions({required this.waifu});
 
   @override
   Widget build(BuildContext context) {
@@ -404,13 +396,6 @@ class _QuickActions extends StatelessWidget {
           label: 'Profile',
           color: waifu.primaryColor,
           onTap: () => context.push('/waifu/${waifu.id}'),
-        ),
-        const SizedBox(width: 6),
-        _ActionChip(
-          icon: Icons.chat_bubble_outline_rounded,
-          label: msgCount > 0 ? '$msgCount msgs' : 'Chat',
-          color: waifu.accentColor,
-          onTap: () => context.push('/waifu/${waifu.id}/chat'),
         ),
       ],
     );

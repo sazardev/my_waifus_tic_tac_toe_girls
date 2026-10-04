@@ -12,3 +12,8 @@
 # Riverpod / Dart reflection
 -keepattributes *Annotation*
 -keepattributes Signature
+
+# MediaPipe (flutter_gemma) - optional profiling classes not present at runtime
+-dontwarn com.google.mediapipe.proto.CalculatorProfileProto$CalculatorProfile
+-dontwarn com.google.mediapipe.proto.GraphTemplateProto$CalculatorGraphTemplate
+-dontwarn com.google.mediapipe.**

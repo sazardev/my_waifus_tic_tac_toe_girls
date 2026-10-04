@@ -1,7 +1,7 @@
 name: my_waifu_playground
 description: "My Waifu Playground - Kawaii waifu arcade: minigames, gallery collection & romance."
 publish_to: "none"
-version: 0.1.0+1
+version: 0.1.2+3
 
 environment:
   sdk: ^3.11.4
@@ -26,7 +26,6 @@ dependencies:
   timeago: ^3.7.1
   vibration: ^3.1.8
   audioplayers: ^6.6.0
-  flutter_gemma: ^0.13.6
 
 dev_dependencies:
   flutter_test:
