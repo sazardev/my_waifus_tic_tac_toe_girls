@@ -5,8 +5,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:my_waifu_playground/core/constants/app_colors.dart';
 import 'package:my_waifu_playground/core/constants/waifus.dart';
 import 'package:my_waifu_playground/domain/entities/game_config.dart';
-import 'package:my_waifu_playground/domain/entities/game_state.dart';
+import 'package:my_waifu_playground/l10n/app_localizations.dart';
 import 'package:my_waifu_playground/presentation/widgets/animated_background.dart';
+import 'package:my_waifu_playground/presentation/widgets/app_surface.dart';
 import 'package:my_waifu_playground/presentation/widgets/kawaii_button.dart';
 import 'package:my_waifu_playground/presentation/widgets/waifu_portrait.dart';
 
@@ -26,6 +27,7 @@ class _GameConfigScreenState extends State<GameConfigScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final primaryWaifu = getWaifuById(widget.setup.waifuId);
     final secondWaifu = widget.setup.secondWaifuId != null
         ? getWaifuById(widget.setup.secondWaifuId!)
@@ -41,33 +43,9 @@ class _GameConfigScreenState extends State<GameConfigScreen> {
           child: Column(
             children: [
               // App bar
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                child: Row(
-                  children: [
-                    IconButton(
-                      onPressed: () => context.go('/game/select'),
-                      icon: const Icon(
-                        Icons.arrow_back_ios_rounded,
-                        color: AppColors.textOnDark,
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        'Game Setup',
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.pacifico(
-                          color: AppColors.primary,
-                          fontSize: 22,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 48),
-                  ],
-                ),
+              ScreenHeader(
+                title: l10n.gameSetup,
+                onBack: () => context.go('/game/select'),
               ),
 
               Expanded(
@@ -79,30 +57,43 @@ class _GameConfigScreenState extends State<GameConfigScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          _WaifuChip(waifu: primaryWaifu),
+                          Flexible(child: _WaifuChip(waifu: primaryWaifu)),
                           if (secondWaifu != null) ...[
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                              ),
-                              child: Text(
-                                'VS',
-                                style: GoogleFonts.pacifico(
-                                  color: AppColors.textLight,
-                                  fontSize: 18,
+                            Flexible(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                ),
+                                child: Text(
+                                  l10n.vsLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.textLight,
+                                    fontSize: 18,
+                                  ),
                                 ),
                               ),
                             ),
-                            _WaifuChip(waifu: secondWaifu),
+                            Flexible(child: _WaifuChip(waifu: secondWaifu)),
                           ],
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: Text(
-                              secondWaifu != null ? '2 vs 1 ♡' : 'vs you ♡',
-                              style: GoogleFonts.nunito(
-                                color: AppColors.textLight,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
+                          Flexible(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                              child: Text(
+                                secondWaifu != null
+                                    ? l10n.configTwoVsOne
+                                    : l10n.configVsYou,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.plusJakartaSans(
+                                  color: AppColors.textLight,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ),
@@ -114,32 +105,26 @@ class _GameConfigScreenState extends State<GameConfigScreen> {
 
                       // Grid size — fixed 3×3
                       _SectionCard(
-                        title: '📏 Board Size',
+                        title: l10n.boardSize,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 20,
                             vertical: 14,
                           ),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
-                            color: primaryWaifu.primaryColor.withAlpha(40),
-                            border: Border.all(
-                              color: primaryWaifu.primaryColor,
-                              width: 2,
+                            borderRadius: BorderRadius.circular(
+                              AppColors.radiusMd,
                             ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: primaryWaifu.primaryColor.withAlpha(60),
-                                blurRadius: 10,
-                              ),
-                            ],
+                            color: primaryWaifu.primaryColor.withValues(
+                              alpha: 0.10,
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
                                 '3×3',
-                                style: GoogleFonts.nunito(
+                                style: GoogleFonts.plusJakartaSans(
                                   color: Colors.white,
                                   fontSize: 20,
                                   fontWeight: FontWeight.w900,
@@ -147,8 +132,8 @@ class _GameConfigScreenState extends State<GameConfigScreen> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                'Classic',
-                                style: GoogleFonts.nunito(
+                                l10n.boardClassic,
+                                style: GoogleFonts.plusJakartaSans(
                                   color: Colors.white.withAlpha(180),
                                   fontSize: 14,
                                 ),
@@ -165,68 +150,74 @@ class _GameConfigScreenState extends State<GameConfigScreen> {
 
                       // Difficulty
                       _SectionCard(
-                        title: '⚡ Difficulty',
+                        title: l10n.difficulty,
                         child: Column(
                           children: Difficulty.values.map((d) {
                             final selected = _difficulty == d;
-                            return GestureDetector(
-                              onTap: () => setState(() => _difficulty = d),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                margin: const EdgeInsets.only(bottom: 10),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 20,
-                                  vertical: 14,
-                                ),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(14),
-                                  color: selected
-                                      ? primaryWaifu.primaryColor.withAlpha(30)
-                                      : Colors.white.withAlpha(6),
-                                  border: Border.all(
-                                    color: selected
-                                        ? primaryWaifu.primaryColor
-                                        : Colors.white.withAlpha(30),
-                                    width: selected ? 2 : 1,
+                            return Semantics(
+                              button: true,
+                              selected: selected,
+                              child: GestureDetector(
+                                onTap: () => setState(() => _difficulty = d),
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  margin: const EdgeInsets.only(bottom: 10),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 20,
+                                    vertical: 14,
                                   ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Text(
-                                      _difficultyEmoji(d),
-                                      style: const TextStyle(fontSize: 20),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(
+                                      AppColors.radiusMd,
                                     ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            _difficultyName(d),
-                                            style: GoogleFonts.nunito(
-                                              color: Colors.white,
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w800,
-                                            ),
+                                    color: selected
+                                        ? primaryWaifu.primaryColor.withValues(
+                                            alpha: 0.10,
+                                          )
+                                        : AppColors.surfaceRaised.withValues(
+                                            alpha: 0.45,
                                           ),
-                                          Text(
-                                            _difficultyDesc(d),
-                                            style: GoogleFonts.nunito(
-                                              color: AppColors.textLight,
-                                              fontSize: 12,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Text(
+                                        _difficultyEmoji(d),
+                                        style: const TextStyle(fontSize: 20),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              _difficultyName(l10n, d),
+                                              style:
+                                                  GoogleFonts.plusJakartaSans(
+                                                    color: Colors.white,
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.w800,
+                                                  ),
                                             ),
-                                          ),
-                                        ],
+                                            Text(
+                                              _difficultyDesc(l10n, d),
+                                              style:
+                                                  GoogleFonts.plusJakartaSans(
+                                                    color: AppColors.textLight,
+                                                    fontSize: 12,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                    if (selected)
-                                      Icon(
-                                        Icons.favorite,
-                                        color: primaryWaifu.primaryColor,
-                                        size: 20,
-                                      ),
-                                  ],
+                                      if (selected)
+                                        Icon(
+                                          Icons.check_circle_rounded,
+                                          color: primaryWaifu.primaryColor,
+                                          size: 20,
+                                        ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             );
@@ -241,29 +232,31 @@ class _GameConfigScreenState extends State<GameConfigScreen> {
 
                       // Timer Mode toggle
                       _SectionCard(
-                        title: '⏱️ Turn Timer',
+                        title: l10n.turnTimer,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '20 seconds per turn',
-                                  style: GoogleFonts.nunito(
-                                    color: AppColors.textOnDark,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.secondsPerTurn,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      color: AppColors.textOnDark,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  'Auto-moves when time runs out',
-                                  style: GoogleFonts.nunito(
-                                    color: AppColors.textLight,
-                                    fontSize: 11,
+                                  Text(
+                                    l10n.autoMoveHint,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      color: AppColors.textLight,
+                                      fontSize: 11,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                             Switch(
                               value: _timerMode,
@@ -287,7 +280,7 @@ class _GameConfigScreenState extends State<GameConfigScreen> {
               Padding(
                 padding: const EdgeInsets.all(20),
                 child: KawaiiButton(
-                  label: 'Play!  ♡',
+                  label: l10n.configPlay,
                   onTap: () => context.go(
                     '/game/play',
                     extra: GameConfig(
@@ -321,25 +314,25 @@ class _GameConfigScreenState extends State<GameConfigScreen> {
     }
   }
 
-  String _difficultyName(Difficulty d) {
+  String _difficultyName(AppLocalizations l10n, Difficulty d) {
     switch (d) {
       case Difficulty.easy:
-        return 'Kawaii Easy';
+        return l10n.configDifficultyEasyName;
       case Difficulty.normal:
-        return 'Normal';
+        return l10n.configDifficultyNormalName;
       case Difficulty.hard:
-        return 'Tsundere Hard';
+        return l10n.configDifficultyHardName;
     }
   }
 
-  String _difficultyDesc(Difficulty d) {
+  String _difficultyDesc(AppLocalizations l10n, Difficulty d) {
     switch (d) {
       case Difficulty.easy:
-        return 'Relaxed and fun';
+        return l10n.configDifficultyEasyDesc;
       case Difficulty.normal:
-        return 'A balanced challenge';
+        return l10n.configDifficultyNormalDesc;
       case Difficulty.hard:
-        return 'No mercy — dare you?';
+        return l10n.configDifficultyHardDesc;
     }
   }
 }
@@ -356,7 +349,9 @@ class _WaifuChip extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           waifu.name,
-          style: GoogleFonts.nunito(
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.plusJakartaSans(
             color: waifu.primaryColor as Color,
             fontSize: 12,
             fontWeight: FontWeight.w700,
@@ -379,16 +374,15 @@ class _SectionCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white.withAlpha(6),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withAlpha(20)),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppColors.radiusLg),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title,
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.plusJakartaSans(
               color: AppColors.textOnDark,
               fontSize: 15,
               fontWeight: FontWeight.w800,

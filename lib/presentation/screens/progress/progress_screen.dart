@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -7,6 +6,7 @@ import 'package:my_waifu_playground/core/constants/app_colors.dart';
 import 'package:my_waifu_playground/core/constants/waifus.dart';
 import 'package:my_waifu_playground/domain/entities/progress_state.dart';
 import 'package:my_waifu_playground/domain/entities/waifu_model.dart';
+import 'package:my_waifu_playground/l10n/app_localizations.dart';
 import 'package:my_waifu_playground/presentation/providers/progress_provider.dart';
 import 'package:my_waifu_playground/presentation/widgets/animated_background.dart';
 import 'package:my_waifu_playground/presentation/widgets/coin_display.dart';
@@ -17,6 +17,7 @@ class ProgressScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final progressAsync = ref.watch(progressProvider);
 
     return Scaffold(
@@ -33,6 +34,7 @@ class ProgressScreen extends ConsumerWidget {
                 child: Row(
                   children: [
                     IconButton(
+                      tooltip: 'Back',
                       onPressed: () => context.go('/menu'),
                       icon: const Icon(
                         Icons.arrow_back_ios_rounded,
@@ -41,17 +43,19 @@ class ProgressScreen extends ConsumerWidget {
                     ),
                     Expanded(
                       child: Text(
-                        '📈  Progress',
+                        l10n.progress,
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.pacifico(
-                          color: AppColors.primary,
-                          fontSize: 24,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textOnDark,
+                          fontSize: 19,
+                          letterSpacing: -0.3,
                         ),
                       ),
                     ),
                     progressAsync.when(
                       loading: () => const CoinDisplay(coins: 0),
-                      error: (_, __) => const SizedBox(width: 48),
+                      error: (_, _) => const SizedBox(width: 48),
                       data: (p) => CoinDisplay(coins: p.coins),
                     ),
                   ],
@@ -66,7 +70,7 @@ class ProgressScreen extends ConsumerWidget {
                   ),
                   error: (e, _) => Center(
                     child: Text(
-                      'Error: $e',
+                      l10n.errorWith(e.toString()),
                       style: const TextStyle(color: Colors.white70),
                     ),
                   ),
@@ -79,15 +83,10 @@ class ProgressScreen extends ConsumerWidget {
                           progress.waifuProgress[waifu.id] ??
                           WaifuProgress(waifuId: waifu.id);
                       return _WaifuProgressCard(
-                            waifu: waifu,
-                            progress: waifuProgress,
-                          )
-                          .animate()
-                          .fadeIn(
-                            delay: Duration(milliseconds: i * 80),
-                            duration: const Duration(milliseconds: 400),
-                          )
-                          .slideX(begin: 0.1, end: 0);
+                        waifu: waifu,
+                        progress: waifuProgress,
+                        l10n: l10n,
+                      );
                     },
                   ),
                 ),
@@ -103,8 +102,13 @@ class ProgressScreen extends ConsumerWidget {
 class _WaifuProgressCard extends StatelessWidget {
   final WaifuModel waifu;
   final WaifuProgress progress;
+  final AppLocalizations l10n;
 
-  const _WaifuProgressCard({required this.waifu, required this.progress});
+  const _WaifuProgressCard({
+    required this.waifu,
+    required this.progress,
+    required this.l10n,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -117,15 +121,14 @@ class _WaifuProgressCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: waifu.primaryColor.withAlpha(12),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: waifu.primaryColor.withAlpha(60), width: 1.5),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppColors.radiusLg),
       ),
       child: Column(
         children: [
           Row(
             children: [
-              WaifuPortrait(waifu: waifu, size: 70, glowing: progress.wins > 0),
+              WaifuPortrait(waifu: waifu, size: 70),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -133,11 +136,16 @@ class _WaifuProgressCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Text(
-                          waifu.name,
-                          style: GoogleFonts.pacifico(
-                            color: waifu.primaryColor,
-                            fontSize: 20,
+                        Flexible(
+                          child: Text(
+                            waifu.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontWeight: FontWeight.w800,
+                              color: waifu.primaryColor,
+                              fontSize: 20,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -147,12 +155,12 @@ class _WaifuProgressCard extends StatelessWidget {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: waifu.primaryColor.withAlpha(40),
-                            borderRadius: BorderRadius.circular(12),
+                            color: waifu.primaryColor.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
-                            'Lv. $level',
-                            style: GoogleFonts.nunito(
+                            l10n.levelShort(level),
+                            style: GoogleFonts.plusJakartaSans(
                               color: waifu.primaryColor,
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
@@ -163,8 +171,8 @@ class _WaifuProgressCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      total == 0 ? 'No games yet' : '$total games played',
-                      style: GoogleFonts.nunito(
+                      total == 0 ? l10n.noGamesYet : l10n.gamesPlayed(total),
+                      style: GoogleFonts.plusJakartaSans(
                         color: AppColors.textLight,
                         fontSize: 12,
                       ),
@@ -182,17 +190,17 @@ class _WaifuProgressCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               _StatPill(
-                label: 'Wins',
+                label: l10n.winsLabel,
                 value: '${progress.wins}',
                 color: waifu.primaryColor,
               ),
               _StatPill(
-                label: 'Losses',
+                label: l10n.lossesLabel,
                 value: '${progress.losses}',
-                color: Colors.redAccent,
+                color: AppColors.danger,
               ),
               _StatPill(
-                label: 'Draws',
+                label: l10n.drawsLabel,
                 value: '${progress.draws}',
                 color: AppColors.secondary,
               ),
@@ -208,29 +216,38 @@ class _WaifuProgressCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Next level',
-                    style: GoogleFonts.nunito(
-                      color: AppColors.textLight,
-                      fontSize: 11,
+                  Flexible(
+                    child: Text(
+                      l10n.nextLevel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                        color: AppColors.textLight,
+                        fontSize: 11,
+                      ),
                     ),
                   ),
-                  Text(
-                    '$winsForNextLevel wins remaining',
-                    style: GoogleFonts.nunito(
-                      color: AppColors.textLight,
-                      fontSize: 11,
+                  Flexible(
+                    child: Text(
+                      l10n.winsRemaining(winsForNextLevel),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.right,
+                      style: GoogleFonts.plusJakartaSans(
+                        color: AppColors.textLight,
+                        fontSize: 11,
+                      ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 6),
               ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(999),
                 child: LinearProgressIndicator(
                   value: progressFraction,
-                  minHeight: 8,
-                  backgroundColor: Colors.white.withAlpha(20),
+                  minHeight: 6,
+                  backgroundColor: AppColors.hairline,
                   valueColor: AlwaysStoppedAnimation<Color>(waifu.primaryColor),
                 ),
               ),
@@ -259,7 +276,7 @@ class _StatPill extends StatelessWidget {
       children: [
         Text(
           value,
-          style: GoogleFonts.nunito(
+          style: GoogleFonts.plusJakartaSans(
             color: color,
             fontSize: 26,
             fontWeight: FontWeight.w900,
@@ -267,7 +284,10 @@ class _StatPill extends StatelessWidget {
         ),
         Text(
           label,
-          style: GoogleFonts.nunito(color: AppColors.textLight, fontSize: 11),
+          style: GoogleFonts.plusJakartaSans(
+            color: AppColors.textLight,
+            fontSize: 11,
+          ),
         ),
       ],
     );

@@ -4,7 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 import 'package:my_waifu_playground/core/constants/app_colors.dart';
+import 'package:my_waifu_playground/l10n/app_localizations.dart';
+import 'package:my_waifu_playground/presentation/widgets/animated_background.dart';
 
+/// Pantalla inicial sobria: fondo plano, logotipo en script (único uso
+/// de Pacifico junto al menú) y avance automático a los 3,2 s.
+/// Tocar en cualquier punto salta directamente al menú.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -13,187 +18,116 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
+  bool _navigated = false;
+
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(milliseconds: 3200), () {
-      if (mounted) context.go('/menu');
-    });
+    Future.delayed(const Duration(milliseconds: 3200), _goToMenu);
+  }
+
+  void _goToMenu() {
+    if (_navigated || !mounted) return;
+    _navigated = true;
+    context.go('/menu');
   }
 
   @override
   Widget build(BuildContext context) {
+    // Sin clave ARB de «tap to skip»: se reutiliza `continueAction`
+    // (localizada) como etiqueta del toque de avance. Ver reporte.
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(gradient: AppColors.mainGradient),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            // Background orbs
-            Positioned(
-              top: -100,
-              left: -100,
-              child:
-                  Container(
-                        width: 400,
-                        height: 400,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: RadialGradient(
-                            colors: [
-                              AppColors.primary.withAlpha(50),
-                              Colors.transparent,
-                            ],
-                          ),
-                        ),
-                      )
-                      .animate(onPlay: (c) => c.repeat(reverse: true))
-                      .scale(
-                        begin: const Offset(1, 1),
-                        end: const Offset(1.2, 1.2),
-                        duration: const Duration(seconds: 3),
-                      ),
-            ),
-            Positioned(
-              bottom: -80,
-              right: -80,
-              child:
-                  Container(
-                        width: 350,
-                        height: 350,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: RadialGradient(
-                            colors: [
-                              AppColors.secondary.withAlpha(50),
-                              Colors.transparent,
-                            ],
-                          ),
-                        ),
-                      )
-                      .animate(onPlay: (c) => c.repeat(reverse: true))
-                      .scale(
-                        begin: const Offset(1, 1),
-                        end: const Offset(1.15, 1.15),
-                        duration: const Duration(seconds: 4),
-                      ),
-            ),
-            // Center content
-            Center(
+      body: AnimatedBackground(
+        child: Semantics(
+          button: true,
+          label: AppLocalizations.of(context)!.continueAction,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _goToMenu,
+            child: Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Lottie with fallback
                   SizedBox(
-                    width: 180,
-                    height: 180,
+                    width: 170,
+                    height: 170,
                     child: LottieBuilder.asset(
                       'assets/lottie/splash.json',
-                      repeat: true,
-                      errorBuilder: (_, __, ___) => _HeartAnimation(),
+                      // Con movimiento reducido no se repite.
+                      repeat: !MediaQuery.of(context).disableAnimations,
+                      errorBuilder: (_, _, _) => const _HeartMark(),
                     ),
-                  ).animate().fadeIn(
-                    duration: const Duration(milliseconds: 600),
-                  ),
-                  const SizedBox(height: 24),
-                  // Title
+                  ).animate().fadeIn(duration: 600.ms),
+                  const SizedBox(height: 26),
                   Text(
                         'My Waifu',
                         style: GoogleFonts.pacifico(
                           color: AppColors.primary,
-                          fontSize: 42,
-                          shadows: [
-                            Shadow(
-                              color: AppColors.primary.withAlpha(120),
-                              blurRadius: 20,
-                            ),
-                          ],
+                          fontSize: 44,
+                          height: 1.1,
                         ),
                       )
                       .animate()
-                      .fadeIn(
-                        delay: const Duration(milliseconds: 300),
-                        duration: const Duration(milliseconds: 600),
-                      )
-                      .slideY(begin: 0.3, end: 0),
+                      .fadeIn(delay: 250.ms, duration: 550.ms)
+                      .slideY(begin: 0.18, end: 0),
+                  const SizedBox(height: 8),
                   Text(
-                        'Playground',
-                        style: GoogleFonts.nunito(
-                          color: AppColors.secondary,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 2,
-                        ),
-                      )
-                      .animate()
-                      .fadeIn(
-                        delay: const Duration(milliseconds: 500),
-                        duration: const Duration(milliseconds: 600),
-                      )
-                      .slideY(begin: 0.3, end: 0),
-                  const SizedBox(height: 48),
-                  // Hearts row
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(
-                      5,
-                      (i) => Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child:
-                            Text(
-                                  '♡',
-                                  style: TextStyle(
-                                    color: AppColors.primary.withAlpha(
-                                      150 + i * 20,
-                                    ),
-                                    fontSize: 18 + i.toDouble() * 2,
-                                  ),
-                                )
-                                .animate(
-                                  onPlay: (c) => c.repeat(reverse: true),
-                                  delay: Duration(milliseconds: i * 150),
-                                )
-                                .moveY(
-                                  begin: 0,
-                                  end: -6,
-                                  duration: const Duration(milliseconds: 700),
-                                  curve: Curves.easeInOut,
-                                ),
-                      ),
+                    'P L A Y G R O U N D',
+                    style: GoogleFonts.plusJakartaSans(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 3,
                     ),
-                  ).animate().fadeIn(
-                    delay: const Duration(milliseconds: 700),
-                    duration: const Duration(milliseconds: 600),
-                  ),
+                  ).animate().fadeIn(delay: 450.ms, duration: 550.ms),
+                  const SizedBox(height: 52),
+                  SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.primary.withValues(alpha: 0.75),
+                    ),
+                  ).animate().fadeIn(delay: 700.ms, duration: 400.ms),
                 ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _HeartAnimation extends StatelessWidget {
+class _HeartMark extends StatelessWidget {
+  const _HeartMark();
+
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        Text('💕', style: const TextStyle(fontSize: 80))
-            .animate(onPlay: (c) => c.repeat(reverse: true))
-            .scale(
-              begin: const Offset(1, 1),
-              end: const Offset(1.2, 1.2),
-              duration: const Duration(milliseconds: 800),
-              curve: Curves.easeInOut,
-            )
-            .shimmer(
-              color: AppColors.primary,
-              duration: const Duration(seconds: 2),
-            ),
-      ],
+    final heart = Center(
+      child: Container(
+        width: 88,
+        height: 88,
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(
+          Icons.favorite_rounded,
+          color: AppColors.primary,
+          size: 36,
+        ),
+      ),
     );
+    // Con movimiento reducido el corazón queda estático (sin pulso).
+    if (MediaQuery.of(context).disableAnimations) return heart;
+    return heart
+        .animate(onPlay: (c) => c.repeat(reverse: true))
+        .scale(
+          begin: const Offset(1, 1),
+          end: const Offset(1.07, 1.07),
+          duration: const Duration(milliseconds: 900),
+          curve: Curves.easeInOut,
+        );
   }
 }

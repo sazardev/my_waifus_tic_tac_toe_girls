@@ -7,7 +7,10 @@ import 'package:my_waifu_playground/core/constants/waifus.dart';
 import 'package:my_waifu_playground/domain/entities/store_item_model.dart';
 import 'package:my_waifu_playground/domain/entities/waifu_model.dart';
 import 'package:my_waifu_playground/presentation/providers/progress_provider.dart';
+import 'package:my_waifu_playground/l10n/app_localizations.dart';
 import 'package:my_waifu_playground/presentation/providers/store_provider.dart';
+import 'package:my_waifu_playground/presentation/widgets/app_surface.dart';
+import 'package:my_waifu_playground/presentation/widgets/kawaii_button.dart';
 import 'package:my_waifu_playground/presentation/widgets/waifu_portrait.dart';
 
 // ─── Static biography data ───────────────────────────────────────────────────
@@ -20,178 +23,311 @@ class _PersonalDetail {
 }
 
 class _BioData {
+  final String tagline;
   final String story;
   final List<_PersonalDetail> details;
-  const _BioData({required this.story, required this.details});
+  final List<String> likes;
+  final List<String> dislikes;
+  const _BioData({
+    required this.tagline,
+    required this.story,
+    required this.details,
+    required this.likes,
+    required this.dislikes,
+  });
 }
 
-const Map<int, _BioData> _waifuBios = {
-  0: _BioData(
-    story:
-        'Sakura grew up surrounded by cherry blossom trees, and her love for art '
-        'blossomed just as naturally. She fills sketchbooks with botanical illustrations '
-        'and pressed flowers from every season. On the surface she seems like a gentle, '
-        'dreamy girl — but sit across from her at a game board and you\'ll discover a '
-        'quietly competitive strategist who has been studying patterns in petals for years. '
-        'She keeps a heart-shaped eraser on her desk as a lucky charm, and she will absolutely '
-        'deny that it has ever worked.',
-    details: [
-      _PersonalDetail('Birthday', 'April 1st 🌸', Icons.cake_outlined),
-      _PersonalDetail('Star Sign', 'Aries ♈', Icons.auto_awesome_outlined),
-      _PersonalDetail(
-        'Hobbies',
-        'Drawing, pressing flowers, stargazing',
-        Icons.brush_outlined,
-      ),
-      _PersonalDetail(
-        'Fave Food',
-        'Sakura mochi 🍡',
-        Icons.restaurant_outlined,
-      ),
-      _PersonalDetail(
-        'Fave Game',
-        'Tic-Tac-Toe (obviously)',
-        Icons.grid_on_outlined,
-      ),
-      _PersonalDetail(
-        'Secret',
-        'Her lucky charm is a heart-shaped eraser. She denies it.',
-        Icons.favorite_outline,
-      ),
+/// Datos de perfil localizados (textos en los ARB por idioma).
+_BioData _bioFor(AppLocalizations l10n, int id) => switch (id) {
+  0 => _BioData(
+    story: l10n.bio0Story,
+    tagline: l10n.bio0Tagline,
+    likes: [
+      l10n.bio0Like1,
+      l10n.bio0Like2,
+      l10n.bio0Like3,
+      l10n.bio0Like4,
+      l10n.bio0Like5,
+      l10n.bio0Like6,
     ],
-  ),
-  1: _BioData(
-    story:
-        'Yuki was raised on winters so long that she learned to find beauty in stillness. '
-        'She memorised every constellation before she was twelve — not from a textbook, but '
-        'from novels where characters looked up at the same stars. She presents herself as '
-        'cold and logical, but her journal is not "just notes", whatever she tells you. '
-        'Somewhere beneath the ice is someone who very much cares about winning — '
-        'and even more about playing a perfect game.',
+    dislikes: [
+      l10n.bio0Dislike1,
+      l10n.bio0Dislike2,
+      l10n.bio0Dislike3,
+      l10n.bio0Dislike4,
+    ],
     details: [
-      _PersonalDetail('Birthday', 'December 21st ❄️', Icons.cake_outlined),
       _PersonalDetail(
-        'Star Sign',
-        'Sagittarius ♐',
+        l10n.detailBirthday,
+        l10n.bio0Birthday,
+        Icons.cake_outlined,
+      ),
+      _PersonalDetail(
+        l10n.detailStarSign,
+        l10n.bio0StarSign,
         Icons.auto_awesome_outlined,
       ),
       _PersonalDetail(
-        'Hobbies',
-        'Stargazing, reading, strategy puzzles',
-        Icons.book_outlined,
+        l10n.detailHobbies,
+        l10n.bio0Hobbies,
+        Icons.brush_outlined,
       ),
       _PersonalDetail(
-        'Fave Food',
-        'Matcha everything 🍵',
+        l10n.detailFaveFood,
+        l10n.bio0FaveFood,
         Icons.restaurant_outlined,
       ),
       _PersonalDetail(
-        'Fave Game',
-        'Chess (she lets you think Tic-Tac-Toe)',
+        l10n.detailFaveGame,
+        l10n.bio0FaveGame,
         Icons.grid_on_outlined,
       ),
       _PersonalDetail(
-        'Secret',
-        'Her journal is NOT just notes. Do not ask.',
-        Icons.lock_outline,
-      ),
-    ],
-  ),
-  2: _BioData(
-    story:
-        'Hana runs a flower shop by day and an anonymous beauty blog by night — '
-        'ten thousand followers who have no idea she exists in real life. She learned '
-        'flirting as a form of communication so early that she no longer distinguishes it '
-        'from regular conversation. She also quietly completed a game-theory course online, '
-        'citing "curiosity". Her strawberry tart recipe has never been shared with anyone. '
-        'She is waiting for the right moment.',
-    details: [
-      _PersonalDetail('Birthday', 'June 15th 🌺', Icons.cake_outlined),
-      _PersonalDetail('Star Sign', 'Gemini ♊', Icons.auto_awesome_outlined),
-      _PersonalDetail(
-        'Hobbies',
-        'Cooking, beauty, dancing, game theory',
-        Icons.local_florist_outlined,
-      ),
-      _PersonalDetail(
-        'Fave Food',
-        'Strawberry tart 🍓',
-        Icons.restaurant_outlined,
-      ),
-      _PersonalDetail(
-        'Fave Game',
-        'Any game she can win while smiling',
-        Icons.grid_on_outlined,
-      ),
-      _PersonalDetail(
-        'Secret',
-        '10 000 anonymous blog followers. She is very calm about it.',
+        l10n.detailSecret,
+        l10n.bio0Secret,
         Icons.favorite_outline,
       ),
     ],
   ),
-  3: _BioData(
-    story:
-        'Miku operates at a frequency most people cannot sustain. She adopted a rabbit '
-        'named Daifuku, hikes trails before sunrise, and has an opinion about every piece '
-        'of music ever written. She is the kind of person who cries at nature documentaries — '
-        'every single time, without exception, including episodes she has already seen twice. '
-        'She does not consider this a weakness. She has excellent taste.',
+  1 => _BioData(
+    story: l10n.bio1Story,
+    tagline: l10n.bio1Tagline,
+    likes: [
+      l10n.bio1Like1,
+      l10n.bio1Like2,
+      l10n.bio1Like3,
+      l10n.bio1Like4,
+      l10n.bio1Like5,
+      l10n.bio1Like6,
+    ],
+    dislikes: [
+      l10n.bio1Dislike1,
+      l10n.bio1Dislike2,
+      l10n.bio1Dislike3,
+      l10n.bio1Dislike4,
+    ],
     details: [
-      _PersonalDetail('Birthday', 'March 9th 🌿', Icons.cake_outlined),
-      _PersonalDetail('Star Sign', 'Pisces ♓', Icons.auto_awesome_outlined),
       _PersonalDetail(
-        'Hobbies',
-        'Hiking, music, caring for animals',
-        Icons.music_note_outlined,
+        l10n.detailBirthday,
+        l10n.bio1Birthday,
+        Icons.cake_outlined,
       ),
       _PersonalDetail(
-        'Fave Food',
-        'All sweets, no exceptions 🍬',
+        l10n.detailStarSign,
+        l10n.bio1StarSign,
+        Icons.auto_awesome_outlined,
+      ),
+      _PersonalDetail(
+        l10n.detailHobbies,
+        l10n.bio1Hobbies,
+        Icons.book_outlined,
+      ),
+      _PersonalDetail(
+        l10n.detailFaveFood,
+        l10n.bio1FaveFood,
         Icons.restaurant_outlined,
       ),
       _PersonalDetail(
-        'Fave Game',
-        'Anything with friends and energy',
+        l10n.detailFaveGame,
+        l10n.bio1FaveGame,
+        Icons.grid_on_outlined,
+      ),
+      _PersonalDetail(l10n.detailSecret, l10n.bio1Secret, Icons.lock_outline),
+    ],
+  ),
+  2 => _BioData(
+    story: l10n.bio2Story,
+    tagline: l10n.bio2Tagline,
+    likes: [
+      l10n.bio2Like1,
+      l10n.bio2Like2,
+      l10n.bio2Like3,
+      l10n.bio2Like4,
+      l10n.bio2Like5,
+      l10n.bio2Like6,
+    ],
+    dislikes: [
+      l10n.bio2Dislike1,
+      l10n.bio2Dislike2,
+      l10n.bio2Dislike3,
+      l10n.bio2Dislike4,
+    ],
+    details: [
+      _PersonalDetail(
+        l10n.detailBirthday,
+        l10n.bio2Birthday,
+        Icons.cake_outlined,
+      ),
+      _PersonalDetail(
+        l10n.detailStarSign,
+        l10n.bio2StarSign,
+        Icons.auto_awesome_outlined,
+      ),
+      _PersonalDetail(
+        l10n.detailHobbies,
+        l10n.bio2Hobbies,
+        Icons.local_florist_outlined,
+      ),
+      _PersonalDetail(
+        l10n.detailFaveFood,
+        l10n.bio2FaveFood,
+        Icons.restaurant_outlined,
+      ),
+      _PersonalDetail(
+        l10n.detailFaveGame,
+        l10n.bio2FaveGame,
         Icons.grid_on_outlined,
       ),
       _PersonalDetail(
-        'Secret',
-        'She cries at nature documentaries. Every time. Still.',
+        l10n.detailSecret,
+        l10n.bio2Secret,
+        Icons.favorite_outline,
+      ),
+    ],
+  ),
+  3 => _BioData(
+    story: l10n.bio3Story,
+    tagline: l10n.bio3Tagline,
+    likes: [
+      l10n.bio3Like1,
+      l10n.bio3Like2,
+      l10n.bio3Like3,
+      l10n.bio3Like4,
+      l10n.bio3Like5,
+      l10n.bio3Like6,
+    ],
+    dislikes: [
+      l10n.bio3Dislike1,
+      l10n.bio3Dislike2,
+      l10n.bio3Dislike3,
+      l10n.bio3Dislike4,
+    ],
+    details: [
+      _PersonalDetail(
+        l10n.detailBirthday,
+        l10n.bio3Birthday,
+        Icons.cake_outlined,
+      ),
+      _PersonalDetail(
+        l10n.detailStarSign,
+        l10n.bio3StarSign,
+        Icons.auto_awesome_outlined,
+      ),
+      _PersonalDetail(
+        l10n.detailHobbies,
+        l10n.bio3Hobbies,
+        Icons.music_note_outlined,
+      ),
+      _PersonalDetail(
+        l10n.detailFaveFood,
+        l10n.bio3FaveFood,
+        Icons.restaurant_outlined,
+      ),
+      _PersonalDetail(
+        l10n.detailFaveGame,
+        l10n.bio3FaveGame,
+        Icons.grid_on_outlined,
+      ),
+      _PersonalDetail(
+        l10n.detailSecret,
+        l10n.bio3Secret,
         Icons.water_drop_outlined,
       ),
     ],
   ),
-  4: _BioData(
-    story:
-        'Rei has studied astronomy, philosophy, three dead languages, and the complete works '
-        'of seventeen poets. She lives alone — except for a black cat she insists is nameless. '
-        'It is not nameless. She named it on the first night. She simply decided that revealing '
-        'the name would destroy the mystique, and she has been maintaining that boundary for '
-        'two years. She is an excellent Tic-Tac-Toe player because she plays the board the same '
-        'way she reads the universe: quietly, completely, a move ahead.',
+  4 => _BioData(
+    story: l10n.bio4Story,
+    tagline: l10n.bio4Tagline,
+    likes: [
+      l10n.bio4Like1,
+      l10n.bio4Like2,
+      l10n.bio4Like3,
+      l10n.bio4Like4,
+      l10n.bio4Like5,
+      l10n.bio4Like6,
+    ],
+    dislikes: [
+      l10n.bio4Dislike1,
+      l10n.bio4Dislike2,
+      l10n.bio4Dislike3,
+      l10n.bio4Dislike4,
+    ],
     details: [
-      _PersonalDetail('Birthday', 'October 31st 🌙', Icons.cake_outlined),
-      _PersonalDetail('Star Sign', 'Scorpio ♏', Icons.auto_awesome_outlined),
       _PersonalDetail(
-        'Hobbies',
-        'Astronomy, philosophy, enjoying silence',
+        l10n.detailBirthday,
+        l10n.bio4Birthday,
+        Icons.cake_outlined,
+      ),
+      _PersonalDetail(
+        l10n.detailStarSign,
+        l10n.bio4StarSign,
+        Icons.auto_awesome_outlined,
+      ),
+      _PersonalDetail(
+        l10n.detailHobbies,
+        l10n.bio4Hobbies,
         Icons.nightlight_outlined,
       ),
       _PersonalDetail(
-        'Fave Food',
-        'Dark chocolate & black tea 🍫',
+        l10n.detailFaveFood,
+        l10n.bio4FaveFood,
         Icons.restaurant_outlined,
       ),
       _PersonalDetail(
-        'Fave Game',
-        'The one she has already solved in her head',
+        l10n.detailFaveGame,
+        l10n.bio4FaveGame,
+        Icons.grid_on_outlined,
+      ),
+      _PersonalDetail(l10n.detailSecret, l10n.bio4Secret, Icons.pets_outlined),
+    ],
+  ),
+  _ => _BioData(
+    story: l10n.bio0Story,
+    tagline: l10n.bio0Tagline,
+    likes: [
+      l10n.bio0Like1,
+      l10n.bio0Like2,
+      l10n.bio0Like3,
+      l10n.bio0Like4,
+      l10n.bio0Like5,
+      l10n.bio0Like6,
+    ],
+    dislikes: [
+      l10n.bio0Dislike1,
+      l10n.bio0Dislike2,
+      l10n.bio0Dislike3,
+      l10n.bio0Dislike4,
+    ],
+    details: [
+      _PersonalDetail(
+        l10n.detailBirthday,
+        l10n.bio0Birthday,
+        Icons.cake_outlined,
+      ),
+      _PersonalDetail(
+        l10n.detailStarSign,
+        l10n.bio0StarSign,
+        Icons.auto_awesome_outlined,
+      ),
+      _PersonalDetail(
+        l10n.detailHobbies,
+        l10n.bio0Hobbies,
+        Icons.brush_outlined,
+      ),
+      _PersonalDetail(
+        l10n.detailFaveFood,
+        l10n.bio0FaveFood,
+        Icons.restaurant_outlined,
+      ),
+      _PersonalDetail(
+        l10n.detailFaveGame,
+        l10n.bio0FaveGame,
         Icons.grid_on_outlined,
       ),
       _PersonalDetail(
-        'Secret',
-        'She HAS named the cat. She told no one. The cat knows.',
-        Icons.pets_outlined,
+        l10n.detailSecret,
+        l10n.bio0Secret,
+        Icons.favorite_outline,
       ),
     ],
   ),
@@ -199,13 +335,14 @@ const Map<int, _BioData> _waifuBios = {
 
 // ─── Personality helpers ──────────────────────────────────────────────────────
 
-String _personalityLabel(WaifuPersonality p) => switch (p) {
-  WaifuPersonality.shy => 'Shy & Sweet',
-  WaifuPersonality.tsundere => 'Tsundere',
-  WaifuPersonality.flirty => 'Flirty',
-  WaifuPersonality.cheerful => 'Cheerful',
-  WaifuPersonality.mysterious => 'Mysterious',
-};
+String _personalityLabel(AppLocalizations l10n, WaifuPersonality p) =>
+    switch (p) {
+      WaifuPersonality.shy => l10n.profile_personalityShy,
+      WaifuPersonality.tsundere => l10n.profile_personalityTsundere,
+      WaifuPersonality.flirty => l10n.profile_personalityFlirty,
+      WaifuPersonality.cheerful => l10n.profile_personalityCheerful,
+      WaifuPersonality.mysterious => l10n.profile_personalityMysterious,
+    };
 
 IconData _personalityIcon(WaifuPersonality p) => switch (p) {
   WaifuPersonality.shy => Icons.favorite_border,
@@ -223,10 +360,16 @@ class WaifuProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final waifu = getWaifuById(waifuId);
+    final l10n = AppLocalizations.of(context)!;
+    final waifu = getWaifuById(
+      waifuId,
+      Localizations.localeOf(context).languageCode,
+    );
     final progressAsync = ref.watch(progressProvider);
     final storeAsync = ref.watch(storeProvider);
     final galleryAsync = ref.watch(galleryItemsProvider);
+    final bio = _bioFor(l10n, waifuId);
+    final hasPreferences = bio.likes.isNotEmpty || bio.dislikes.isNotEmpty;
 
     return Scaffold(
       backgroundColor: AppColors.bgDark,
@@ -238,16 +381,21 @@ class WaifuProfileScreen extends ConsumerWidget {
             sliver: SliverList(
               delegate: SliverChildListDelegate([
                 const SizedBox(height: 16),
-                _buildAboutCard(waifu),
+                _buildAboutCard(waifu, l10n),
                 const SizedBox(height: 12),
-                _buildStoryCard(waifu),
+                _buildStoryCard(waifu, l10n),
                 const SizedBox(height: 12),
-                _buildDetailsCard(waifu),
+                _buildDetailsCard(waifu, l10n),
                 const SizedBox(height: 12),
+                _buildPreferencesCard(waifu, l10n),
+                if (hasPreferences) const SizedBox(height: 12),
                 progressAsync.when(
-                  data: (progress) =>
-                      _buildStatsCard(waifu, progress.waifuProgress[waifuId]),
-                  loading: () => _buildStatsCardLoading(waifu),
+                  data: (progress) => _buildStatsCard(
+                    waifu,
+                    progress.waifuProgress[waifuId],
+                    l10n,
+                  ),
+                  loading: () => _buildStatsCardLoading(waifu, l10n),
                   error: (_, _) => const SizedBox.shrink(),
                 ),
                 const SizedBox(height: 12),
@@ -260,9 +408,15 @@ class WaifuProfileScreen extends ConsumerWidget {
                     final owned = waifuItems
                         .where((i) => ownedKeys.contains(i.purchaseKey))
                         .toList();
-                    return _buildGalleryCard(context, waifu, waifuItems, owned);
+                    return _buildGalleryCard(
+                      context,
+                      waifu,
+                      waifuItems,
+                      owned,
+                      l10n,
+                    );
                   },
-                  loading: () => _buildGalleryCardLoading(waifu),
+                  loading: () => _buildGalleryCardLoading(waifu, l10n),
                   error: (_, _) => const SizedBox.shrink(),
                 ),
               ]),
@@ -276,40 +430,37 @@ class WaifuProfileScreen extends ConsumerWidget {
   // ─── AppBar ───────────────────────────────────────────────────────────────
 
   Widget _buildAppBar(BuildContext context, WaifuModel waifu) {
+    // Fondo sólido apenas teñido por la waifu; el mismo tono al colapsar
+    // evita un salto de color en la app bar fijada.
+    final headerColor = Color.lerp(AppColors.bgDark, waifu.primaryColor, 0.08)!;
+    final tagline = _bioFor(AppLocalizations.of(context)!, waifu.id).tagline;
+    // La cabecera crece con el escalado de texto para que el tagline
+    // no desborde a 1.3× (los elementos fijos no escalan, el texto sí).
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
     return SliverAppBar(
-      expandedHeight: 280,
+      expandedHeight: 304 * textScale.clamp(1.0, 1.35),
       pinned: true,
-      backgroundColor: AppColors.bgDark,
+      backgroundColor: headerColor,
       leading: IconButton(
-        icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
+        tooltip: 'Back',
+        icon: const Icon(
+          Icons.arrow_back_ios_new_rounded,
+          color: AppColors.textOnDark,
+        ),
         onPressed: () => context.pop(),
       ),
       flexibleSpace: FlexibleSpaceBar(
         background: Stack(
           fit: StackFit.expand,
           children: [
-            // gradient background
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    waifu.primaryColor,
-                    waifu.accentColor,
-                    AppColors.bgDark,
-                  ],
-                  stops: const [0.0, 0.55, 1.0],
-                ),
-              ),
-            ),
+            ColoredBox(color: headerColor),
             // content
             SafeArea(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const SizedBox(height: 12),
-                  WaifuPortrait(waifu: waifu, size: 110, glowing: true),
+                  WaifuPortrait(waifu: waifu, size: 110),
                   const SizedBox(height: 14),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -318,22 +469,33 @@ class WaifuProfileScreen extends ConsumerWidget {
                       const SizedBox(width: 8),
                       Text(
                         waifu.name,
-                        style: GoogleFonts.pacifico(
-                          color: Colors.white,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textOnDark,
                           fontSize: 28,
-                          shadows: [
-                            Shadow(
-                              color: waifu.primaryColor.withAlpha(200),
-                              blurRadius: 12,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
                   _PersonalityBadge(waifu: waifu),
+                  if (tagline.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Text(
+                        tagline,
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.plusJakartaSans(
+                          color: waifu.primaryColor,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          fontStyle: FontStyle.italic,
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -345,14 +507,14 @@ class WaifuProfileScreen extends ConsumerWidget {
 
   // ─── About card ───────────────────────────────────────────────────────────
 
-  Widget _buildAboutCard(WaifuModel waifu) => _Card(
+  Widget _buildAboutCard(WaifuModel waifu, AppLocalizations l10n) => _Card(
     waifu: waifu,
-    title: 'About',
+    title: l10n.about,
     icon: Icons.info_outline_rounded,
     child: Text(
       waifu.description,
-      style: GoogleFonts.nunito(
-        color: AppColors.textOnDark.withAlpha(200),
+      style: GoogleFonts.plusJakartaSans(
+        color: AppColors.textSecondary,
         fontSize: 14,
         fontStyle: FontStyle.italic,
         height: 1.55,
@@ -362,32 +524,42 @@ class WaifuProfileScreen extends ConsumerWidget {
 
   // ─── Story card ───────────────────────────────────────────────────────────
 
-  Widget _buildStoryCard(WaifuModel waifu) {
-    final bio = _waifuBios[waifu.id];
-    if (bio == null) return const SizedBox.shrink();
+  Widget _buildStoryCard(WaifuModel waifu, AppLocalizations l10n) {
+    final bio = _bioFor(l10n, waifu.id);
+    final paragraphs = bio.story
+        .split('\n\n')
+        .where((p) => p.isNotEmpty)
+        .toList();
     return _Card(
       waifu: waifu,
-      title: 'Her Story',
+      title: l10n.herStory,
       icon: Icons.menu_book_rounded,
-      child: Text(
-        bio.story,
-        style: GoogleFonts.nunito(
-          color: AppColors.textOnDark.withAlpha(220),
-          fontSize: 14,
-          height: 1.7,
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < paragraphs.length; i++) ...[
+            if (i > 0) const SizedBox(height: 12),
+            Text(
+              paragraphs[i],
+              style: GoogleFonts.plusJakartaSans(
+                color: AppColors.textSecondary,
+                fontSize: 14,
+                height: 1.7,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
 
   // ─── Personal details card ────────────────────────────────────────────────
 
-  Widget _buildDetailsCard(WaifuModel waifu) {
-    final bio = _waifuBios[waifu.id];
-    if (bio == null) return const SizedBox.shrink();
+  Widget _buildDetailsCard(WaifuModel waifu, AppLocalizations l10n) {
+    final bio = _bioFor(l10n, waifu.id);
     return _Card(
       waifu: waifu,
-      title: 'Personal Details',
+      title: l10n.personalDetails,
       icon: Icons.badge_outlined,
       child: Wrap(
         spacing: 8,
@@ -399,9 +571,75 @@ class WaifuProfileScreen extends ConsumerWidget {
     );
   }
 
+  // ─── Likes & dislikes card ────────────────────────────────────────────────
+
+  Widget _buildPreferencesCard(WaifuModel waifu, AppLocalizations l10n) {
+    final bio = _bioFor(l10n, waifu.id);
+    if (bio.likes.isEmpty && bio.dislikes.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return _Card(
+      waifu: waifu,
+      title: l10n.likesAndDislikes,
+      icon: Icons.favorite_rounded,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (bio.likes.isNotEmpty) ...[
+            Text(
+              l10n.likes,
+              style: GoogleFonts.plusJakartaSans(
+                color: waifu.primaryColor,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: bio.likes
+                  .map(
+                    (t) => _PreferenceChip(waifu: waifu, text: t, isLike: true),
+                  )
+                  .toList(),
+            ),
+          ],
+          if (bio.likes.isNotEmpty && bio.dislikes.isNotEmpty)
+            const SizedBox(height: 16),
+          if (bio.dislikes.isNotEmpty) ...[
+            Text(
+              l10n.dislikes,
+              style: GoogleFonts.plusJakartaSans(
+                color: AppColors.textLight,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: bio.dislikes
+                  .map(
+                    (t) =>
+                        _PreferenceChip(waifu: waifu, text: t, isLike: false),
+                  )
+                  .toList(),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   // ─── Stats card ───────────────────────────────────────────────────────────
 
-  Widget _buildStatsCard(WaifuModel waifu, dynamic waifuProg) {
+  Widget _buildStatsCard(
+    WaifuModel waifu,
+    dynamic waifuProg,
+    AppLocalizations l10n,
+  ) {
     final wins = (waifuProg?.wins ?? 0) as int;
     final losses = (waifuProg?.losses ?? 0) as int;
     final draws = (waifuProg?.draws ?? 0) as int;
@@ -411,7 +649,7 @@ class WaifuProfileScreen extends ConsumerWidget {
 
     return _Card(
       waifu: waifu,
-      title: 'Bond & Stats',
+      title: l10n.profile_bondAndStats,
       icon: Icons.bar_chart_rounded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -421,21 +659,25 @@ class WaifuProfileScreen extends ConsumerWidget {
             children: [
               Icon(Icons.favorite_rounded, color: waifu.primaryColor, size: 18),
               const SizedBox(width: 6),
-              Text(
-                'Bond Level $level',
-                style: GoogleFonts.nunito(
-                  color: waifu.primaryColor,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
+              Flexible(
+                child: Text(
+                  l10n.bondLevel(level),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                    color: waifu.primaryColor,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(AppColors.radiusSm),
                   child: LinearProgressIndicator(
                     value: (wins % 5) / 5,
-                    backgroundColor: AppColors.bgMedium,
+                    backgroundColor: AppColors.surfaceRaised,
                     valueColor: AlwaysStoppedAnimation<Color>(
                       waifu.primaryColor,
                     ),
@@ -444,11 +686,15 @@ class WaifuProfileScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                '${wins % 5}/5 wins',
-                style: GoogleFonts.nunito(
-                  color: AppColors.textLight,
-                  fontSize: 11,
+              Flexible(
+                child: Text(
+                  l10n.bondProgress(wins % 5),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                    color: AppColors.textLight,
+                    fontSize: 11,
+                  ),
                 ),
               ),
             ],
@@ -458,23 +704,23 @@ class WaifuProfileScreen extends ConsumerWidget {
           Row(
             children: [
               _StatChip(
-                label: 'Wins',
+                label: l10n.winsLabel,
                 value: '$wins',
-                color: const Color(0xFF4CAF50),
+                color: AppColors.success,
                 icon: Icons.emoji_events_rounded,
               ),
               const SizedBox(width: 8),
               _StatChip(
-                label: 'Losses',
+                label: l10n.lossesLabel,
                 value: '$losses',
-                color: const Color(0xFFEF5350),
+                color: AppColors.danger,
                 icon: Icons.close_rounded,
               ),
               const SizedBox(width: 8),
               _StatChip(
-                label: 'Draws',
+                label: l10n.drawsLabel,
                 value: '$draws',
-                color: const Color(0xFFFFB300),
+                color: AppColors.gold,
                 icon: Icons.handshake_outlined,
               ),
             ],
@@ -483,14 +729,14 @@ class WaifuProfileScreen extends ConsumerWidget {
           Row(
             children: [
               _StatChip(
-                label: 'Win Rate',
+                label: l10n.profile_winRate,
                 value: '${winRate.toStringAsFixed(1)}%',
                 color: waifu.accentColor,
                 icon: Icons.percent_rounded,
               ),
               const SizedBox(width: 8),
               _StatChip(
-                label: 'Total Games',
+                label: l10n.profile_totalGames,
                 value: '$total',
                 color: waifu.secondaryColor,
                 icon: Icons.sports_esports_rounded,
@@ -502,17 +748,21 @@ class WaifuProfileScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatsCardLoading(WaifuModel waifu) => _Card(
-    waifu: waifu,
-    title: 'Bond & Stats',
-    icon: Icons.bar_chart_rounded,
-    child: const Center(
-      child: Padding(
-        padding: EdgeInsets.all(12),
-        child: CircularProgressIndicator(strokeWidth: 2),
-      ),
-    ),
-  );
+  Widget _buildStatsCardLoading(WaifuModel waifu, AppLocalizations l10n) =>
+      _Card(
+        waifu: waifu,
+        title: l10n.profile_bondAndStats,
+        icon: Icons.bar_chart_rounded,
+        child: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(12),
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: AppColors.primary,
+            ),
+          ),
+        ),
+      );
 
   // ─── Gallery card ─────────────────────────────────────────────────────────
 
@@ -521,14 +771,15 @@ class WaifuProfileScreen extends ConsumerWidget {
     WaifuModel waifu,
     List<GalleryItem> allItems,
     List<GalleryItem> owned,
+    AppLocalizations l10n,
   ) {
     return _Card(
       waifu: waifu,
-      title: 'Gallery',
+      title: l10n.gallery,
       icon: Icons.photo_library_outlined,
       trailing: Text(
         '${owned.length} / ${allItems.length}',
-        style: GoogleFonts.nunito(
+        style: GoogleFonts.plusJakartaSans(
           color: AppColors.textLight,
           fontSize: 12,
           fontWeight: FontWeight.w700,
@@ -552,18 +803,21 @@ class WaifuProfileScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildGalleryCardLoading(WaifuModel waifu) => _Card(
-    waifu: waifu,
-    title: 'Gallery',
-    icon: Icons.photo_library_outlined,
-    child: const Center(
-      child: Padding(
-        padding: EdgeInsets.all(12),
-        child: CircularProgressIndicator(strokeWidth: 2),
-      ),
-    ),
-  );
-
+  Widget _buildGalleryCardLoading(WaifuModel waifu, AppLocalizations l10n) =>
+      _Card(
+        waifu: waifu,
+        title: l10n.gallery,
+        icon: Icons.photo_library_outlined,
+        child: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(12),
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: AppColors.primary,
+            ),
+          ),
+        ),
+      );
 }
 
 // ─── Reusable sub-widgets ─────────────────────────────────────────────────────
@@ -574,32 +828,14 @@ class _PersonalityBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-      decoration: BoxDecoration(
-        color: Colors.black.withAlpha(100),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withAlpha(60), width: 1),
+    return PillTag(
+      label: _personalityLabel(
+        AppLocalizations.of(context)!,
+        waifu.personality,
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            _personalityIcon(waifu.personality),
-            color: Colors.white,
-            size: 14,
-          ),
-          const SizedBox(width: 5),
-          Text(
-            _personalityLabel(waifu.personality),
-            style: GoogleFonts.nunito(
-              color: Colors.white,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
+      color: waifu.primaryColor,
+      icon: _personalityIcon(waifu.personality),
+      fontSize: 13,
     );
   }
 }
@@ -621,12 +857,10 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xCC1A0A15),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: waifu.primaryColor.withAlpha(80), width: 1.5),
-      ),
+    return CleanCard(
+      padding: EdgeInsets.zero,
+      color: AppColors.surface,
+      radius: AppColors.radiusLg,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -637,24 +871,23 @@ class _Card extends StatelessWidget {
               children: [
                 Icon(icon, color: waifu.primaryColor, size: 18),
                 const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: GoogleFonts.nunito(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.plusJakartaSans(
+                      color: AppColors.textOnDark,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
-                if (trailing != null) ...[const Spacer(), trailing!],
+                if (trailing != null) ...[const SizedBox(width: 8), trailing!],
               ],
             ),
           ),
-          Divider(
-            color: waifu.primaryColor.withAlpha(50),
-            height: 16,
-            indent: 16,
-            endIndent: 16,
-          ),
+          const SizedBox(height: 16),
           // body
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -678,9 +911,8 @@ class _DetailChip extends StatelessWidget {
       constraints: const BoxConstraints(minWidth: 140),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: waifu.primaryColor.withAlpha(20),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: waifu.primaryColor.withAlpha(50)),
+        color: AppColors.surfaceRaised,
+        borderRadius: BorderRadius.circular(AppColors.radiusSm),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -692,7 +924,7 @@ class _DetailChip extends StatelessWidget {
               const SizedBox(width: 4),
               Text(
                 detail.label,
-                style: GoogleFonts.nunito(
+                style: GoogleFonts.plusJakartaSans(
                   color: waifu.primaryColor,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -703,10 +935,60 @@ class _DetailChip extends StatelessWidget {
           const SizedBox(height: 3),
           Text(
             detail.value,
-            style: GoogleFonts.nunito(
-              color: AppColors.textOnDark.withAlpha(220),
+            style: GoogleFonts.plusJakartaSans(
+              color: AppColors.textSecondary,
               fontSize: 12,
               height: 1.35,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PreferenceChip extends StatelessWidget {
+  final WaifuModel waifu;
+  final String text;
+  final bool isLike;
+
+  const _PreferenceChip({
+    required this.waifu,
+    required this.text,
+    required this.isLike,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = isLike ? waifu.primaryColor : AppColors.textLight;
+    return Container(
+      constraints: const BoxConstraints(minHeight: 36, maxWidth: 260),
+      alignment: Alignment.centerLeft,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: isLike
+            ? waifu.primaryColor.withValues(alpha: 0.12)
+            : AppColors.surfaceRaised,
+        borderRadius: BorderRadius.circular(AppColors.radiusSm),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            isLike ? Icons.favorite_rounded : Icons.close_rounded,
+            color: accent,
+            size: 14,
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              text,
+              style: GoogleFonts.plusJakartaSans(
+                color: isLike ? AppColors.textOnDark : AppColors.textLight,
+                fontSize: 12,
+                fontWeight: isLike ? FontWeight.w600 : FontWeight.w500,
+                height: 1.35,
+              ),
             ),
           ),
         ],
@@ -734,9 +1016,8 @@ class _StatChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
         decoration: BoxDecoration(
-          color: color.withAlpha(25),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withAlpha(80)),
+          color: AppColors.surfaceRaised,
+          borderRadius: BorderRadius.circular(AppColors.radiusSm),
         ),
         child: Column(
           children: [
@@ -744,16 +1025,21 @@ class _StatChip extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               value,
-              style: GoogleFonts.nunito(
-                color: Colors.white,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.plusJakartaSans(
+                color: AppColors.textOnDark,
                 fontSize: 16,
                 fontWeight: FontWeight.w900,
               ),
             ),
             Text(
               label,
-              style: GoogleFonts.nunito(
-                color: Colors.white60,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.plusJakartaSans(
+                color: AppColors.textLight,
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
               ),
@@ -773,18 +1059,19 @@ class _GalleryEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext ctx) {
+    final l10n = AppLocalizations.of(ctx)!;
     return Column(
       children: [
         const SizedBox(height: 8),
         Icon(
           Icons.lock_outline_rounded,
-          color: waifu.primaryColor.withAlpha(140),
+          color: waifu.primaryColor.withValues(alpha: 0.55),
           size: 36,
         ),
         const SizedBox(height: 8),
         Text(
-          'No gallery images unlocked yet!',
-          style: GoogleFonts.nunito(
+          l10n.noGalleryUnlocked,
+          style: GoogleFonts.plusJakartaSans(
             color: AppColors.textLight,
             fontSize: 13,
             fontWeight: FontWeight.w600,
@@ -793,32 +1080,21 @@ class _GalleryEmptyState extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Win games and visit the Store to collect ${waifu.name}\'s images.',
-          style: GoogleFonts.nunito(
-            color: AppColors.textLight.withAlpha(160),
+          l10n.profile_galleryHint(waifu.name),
+          style: GoogleFonts.plusJakartaSans(
+            color: AppColors.textMedium,
             fontSize: 12,
           ),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 12),
-        TextButton.icon(
-          style: TextButton.styleFrom(
-            backgroundColor: waifu.primaryColor.withAlpha(30),
-            foregroundColor: waifu.primaryColor,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          ),
-          icon: const Icon(Icons.store_outlined, size: 18),
-          label: Text(
-            'Visit the Store',
-            style: GoogleFonts.nunito(
-              fontWeight: FontWeight.w700,
-              fontSize: 13,
-            ),
-          ),
-          onPressed: () => context.push('/store'),
+        KawaiiButton(
+          label: l10n.visitStore,
+          icon: Icons.store_outlined,
+          color: waifu.primaryColor,
+          small: true,
+          outlined: true,
+          onTap: () => context.push('/store'),
         ),
         const SizedBox(height: 4),
       ],
@@ -834,20 +1110,19 @@ class _GalleryThumbnail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return _PressScale(
       onTap: () => _showFullScreen(context),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppColors.radiusSm),
         child: Container(
           decoration: BoxDecoration(
-            border: Border.all(color: waifu.primaryColor.withAlpha(60)),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppColors.radiusSm),
           ),
           child: Image.asset(
             item.assetPath,
             fit: BoxFit.cover,
             errorBuilder: (_, _, _) => Container(
-              color: waifu.primaryColor.withAlpha(40),
+              color: waifu.primaryColor.withValues(alpha: 0.14),
               child: Center(
                 child: Text(waifu.emoji, style: const TextStyle(fontSize: 36)),
               ),
@@ -861,28 +1136,73 @@ class _GalleryThumbnail extends StatelessWidget {
   void _showFullScreen(BuildContext context) {
     showDialog<void>(
       context: context,
-      builder: (_) => GestureDetector(
-        onTap: () => Navigator.of(context).pop(),
-        child: Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.all(16),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Image.asset(
-              item.assetPath,
-              fit: BoxFit.contain,
-              errorBuilder: (_, _, _) => Container(
-                color: waifu.primaryColor.withAlpha(60),
-                height: 300,
-                child: Center(
-                  child: Text(
-                    waifu.emoji,
-                    style: const TextStyle(fontSize: 64),
+      builder: (_) => Semantics(
+        button: true,
+        label: AppLocalizations.of(context)!.close,
+        child: GestureDetector(
+          onTap: () => Navigator.of(context).pop(),
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            insetPadding: const EdgeInsets.all(16),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppColors.radiusMd),
+              child: Image.asset(
+                item.assetPath,
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) => Container(
+                  color: waifu.primaryColor.withValues(alpha: 0.14),
+                  height: 300,
+                  child: Center(
+                    child: Text(
+                      waifu.emoji,
+                      style: const TextStyle(fontSize: 64),
+                    ),
                   ),
                 ),
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Feedback de pulsación mínimo para miniaturas tappables: escala a 0.98
+/// mientras se pulsa (AnimatedScale implícito, sin controladores que
+/// disponer). Si [onTap] es null devuelve [child] sin envolver.
+class _PressScale extends StatefulWidget {
+  final VoidCallback? onTap;
+  final Widget child;
+
+  const _PressScale({required this.child, this.onTap});
+
+  @override
+  State<_PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<_PressScale> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (_pressed == value) return;
+    setState(() => _pressed = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.onTap == null) return widget.child;
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: widget.onTap,
+        onTapDown: (_) => _setPressed(true),
+        onTapUp: (_) => _setPressed(false),
+        onTapCancel: () => _setPressed(false),
+        child: AnimatedScale(
+          scale: _pressed ? 0.98 : 1.0,
+          duration: const Duration(milliseconds: 150),
+          child: widget.child,
         ),
       ),
     );

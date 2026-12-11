@@ -7,6 +7,7 @@ import 'package:my_waifu_playground/domain/entities/game_session_data.dart';
 import 'package:my_waifu_playground/domain/entities/game_state.dart';
 import 'package:my_waifu_playground/domain/entities/waifu_model.dart';
 import 'package:my_waifu_playground/domain/services/game_engine.dart';
+import 'package:my_waifu_playground/presentation/providers/locale_provider.dart';
 import 'package:my_waifu_playground/presentation/providers/progress_provider.dart';
 import 'package:my_waifu_playground/presentation/providers/storage_provider.dart';
 
@@ -27,9 +28,10 @@ class GameNotifier extends Notifier<GameState?> {
     final dialogue = ref.read(dialogueServiceProvider);
     dialogue.reset();
 
-    final primaryWaifu = getWaifuById(config.waifuId);
+    final langCode = ref.read(localeProvider).languageCode;
+    final primaryWaifu = getWaifuById(config.waifuId, langCode);
     final secondaryWaifu = config.secondWaifuId != null
-        ? getWaifuById(config.secondWaifuId!)
+        ? getWaifuById(config.secondWaifuId!, langCode)
         : null;
     final gridSize = config.gridSize;
     final winLength = GameState.winLengthForGrid(gridSize);

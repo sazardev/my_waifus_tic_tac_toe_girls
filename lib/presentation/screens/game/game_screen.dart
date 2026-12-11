@@ -7,10 +7,12 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vibration/vibration.dart';
 import 'package:my_waifu_playground/core/constants/app_colors.dart';
+import 'package:my_waifu_playground/core/services/haptics.dart';
 import 'package:my_waifu_playground/core/services/sound_service.dart';
 import 'package:my_waifu_playground/domain/entities/game_config.dart';
 import 'package:my_waifu_playground/domain/entities/game_state.dart';
 import 'package:my_waifu_playground/domain/entities/play_result.dart';
+import 'package:my_waifu_playground/l10n/app_localizations.dart';
 import 'package:my_waifu_playground/presentation/providers/game_provider.dart';
 import 'package:my_waifu_playground/presentation/providers/progress_provider.dart';
 import 'package:my_waifu_playground/presentation/widgets/animated_background.dart';
@@ -69,7 +71,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       setState(() => _trickRewardCoins = 3);
     }
 
-    final hasVibration = (await Vibration.hasVibrator()) == true;
+    final hasVibration =
+        AppHaptics.enabled && (await Vibration.hasVibrator()) == true;
     if (hasVibration) {
       Vibration.vibrate(duration: 30, amplitude: 80);
     }
@@ -96,6 +99,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final gameState = ref.watch(gameProvider);
     final progressAsync = ref.watch(progressProvider);
     final coins = progressAsync.value?.coins ?? 0;
@@ -133,7 +137,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
     if (gameState == null) {
       return const Scaffold(
-        backgroundColor: Color(0xFF1A0A15),
+        backgroundColor: AppColors.bgDark,
         body: Center(
           child: CircularProgressIndicator(color: AppColors.primary),
         ),
@@ -157,6 +161,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                     child: Row(
                       children: [
                         IconButton(
+                          tooltip: l10n.close,
                           onPressed: () {
                             ref.read(soundProvider).play(SoundEffect.navigate);
                             ref.read(gameProvider.notifier).clearGame();
@@ -172,21 +177,21 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                             gameState.previousBoard != null &&
                             !gameState.undoUsed &&
                             gameState.isPlayerTurn)
-                          Tooltip(
-                            message: 'Undo last move (-5 🪙)',
-                            child: IconButton(
-                              onPressed: () {
-                                ref.read(soundProvider).play(SoundEffect.tap);
-                                ref.read(gameProvider.notifier).undoMove();
-                              },
-                              icon: const Icon(
-                                Icons.undo_rounded,
-                                color: AppColors.textOnDark,
-                                size: 22,
-                              ),
+                          IconButton(
+                            tooltip: l10n.undoMoveTooltip,
+                            onPressed: () {
+                              ref.read(soundProvider).play(SoundEffect.tap);
+                              ref.read(gameProvider.notifier).undoMove();
+                            },
+                            icon: const Icon(
+                              Icons.undo_rounded,
+                              color: AppColors.textOnDark,
+                              size: 22,
                             ),
                           ),
-                        Expanded(child: _ScoreBoard(gameState: gameState)),
+                        Expanded(
+                          child: _ScoreBoard(l10n: l10n, gameState: gameState),
+                        ),
                         // Streak badge
                         if (gameState.winStreak >= 2)
                           Container(
@@ -196,11 +201,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFF6B35).withAlpha(40),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: const Color(0xFFFF6B35).withAlpha(120),
-                              ),
+                              color: const Color(
+                                0xFFFF6B35,
+                              ).withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(999),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -211,7 +215,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                                 ),
                                 Text(
                                   '×${gameState.winStreak}',
-                                  style: GoogleFonts.nunito(
+                                  style: GoogleFonts.plusJakartaSans(
                                     color: const Color(0xFFFF6B35),
                                     fontSize: 12,
                                     fontWeight: FontWeight.w900,
@@ -234,7 +238,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                         WaifuPortrait(
                           waifu: gameState.primaryWaifu,
                           size: 72,
-                          glowing: gameState.isAIThinking,
+
                           speaking: !gameState.isAIThinking,
                         ),
                         if (gameState.secondaryWaifu != null) ...[
@@ -242,22 +246,20 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                           WaifuPortrait(
                             waifu: gameState.secondaryWaifu!,
                             size: 56,
-                            glowing:
-                                gameState.isAIThinking &&
-                                gameState.activeWaifuId ==
-                                    gameState.secondaryWaifu!.id,
                           ),
                         ],
                         const SizedBox(width: 16),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _TurnBadge(gameState: gameState),
-                            if (gameState.isAIThinking)
-                              _ThinkingDots().animate().fadeIn(
-                                duration: const Duration(milliseconds: 200),
-                              ),
-                          ],
+                        Flexible(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _TurnBadge(l10n: l10n, gameState: gameState),
+                              if (gameState.isAIThinking)
+                                _ThinkingDots().animate().fadeIn(
+                                  duration: const Duration(milliseconds: 200),
+                                ),
+                            ],
+                          ),
                         ),
                         const Spacer(),
                         // Power button
@@ -265,6 +267,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                           Padding(
                             padding: const EdgeInsets.only(right: 16),
                             child: _PowerButton(
+                              l10n: l10n,
                               waifu: gameState.primaryWaifu,
                               used: gameState.powerUsed,
                               active:
@@ -284,6 +287,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                   // ── Turn timer ─────────────────────────────────────────────
                   if (gameState.timerMode && !gameState.isGameOver)
                     _TurnTimer(
+                      l10n: l10n,
                       key: ValueKey(gameState.isPlayerTurn),
                       seconds: 20,
                       color: gameState.primaryWaifu.primaryColor,
@@ -315,7 +319,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: 6),
-                      color: gameState.primaryWaifu.primaryColor.withAlpha(30),
+                      color: gameState.primaryWaifu.primaryColor.withValues(
+                        alpha: 0.12,
+                      ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -323,9 +329,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                           const SizedBox(width: 6),
                           Text(
                             gameState.swapFirstCell == null
-                                ? 'Swap Mode — Tap first cell'
-                                : 'Now tap second cell to swap!',
-                            style: GoogleFonts.nunito(
+                                ? l10n.swapModeFirst
+                                : l10n.swapModeSecond,
+                            style: GoogleFonts.plusJakartaSans(
                               color: gameState.primaryWaifu.primaryColor,
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
@@ -400,31 +406,44 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 }
 
 class _ScoreBoard extends StatelessWidget {
+  final AppLocalizations l10n;
   final GameState gameState;
 
-  const _ScoreBoard({required this.gameState});
+  const _ScoreBoard({required this.l10n, required this.gameState});
 
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _ScorePill(
-          label: 'You',
-          score: gameState.playerScore,
-          color: const Color(0xFFFF8FAB),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: Text(
-            '${gameState.currentRound}/${gameState.totalRounds}',
-            style: GoogleFonts.nunito(color: AppColors.textLight, fontSize: 12),
+        Flexible(
+          child: _ScorePill(
+            label: l10n.game_youLabel,
+            score: gameState.playerScore,
+            color: const Color(0xFFFF8FAB),
           ),
         ),
-        _ScorePill(
-          label: gameState.primaryWaifu.name,
-          score: gameState.aiScore,
-          color: gameState.primaryWaifu.primaryColor,
+        Flexible(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Text(
+              l10n.roundOf(gameState.currentRound, gameState.totalRounds),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.plusJakartaSans(
+                color: AppColors.textLight,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ),
+        Flexible(
+          child: _ScorePill(
+            label: gameState.primaryWaifu.name,
+            score: gameState.aiScore,
+            color: gameState.primaryWaifu.primaryColor,
+          ),
         ),
       ],
     );
@@ -447,25 +466,28 @@ class _ScorePill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withAlpha(30),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withAlpha(100)),
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            label,
-            style: GoogleFonts.nunito(
-              color: AppColors.textOnDark,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.plusJakartaSans(
+                color: AppColors.textOnDark,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           const SizedBox(width: 6),
           Text(
             '$score',
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.plusJakartaSans(
               color: color,
               fontSize: 18,
               fontWeight: FontWeight.w900,
@@ -478,9 +500,10 @@ class _ScorePill extends StatelessWidget {
 }
 
 class _TurnBadge extends StatelessWidget {
+  final AppLocalizations l10n;
   final GameState gameState;
 
-  const _TurnBadge({required this.gameState});
+  const _TurnBadge({required this.l10n, required this.gameState});
 
   @override
   Widget build(BuildContext context) {
@@ -494,8 +517,10 @@ class _TurnBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        isPlayer ? 'Your turn ✕' : '${gameState.primaryWaifu.name} ♡',
-        style: GoogleFonts.nunito(
+        isPlayer ? '${l10n.yourTurn} ✕' : '${gameState.primaryWaifu.name} ♡',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: GoogleFonts.plusJakartaSans(
           color: Colors.white,
           fontSize: 13,
           fontWeight: FontWeight.w700,
@@ -508,28 +533,32 @@ class _TurnBadge extends StatelessWidget {
 class _ThinkingDots extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    // Con movimiento reducido los puntos quedan estáticos (sin repeat).
+    // Sin clave ARB para «thinking»: el estado ya lo anuncia el TurnBadge
+    // visible junto a los puntos; se anota la clave en el reporte.
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Row(
-        children: List.generate(
-          3,
-          (i) =>
-              Container(
-                    margin: const EdgeInsets.only(right: 4),
-                    width: 6,
-                    height: 6,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      shape: BoxShape.circle,
-                    ),
-                  )
-                  .animate(
-                    onPlay: (c) => c.repeat(),
-                    delay: Duration(milliseconds: i * 200),
-                  )
-                  .fadeIn(duration: const Duration(milliseconds: 300))
-                  .fadeOut(duration: const Duration(milliseconds: 300)),
-        ),
+        children: List.generate(3, (i) {
+          final dot = Container(
+            margin: const EdgeInsets.only(right: 4),
+            width: 6,
+            height: 6,
+            decoration: const BoxDecoration(
+              color: AppColors.primary,
+              shape: BoxShape.circle,
+            ),
+          );
+          if (reduceMotion) return dot;
+          return dot
+              .animate(
+                onPlay: (c) => c.repeat(),
+                delay: Duration(milliseconds: i * 200),
+              )
+              .fadeIn(duration: const Duration(milliseconds: 300))
+              .fadeOut(duration: const Duration(milliseconds: 300));
+        }),
       ),
     );
   }
@@ -544,27 +573,24 @@ class _TrickRewardBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFD700),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.amber.withValues(alpha: 0.55),
-            blurRadius: 10,
-            spreadRadius: 1,
-          ),
-        ],
+        color: AppColors.gold,
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('🪙', style: TextStyle(fontSize: 18)),
+          const Icon(
+            Icons.monetization_on_rounded,
+            color: AppColors.bgDark,
+            size: 17,
+          ),
           const SizedBox(width: 5),
           Text(
             '+$coins',
-            style: GoogleFonts.nunito(
-              color: Colors.black,
+            style: GoogleFonts.plusJakartaSans(
+              color: AppColors.bgDark,
               fontSize: 15,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w800,
             ),
           ),
         ],
@@ -576,6 +602,7 @@ class _TrickRewardBadge extends StatelessWidget {
 // ── Turn Timer ────────────────────────────────────────────────────────────────
 
 class _TurnTimer extends StatefulWidget {
+  final AppLocalizations l10n;
   final int seconds;
   final Color color;
   final VoidCallback onTimeUp;
@@ -583,6 +610,7 @@ class _TurnTimer extends StatefulWidget {
 
   const _TurnTimer({
     super.key,
+    required this.l10n,
     required this.seconds,
     required this.color,
     required this.onTimeUp,
@@ -654,7 +682,7 @@ class _TurnTimerState extends State<_TurnTimer> {
               child: LinearProgressIndicator(
                 value: frac,
                 minHeight: 6,
-                backgroundColor: Colors.white.withAlpha(20),
+                backgroundColor: AppColors.hairline,
                 valueColor: AlwaysStoppedAnimation<Color>(barColor),
               ),
             ),
@@ -662,15 +690,18 @@ class _TurnTimerState extends State<_TurnTimer> {
           const SizedBox(width: 8),
           Text(
             '$_remaining',
-            style: GoogleFonts.nunito(
+            style: GoogleFonts.plusJakartaSans(
               color: barColor,
               fontSize: 13,
               fontWeight: FontWeight.w900,
             ),
           ),
           Text(
-            ' s',
-            style: GoogleFonts.nunito(color: AppColors.textLight, fontSize: 11),
+            widget.l10n.game_secondsSuffix,
+            style: GoogleFonts.plusJakartaSans(
+              color: AppColors.textLight,
+              fontSize: 11,
+            ),
           ),
         ],
       ),
@@ -681,12 +712,14 @@ class _TurnTimerState extends State<_TurnTimer> {
 // ── Power Button ──────────────────────────────────────────────────────────────
 
 class _PowerButton extends StatelessWidget {
+  final AppLocalizations l10n;
   final dynamic waifu;
   final bool used;
   final bool active;
   final VoidCallback onTap;
 
   const _PowerButton({
+    required this.l10n,
     required this.waifu,
     required this.used,
     required this.active,
@@ -698,51 +731,64 @@ class _PowerButton extends StatelessWidget {
     final color = waifu.primaryColor as Color;
     final enabled = !used && active;
 
-    return GestureDetector(
-      onTap: enabled ? onTap : null,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: enabled ? color.withAlpha(40) : Colors.white.withAlpha(10),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: enabled ? color.withAlpha(180) : Colors.white.withAlpha(30),
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(waifu.emoji as String, style: const TextStyle(fontSize: 16)),
-            const SizedBox(width: 4),
-            Text(
-              used ? 'Used' : _powerName(waifu.id as int),
-              style: GoogleFonts.nunito(
-                color: enabled ? color : AppColors.textLight,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      child: GestureDetector(
+        onTap: enabled ? onTap : null,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+          child: Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: enabled
+                    ? color.withValues(alpha: 0.14)
+                    : AppColors.surfaceRaised.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    waifu.emoji as String,
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    used
+                        ? l10n.game_powerUsed
+                        : _powerName(l10n, waifu.id as int),
+                    style: GoogleFonts.plusJakartaSans(
+                      color: enabled ? color : AppColors.textLight,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  String _powerName(int waifuId) {
+  String _powerName(AppLocalizations l10n, int waifuId) {
     switch (waifuId) {
       case 0:
-        return 'Peek ✨';
+        return l10n.game_powerPeek;
       case 1:
-        return 'Freeze ❄️';
+        return l10n.game_powerFreeze;
       case 2:
-        return 'Swap ♻️';
+        return l10n.game_powerSwap;
       case 3:
-        return 'Double ♡♡';
+        return l10n.game_powerDouble;
       case 4:
-        return 'Oracle 🔮';
+        return l10n.game_powerOracle;
       default:
-        return 'Power ✨';
+        return l10n.game_powerDefault;
     }
   }
 }

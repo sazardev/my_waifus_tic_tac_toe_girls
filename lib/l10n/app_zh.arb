@@ -1,0 +1,1244 @@
+{
+  "@@locale": "zh",
+  "appTitle": "My Waifu Playground",
+  "cancel": "取消",
+  "allow": "允许",
+  "ok": "确定",
+  "buy": "购买",
+  "save": "保存",
+  "share": "分享",
+  "continueAction": "继续",
+  "backToMap": "返回地图",
+  "tryAgain": "重试",
+  "map": "地图",
+  "close": "关闭",
+  "errorWith": "错误：{error}",
+  "@errorWith": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSaving": "保存出错：{error}",
+  "@errorSaving": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSharing": "分享出错：{error}",
+  "@errorSharing": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "freeMode": "自由模式",
+  "store": "商店",
+  "gallery": "图库",
+  "backgrounds": "背景",
+  "progress": "进度",
+  "history": "历史记录",
+  "myWaifus": "我的 Waifu 们",
+  "chooseWaifu": "选择你的 Waifu",
+  "chooseRivals": "选择你的对手",
+  "duo": "双人",
+  "gameSetup": "游戏设置",
+  "boardSize": "棋盘大小",
+  "boardClassic": "经典款",
+  "difficulty": "难度",
+  "turnTimer": "回合计时器",
+  "secondsPerTurn": "每回合 20 秒",
+  "autoMoveHint": "时间耗尽时自动落子",
+  "pickAMiniGame": "选择一个小游戏来玩",
+  "vsLabel": "VS",
+  "youWon": "你赢了！",
+  "drawResult": "平局",
+  "youLost": "你输了",
+  "winStreak": "{count} 连胜！",
+  "@winStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coinsWord": "金币",
+  "giftEarnedBanner": "获得礼物——点击继续",
+  "yourTurn": "你的回合",
+  "swapModeFirst": "交换模式——点击第一个格子",
+  "swapModeSecond": "现在点击第二个格子进行交换！",
+  "undoMoveTooltip": "撤销上一步（-5 金币）",
+  "giftTitle": "送给你的礼物",
+  "giftSubtitle": "{name} 为你准备了一份特别的礼物",
+  "@giftSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "giftTapHint": "点击礼盒打开它",
+  "giftKeepGoing": "继续加油",
+  "giftAlmostThere": "就快好了",
+  "giftOpening": "正在打开",
+  "newImageUnlocked": "解锁新图片！",
+  "unlockedImageOf": "{name} 的新图片",
+  "@unlockedImageOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "savedToGallery": "已保存到图库",
+  "galleryPermissionTitle": "图库权限",
+  "galleryPermissionBody": "若要将这张图片保存到你的图库，应用需要写入照片的权限。",
+  "galleryAccessDenied": "图库访问被拒绝。请在设置中允许访问。",
+  "storyMode": "剧情模式",
+  "levelsProgress": "已完成 {done} / 20 关",
+  "@levelsProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "playAction": "开始",
+  "allWaifusConquered": "你征服了所有的 Waifu！",
+  "trueChampion": "一颗真心的冠军。",
+  "chapterWord": "章节",
+  "lockedWord": "已锁定",
+  "noGamesYet": "还没有玩过游戏",
+  "playToSeeHistory": "来玩一局，这里就会显示你的历史记录！",
+  "gameDialogues": "游戏对白：",
+  "nextLevel": "下一关",
+  "winsRemaining": "还需赢 {count} 场",
+  "@winsRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesPlayed": "已玩 {count} 局",
+  "@gamesPlayed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "winsLabel": "胜场",
+  "lossesLabel": "败场",
+  "drawsLabel": "平局",
+  "levelShort": "Lv. {level}",
+  "@levelShort": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "noImagesAvailable": "暂时没有可用的图片。",
+  "savedBadge": "已保存",
+  "unlockImage": "解锁图片",
+  "imageUnlocked": "图片解锁成功！",
+  "noCoins": "暂无金币",
+  "permissionDenied": "权限被拒绝",
+  "buyConfirmTitle": "购买 {name} 吗？",
+  "@buyConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemUnlocked": "{name} 解锁成功！",
+  "@itemUnlocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notEnoughCoins": "金币不足",
+  "coinsAmount": "{count} 金币",
+  "@coinsAmount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "winsRequired": "需要 {count} 胜",
+  "@winsRequired": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noGalleryUnlocked": "还没有解锁任何图库图片！",
+  "about": "关于",
+  "herStory": "她的故事",
+  "personalDetails": "个人资料",
+  "likesAndDislikes": "喜欢与不喜欢",
+  "likes": "喜欢",
+  "dislikes": "不喜欢",
+  "bondLevel": "羁绊等级 {level}",
+  "@bondLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "bondProgress": "{current}/5 场胜利",
+  "@bondProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "visitStore": "前往商店",
+  "languageTitle": "语言",
+  "languageSubtitle": "选择应用语言",
+  "levelOf": "等级 {level} · {name}",
+  "@levelOf": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roundOf": "第 {round}/{total} 回合",
+  "@roundOf": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "movesCount": "{count} 步",
+  "@movesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detailBirthday": "生日",
+  "detailStarSign": "星座",
+  "detailHobbies": "爱好",
+  "detailFaveFood": "最爱食物",
+  "detailFaveGame": "最爱游戏",
+  "detailSecret": "秘密",
+  "completeMoreLevels": "完成更多关卡，即可与她见面",
+  "unknownWaifu": "??? ???",
+  "bio0Story": "Sakura 从小就在樱花树环绕中长大，她对艺术的热爱也同样自然地萌芽了。她用速写本画满各季的植物插图和压花。表面上她看起来是个温柔又爱做梦的女孩——但坐在她对面下棋时，你就会发现她其实是一位安静好胜的策略家，多年来一直在研究花瓣的纹路。她桌上放着一块心形橡皮擦当作幸运物，虽然它到底有没有灵验过，她绝对不会承认。\n\n那个安静的午后，她抱着速写本走进游戏厅，本来只是想看看花瓣飘落——结果因为有人一直在抬头看她，而不是低头看手机，就留了下来。如今她总会回来，盼着能遇到一位愿意坐下来、慢慢来，并认真地叫出她名字的玩家。晚上，她一边咬着铅笔一边重播你们的上一局，还会因为自己还没原谅自己错过的一步棋，笑着入睡。",
+  "bio0Tagline": "再靠近一点点……我已经帮你在我对面留好座位啦。",
+  "bio0Like1": "你不慌不忙地坐在她身边",
+  "bio0Like2": "夸她的速写画",
+  "bio0Like3": "你记得住她说过的小事",
+  "bio0Like4": "一局她也许能赢下的温柔对局",
+  "bio0Like5": "悄悄塞进她速写本里的小纸条",
+  "bio0Like6": "你多留一会儿",
+  "bio0Dislike1": "话说到一半就被忽视",
+  "bio0Dislike2": "你的手机抢走了你的目光",
+  "bio0Dislike3": "不经思考的匆忙落子",
+  "bio0Dislike4": "越界的玩笑，让她觉得不再温柔",
+  "bio0Birthday": "4月1日 🌸",
+  "bio0StarSign": "白羊座 ♈",
+  "bio0Hobbies": "画画、压花、仰望星星",
+  "bio0FaveFood": "樱花麻糬 🍡",
+  "bio0FaveGame": "Tic-Tac-Toe（当然啦）",
+  "bio0Secret": "她的心形橡皮擦就是她的幸运物。她才不承认呢。",
+  "bio1Story": "Yuki 在漫长的冬天里长大，因此学会了在静谧中找到美。她在十二岁之前就记住了每一个星座——不是从课本里记的，而是从小说中那些角色仰望同一片星空时看到的。她总是表现得冷漠又理性，但她那本日记可不“只是笔记”，不管她怎么告诉你。她冰冷的外表之下，其实藏着一个非常在意输赢的人——更在意的，是下出一盘完美的棋。\n\n初雪过后，她开始往游戏厅跑，告诉自己只是想要一个不会太快放弃的对手。最近，她一直在等某个特定的玩家——那个会质疑她的棋、会记得她的棋，还敢向她要求再来一局的人。临睡前，她会把每局棋都写进日记，把他最好的一步下划两道线，并在星座里做梦：她发誓，最亮的那一颗星的形状，正好和他还在寻找的那条胜利连线一模一样。",
+  "bio1Tagline": "别误会……我留到这么晚，只是为了打败值得我打败的对手。",
+  "bio1Like1": "你堂堂正正地赢了她",
+  "bio1Like2": "一局势均力敌、值得再战的对局",
+  "bio1Like3": "深夜对局，只有你们两个",
+  "bio1Like4": "你注意到了她最妙的一步",
+  "bio1Like5": "你全神贯注地盯着她的每一步",
+  "bio1Like6": "她嘴上说不要、其实很想再来一局",
+  "bio1Dislike1": "输了却不要求再来一局",
+  "bio1Dislike2": "像是同情的轻松胜利",
+  "bio1Dislike3": "她说话时你心不在焉地移开视线",
+  "bio1Dislike4": "下出精彩一步后却被忽视",
+  "bio1Birthday": "12月21日 ❄️",
+  "bio1StarSign": "射手座 ♐",
+  "bio1Hobbies": "观星、阅读、策略谜题",
+  "bio1FaveFood": "抹茶的一切 🍵",
+  "bio1FaveGame": "国际象棋（她让你以为是 Tic-Tac-Toe）",
+  "bio1Secret": "她的日记绝对不是“只是笔记”。别问。",
+  "bio2Story": "Hana 白天经营着一家花店，晚上则经营一个匿名美妆博客——她有一万名粉丝，却没人知道她在现实中是谁。她很早就把调情当作一种沟通方式，后来也就分不清调情和日常交谈有什么区别了。她还悄悄在网上修完了一门博弈论课程，理由是“好奇心”。她的草莓挞配方从来没有分享给任何人。她在等一个合适的时机。\n\n她锁好花店后不久便踏进游戏厅，围裙换成了她最爱的红裙，嘴里还哼着小调。她其实不是真的为了 Tic-Tac-Toe 而来——她在等一个能直视她的目光、能反击调侃又不退缩，并能让输棋也像一种邀约的玩家。睡前，她会写一篇关于神秘挑战者的博客草稿，把他的名字删了三次，然后一想到他明天又会走进来，就笑着上床睡觉。",
+  "bio2Tagline": "小心点哦，亲爱的……我赢的时候，撩人可是会更厉害的。",
+  "bio2Like1": "隔着棋盘正视她的目光",
+  "bio2Like2": "在步与步之间回撩她",
+  "bio2Like3": "以微弱差距输给你",
+  "bio2Like4": "她没有刻意索取的赞美",
+  "bio2Like5": "一场拖到傍晚的慢棋",
+  "bio2Like6": "你为她留了个好座位",
+  "bio2Dislike1": "她说话时你只顾刷手机",
+  "bio2Dislike2": "迟到了还装作没迟到",
+  "bio2Dislike3": "她正玩得开心时你作弊",
+  "bio2Dislike4": "你看着任何人，就是不看她",
+  "bio2Birthday": "6月15日 🌺",
+  "bio2StarSign": "双子座 ♊",
+  "bio2Hobbies": "烹饪、美妆、跳舞、博弈论",
+  "bio2FaveFood": "草莓挞 🍓",
+  "bio2FaveGame": "任何她能笑着赢下的游戏",
+  "bio2Secret": "10000 名匿名博客粉丝。她对此很淡定。",
+  "bio3Story": "Miku 以一种大多数人都跟不上的频率运转着。她收养了一只名叫 Daifuku 的兔子，在日出前就去远足，还对世上每一首音乐都有自己的看法。她是那种看自然纪录片也会哭的人——每一次都哭，无一例外，就连已经看过两遍的集数也不例外。她不觉得这是什么弱点。她的品味好得很。\n\n某个日出时分，她揣着 Daifuku 的照片冲进游戏厅，精神头比那个时辰该有的多得多，逢人就问有没有人玩再战局。她一次次回来的理由，是那个愿意多玩一局、看她胜利时蹦蹦跳跳还会笑，并把失败当成一段故事、而不是一种情绪的玩家。晚上，Daifuku 在她脚边安顿下来后，她会哼一首只有她自己能听见的歌，入睡时还在规划一条散步路线——想和一个能跟上她、最后气喘吁吁地笑着回家的人一起走。",
+  "bio3Tagline": "再留一局嘛……我已经给你留好再战局（还有一个拥抱）啦。",
+  "bio3Like1": "多玩一局，变成小仪式",
+  "bio3Like2": "你看她胜利蹦跳时笑出来",
+  "bio3Like3": "你赢了她，然后抱一抱就好",
+  "bio3Like4": "整局对局里，你都全神贯注地看着她",
+  "bio3Like5": "你叫得出 Daifuku 的名字",
+  "bio3Like6": "不匆忙的告别",
+  "bio3Dislike1": "没有“打得好”拥抱的沉默落败",
+  "bio3Dislike2": "不道别就溜走",
+  "bio3Dislike3": "你盯着门口，而不是盯着她",
+  "bio3Dislike4": "她想逗你开心时你却沉默不语",
+  "bio3Birthday": "3月9日 🌿",
+  "bio3StarSign": "双鱼座 ♓",
+  "bio3Hobbies": "远足、音乐、照顾小动物",
+  "bio3FaveFood": "所有甜食，无一例外 🍬",
+  "bio3FaveGame": "任何有朋友和活力的游戏",
+  "bio3Secret": "她看自然纪录片会哭。每次都哭。至今如此。",
+  "bio4Story": "Rei 研究过天文学、哲学、三种已消亡的语言，还有十七位诗人的全集。她独居——除了有一只她坚称无名的黑猫。它其实不是无名。她第一晚就给它起了名字。她只是决定，公开这个名字会毁掉神秘感，所以两年来她一直守住这条界线。她 Tic-Tac-Toe 下得很好，因为她看棋盘的方式和看宇宙一样：安静、完整，并且提前一步。\n\n一个雨夜，她来到游戏厅，没有向任何人自我介绍，只要求一张安静的棋盘。她回来，是为了那个不会填满每一阵沉默、能注意到她藏在明处的那一步棋，并且不用提高声音就能让她惊讶的玩家。睡前，她会在黑猫身边——那只她依然不告诉任何人名字的猫——重播他的最近三步，像翻动河里的石头一样细细端详，然后梦见宇宙礼貌地、破例一次，让某个人靠得比星星更近一点。",
+  "bio4Tagline": "再留一会儿吧。我可不会把我的夜晚分给随便什么人。",
+  "bio4Like1": "一步让她惊讶的精妙棋",
+  "bio4Like2": "你注意到了她藏起来的那一步",
+  "bio4Like3": "赢得她难得的、安静的微笑",
+  "bio4Like4": "一个不慌不忙、只有两人的夜晚",
+  "bio4Like5": "对局结束后你还留下来",
+  "bio4Like6": "一个她想被问到的问题",
+  "bio4Dislike1": "不经思考的匆忙对局",
+  "bio4Dislike2": "她看着你时你移开视线",
+  "bio4Dislike3": "把夜晚浪费掉的闲聊",
+  "bio4Dislike4": "输给一个心不在焉的玩家",
+  "bio4Birthday": "10月31日 🌙",
+  "bio4StarSign": "天蝎座 ♏",
+  "bio4Hobbies": "天文学、哲学、享受安静",
+  "bio4FaveFood": "黑巧克力与红茶 🍫",
+  "bio4FaveGame": "她在脑子里已经解开的那盘棋",
+  "bio4Secret": "她确实给猫起了名字。她谁都没告诉。猫知道。",
+  "mg1_memoryPeekHint": "记忆大爆发！👀 记住这 2 张牌……",
+  "mg1_memoryStreakHint": "点击牌面翻开——🔥 x{streak} 连对（每配对一组 +2 秒！）",
+  "@mg1_memoryStreakHint": {
+    "placeholders": {
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_memoryHint": "点击牌面翻开——配对全部 {pairs} 组！",
+  "@mg1_memoryHint": {
+    "placeholders": {
+      "pairs": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_simonWrong": "错了！💔",
+  "mg1_simonReverseYourTurn": "现在要倒着点！🔄",
+  "mg1_simonReverseWatch": "仔细看……然后倒着点！🔄",
+  "mg1_simonWatchCarefully": "仔细看着……",
+  "mg1_simonYourTurn": "现在轮到你了！",
+  "mg1_simonGetReady": "准备好……",
+  "mg1_simonRoundInfo": "第 {round}/{total} 回合  •  序列长度：{length}",
+  "@mg1_simonRoundInfo": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_simonHintEasyOne": "看好序列，然后重复它。还剩 1 次重试机会——不许刷分，重玩不会让序列变长。",
+  "mg1_simonHintEasyOther": "看好序列，然后重复它。还剩 {count} 次重试机会——不许刷分，重玩不会让序列变长。",
+  "@mg1_simonHintEasyOther": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_simonHintHard": "看好序列，然后重复它。从第 5 回合起，有些回合要倒着来——横幅会告诉你！",
+  "mg1_simonHintNormal": "看好序列，然后按同样顺序重复它。",
+  "mg1_heartCatchHint": "点击落下的爱心！在 {seconds} 秒内接住 {target} 颗。",
+  "@mg1_heartCatchHint": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_tapRushHint": "在圆圈消失前点中它们！漏掉 {maxMisses} 次 = 游戏结束。",
+  "@mg1_tapRushHint": {
+    "placeholders": {
+      "maxMisses": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_patternMemoriseHint": "记住这个图案…… ⏱ {seconds} 秒",
+  "@mg1_patternMemoriseHint": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "mg1_patternRecreate": "把它还原出来！",
+  "mg1_patternCorrect": "✨ 正确率 {percent}%！",
+  "@mg1_patternCorrect": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_patternTryAgain": "💔 {percent}%——再试一次",
+  "@mg1_patternTryAgain": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_patternScoreboard": "回合 {roundsWon}/{roundsNeeded} • 漏失 {fails}/{maxFails} • 需要 ≥{percent}%",
+  "@mg1_patternScoreboard": {
+    "placeholders": {
+      "roundsWon": {
+        "type": "int"
+      },
+      "roundsNeeded": {
+        "type": "int"
+      },
+      "fails": {
+        "type": "int"
+      },
+      "maxFails": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_patternSubmit": "提交",
+  "mg1_patternHint": "以 ≥{percent}% 的准确率赢下 {roundsNeeded} 个回合 • 漏失 {maxMisses} 次 = 失败。",
+  "@mg1_patternHint": {
+    "placeholders": {
+      "roundsNeeded": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      },
+      "maxMisses": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_wordCorrect": "✨ 回答正确！",
+  "mg1_wordCorrectStreak": "✨ 回答正确！ 🔥 x{streak}",
+  "@mg1_wordCorrectStreak": {
+    "placeholders": {
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_wordWrong": "💔 不对——{word}",
+  "@mg1_wordWrong": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "mg1_wordUndo": "撤销",
+  "mg1_wordProgress": "拼出 {letters} 个字母（已放 {placed}/{letters}）  •  {wordsWon}/{winTarget} 个单词",
+  "@mg1_wordProgress": {
+    "placeholders": {
+      "letters": {
+        "type": "int"
+      },
+      "placed": {
+        "type": "int"
+      },
+      "wordsWon": {
+        "type": "int"
+      },
+      "winTarget": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_balloonNext": "下一个：{target}",
+  "@mg1_balloonNext": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_balloonNextStreak": "下一个：{target} 🔥x{streak}",
+  "@mg1_balloonNextStreak": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      },
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_balloonHint": "按 1 → {total} 的顺序点击气球  •  出错 {maxMisses} 次 = 失败",
+  "@mg1_balloonHint": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "maxMisses": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_balloonHintGold": "按 1 → {total} 的顺序点击气球  •  出错 {maxMisses} 次 = 失败  •  ⭐ 金色气球点错顺序 = +1 条生命",
+  "@mg1_balloonHintGold": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "maxMisses": {
+        "type": "int"
+      }
+    }
+  },
+  "mg2_colorRememberOrder": "记住顺序！（{count} 种颜色）",
+  "@mg2_colorRememberOrder": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mg2_colorReproduceSequence": "把序列复现出来！",
+  "mg2_colorWrongItWas": "错了！正确答案是 {color}",
+  "@mg2_colorWrongItWas": {
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "mg2_colorIceBlue": "冰蓝色",
+  "mg2_colorPink": "粉色",
+  "mg2_colorGold": "金色",
+  "mg2_colorMint": "薄荷绿",
+  "mg2_colorPurple": "紫色",
+  "mg2_colorOrange": "橙色",
+  "mg2_mathGetCorrectToWin": "答对 {need}/{total} 题即可获胜",
+  "@mg2_mathGetCorrectToWin": {
+    "placeholders": {
+      "need": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mg2_emojiRemember": "记住这些表情符号！",
+  "mg2_emojiWasInSequence": "这个在序列里出现过吗？",
+  "mg2_emojiYes": "是！",
+  "mg2_emojiNo": "否",
+  "mg2_emojiRoundWin": "{correct}/{total}——本轮胜利！",
+  "@mg2_emojiRoundWin": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mg2_emojiRoundMissed": "{correct}/{total}——没记住！",
+  "@mg2_emojiRoundMissed": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mg2_emojiWinHint": "赢下 {rounds} 个回合  •  每轮需要答对 {need}/{total}",
+  "@mg2_emojiWinHint": {
+    "placeholders": {
+      "rounds": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mg2_drawTraced": "已描绘 {done} / {total}",
+  "@mg2_drawTraced": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mg2_drawTapDot": "点击圆点  {dot}  来描绘出爱心！",
+  "@mg2_drawTapDot": {
+    "placeholders": {
+      "dot": {
+        "type": "int"
+      }
+    }
+  },
+  "mg2_drawPerfectTrace": "描绘得完美无缺！",
+  "mg2_puzzleSolved": "解开了！",
+  "mg2_puzzleSlideHint": "滑动拼块，按 1 → 8 的顺序排列",
+  "mg2_puzzleMoves": "步数：{count} / {total}",
+  "@mg2_puzzleMoves": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mg2_puzzleUndo": "撤销",
+  "mg2_puzzleTapHint": "点击缺口旁边的拼块来滑动它",
+  "mg2_spotFound": "已找到 {found} / {total}",
+  "@mg2_spotFound": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mg2_spotOriginal": "原图",
+  "mg2_spotFindDiffs": "找出不同之处 →",
+  "mg2_spotTapHint": "点击右侧看起来不一样的格子！",
+  "mg3_perfect": "完美！",
+  "mg3_good": "很好！",
+  "mg3_miss": "错过！",
+  "mg3_tooEarly": "太早了！",
+  "mg3_tooLate": "太晚了！",
+  "mg3_rhythmTapInstruction": "当圆环碰到白色区域时点击！",
+  "mg3_secondsCount": "{count} 秒",
+  "@mg3_secondsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mg3_correct": "正确！",
+  "mg3_itWasEmoji": "答案是 {emoji}",
+  "@mg3_itWasEmoji": {
+    "placeholders": {
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "mg3_shadowFinalRound": "最后一轮！哪个表情符号藏在影子里？",
+  "mg3_shadowWhichEmoji": "哪个表情符号藏在影子里？",
+  "mg3_notAMatchTryAgain": "配对错误——再试一次！",
+  "mg3_nowTapMatchingHeart": "现在点击相配的爱心！",
+  "mg3_tapHeartToStartConnecting": "点击一颗爱心开始连线",
+  "mg3_colorPink": "粉色",
+  "mg3_colorBlue": "蓝色",
+  "mg3_colorYellow": "黄色",
+  "mg3_correctOfTotal": "答对 {correct} / {total}",
+  "@mg3_correctOfTotal": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mg3_paintEachZoneInstruction": "给每个区域涂色！1️⃣ 粉色 · 2️⃣ 蓝色 · 3️⃣ 黄色",
+  "mg3_tapToPaint": "点击涂色",
+  "mg3_tapStarFirst": "先点击 ⭐ #{n}！",
+  "@mg3_tapStarFirst": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mg3_tapStarNext": "接下来点击星星 #{n}！",
+  "@mg3_tapStarNext": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mg3_complete": "完成！",
+  "mg3_target": "目标：",
+  "mg3_nowTapAnotherTileToSwap": "现在点击另一块拼块来交换！",
+  "mg3_tapTileToSelectIt": "点击一块拼块选中它",
+  "mg4_you": "你",
+  "mg4_getReady": "准备好……",
+  "mg4_waitForIt": "等着…… 👀",
+  "mg4_tapNow": "现在点击！ ⚡",
+  "mg4_tooEarlyRound": "太早了！😤 本轮归她了",
+  "mg4_youWinRound": "你赢了！ 🎉",
+  "mg4_nameWins": "{name} 赢了！ 😏",
+  "@mg4_nameWins": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mg4_reactionBoth": "你 {playerMs}ms · {name} {waifuMs}ms",
+  "@mg4_reactionBoth": {
+    "placeholders": {
+      "playerMs": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "waifuMs": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_reactionWaifuNotTapped": "{name} {waifuMs}ms · 你还没点",
+  "@mg4_reactionWaifuNotTapped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "waifuMs": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_reactionWaifuTooEarly": "{name} {waifuMs}ms · 太早了！",
+  "@mg4_reactionWaifuTooEarly": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "waifuMs": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_reactionInstruction": "看到 ⚡「现在点击！」时点击",
+  "mg4_cardScore": "（{playerValue} 比 {waifuValue}）",
+  "@mg4_cardScore": {
+    "placeholders": {
+      "playerValue": {
+        "type": "int"
+      },
+      "waifuValue": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_cardWaifuWins": "{name} 赢了！ 😏（{waifuValue} 比 {playerValue}）",
+  "@mg4_cardWaifuWins": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "waifuValue": {
+        "type": "int"
+      },
+      "playerValue": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_cardValue": "（数值：{value}）",
+  "@mg4_cardValue": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_isChoosing": "{name} 正在挑选…… 🤔",
+  "@mg4_isChoosing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mg4_pickYourCard": "选你的牌！",
+  "mg4_youChose": "你选了：",
+  "mg4_cellsLeftClaimMore": "还剩 {count} 格 · 抢到的要比 {name} 更多！",
+  "@mg4_cellsLeftClaimMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mg4_numberYouGotIt": "你抢到了！ 🎉 {ms}ms",
+  "@mg4_numberYouGotIt": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_numberWaifuFaster": "{name} 更快！ 😤 {ms}ms",
+  "@mg4_numberWaifuFaster": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_tapTarget": "点击：{target}",
+  "@mg4_tapTarget": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_findTapTarget": "先找出并点击目标数字！",
+  "mg4_tapHeartsBeforeName": "抢在 {name} 之前点击爱心！",
+  "@mg4_tapHeartsBeforeName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mg4_tapTileNext": "接下来点击拼块 #{n}！",
+  "@mg4_tapTileNext": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_done": "🎉 完成！",
+  "mg4_finishBeforeName": "在 {name} 之前完成！",
+  "@mg4_finishBeforeName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mg4_tapTileFirst": "先点击 #{n}！",
+  "@mg4_tapTileFirst": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_nextTile": "下一个：#{n}",
+  "@mg4_nextTile": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_bubbleInstruction": "按 1 → {count} 的顺序戳破气泡！",
+  "@mg4_bubbleInstruction": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profile_bondAndStats": "羁绊与战绩",
+  "profile_winRate": "胜率",
+  "profile_totalGames": "总对局数",
+  "profile_galleryHint": "赢下比赛并去商店逛逛，收集 {name} 的图片。",
+  "@profile_galleryHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profile_personalityShy": "害羞又甜美",
+  "profile_personalityTsundere": "傲娇",
+  "profile_personalityFlirty": "撩人",
+  "profile_personalityCheerful": "活泼开朗",
+  "profile_personalityMysterious": "神秘莫测",
+  "levelmapFreePlay": "自由游玩",
+  "selectNext": "下一步 ♡",
+  "selectNextDuoVs1": "下一步 ♡  （2 对 1）",
+  "selectNextPickRival": "下一步 ♡  （选择对手）",
+  "selectLevelWins": "Lv.{level}  •  {wins} 胜",
+  "@selectLevelWins": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "wins": {
+        "type": "int"
+      }
+    }
+  },
+  "selectPersonalityShy": "🌸 害羞又甜美",
+  "selectPersonalityTsundere": "❄️ 傲娇",
+  "selectPersonalityFlirty": "🌺 撩人",
+  "selectPersonalityCheerful": "🌿 活泼开朗",
+  "selectPersonalityMysterious": "🌙 神秘莫测",
+  "configTwoVsOne": "2 对 1 ♡",
+  "configVsYou": "对阵你 ♡",
+  "configPlay": "开始！  ♡",
+  "configDifficultyEasyName": "萌系简单",
+  "configDifficultyNormalName": "普通",
+  "configDifficultyHardName": "傲娇困难",
+  "configDifficultyEasyDesc": "轻松又有趣",
+  "configDifficultyNormalDesc": "均衡的挑战",
+  "configDifficultyHardDesc": "毫不留情——敢来挑战吗？",
+  "freeMemoryMatch": "记忆配对",
+  "freeSimonSays": "Simon Says",
+  "freeHeartCatch": "接爱心",
+  "freeTapRush": "点击冲刺",
+  "freePatternMirror": "图案镜像",
+  "freeWordScramble": "单词拼字",
+  "freeBalloonPop": "戳气球",
+  "freeColorChain": "颜色接龙",
+  "freeMathSprint": "数学冲刺",
+  "freeEmojiSequence": "表情序列",
+  "game_youLabel": "你",
+  "game_powerUsed": "已使用",
+  "game_powerPeek": "窥看 ✨",
+  "game_powerFreeze": "冻结 ❄️",
+  "game_powerSwap": "交换 ♻️",
+  "game_powerDouble": "双倍 ♡♡",
+  "game_powerOracle": "神谕 🔮",
+  "game_powerDefault": "能力 ✨",
+  "game_secondsSuffix": " 秒",
+  "result_shareWinText": "我刚在《My Waifu Playground》中击败了 {name} {emoji}！ ♡",
+  "@result_shareWinText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "result_sharePlayText": "正在《My Waifu Playground》中和 {name} {emoji} 一起玩！ ♡",
+  "@result_sharePlayText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "result_fallbackWin": "{emoji} 你太厉害了！下次我一定赢你…… ♡",
+  "@result_fallbackWin": {
+    "placeholders": {
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "result_fallbackDraw": "{emoji} 平局！我们真是天生一对~ ♡",
+  "@result_fallbackDraw": {
+    "placeholders": {
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "result_fallbackLose": "{emoji} 下次好运！我会等你的 ♡",
+  "@result_fallbackLose": {
+    "placeholders": {
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "gift_shareUnlocked": "我刚在《My Waifu Playground》中解锁了 {name} 的图片！{emoji}",
+  "@gift_shareUnlocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "gift_openBoxSemantics": "打开礼盒",
+  "store_allFilter": "全部",
+  "store_shareText": "✨ 我的 Waifus 图库",
+  "store_permissionDeniedBody": "图库访问被拒绝。若要保存图片，请前往：\n\n设置 → 应用 → My Waifus TTT → 权限 → 照片 / 媒体\n\n并允许访问。",
+  "store_ownedBadge": "♡ 已拥有",
+  "store_freeLabel": "免费",
+  "waifus_personalityShy": "害羞",
+  "waifus_personalityTsundere": "傲娇",
+  "waifus_personalityFlirty": "撩人",
+  "waifus_personalityCheerful": "活泼开朗",
+  "waifus_personalityMysterious": "神秘",
+  "waifus_profile": "个人资料",
+  "history_win": "胜",
+  "history_loss": "败",
+  "history_minutesAgo": "{count} 分钟前",
+  "@history_minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "history_hoursAgo": "{count} 小时前",
+  "@history_hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "history_daysAgo": "{count} 天前",
+  "@history_daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "history_yesterday": "昨天",
+  "shell_typeDrawTrace": "描绘轨迹",
+  "shell_typePuzzleSlide": "拼图滑动",
+  "shell_typeSpotDiff": "找不同",
+  "shell_typeRhythmTap": "节奏点击",
+  "shell_typeShadowMatch": "影子配对",
+  "shell_typeHeartConnect": "爱心连线",
+  "shell_typeColorPaint": "涂色",
+  "shell_typeStarTrace": "星星描绘",
+  "shell_typeWaifuPuzzle": "Waifu 拼图",
+  "shell_typeBubbleFloat": "气泡漂浮",
+  "shell_typeReactionDuel": "反应力对决",
+  "shell_typeColorTerritory": "颜色领地",
+  "shell_typeCardBattle": "卡牌战斗",
+  "shell_typeNumberDuel": "数字对决",
+  "shell_typeWhackBattle": "敲击大战",
+  "shell_typeTileRace": "拼块竞速",
+  "lvlTitle1": "画出她的心 ✏️",
+  "lvlTitle10": "跟上她的节奏 🎵",
+  "lvlTitle100": "Rei 的盛大终章 🎈",
+  "lvlTitle11": "比 Sakura 还快 ⚤️",
+  "lvlTitle12": "花瓣领地 🗺️",
+  "lvlTitle13": "绽放对决 🃏",
+  "lvlTitle14": "花瓣计数 🔢",
+  "lvlTitle15": "敲打花朵 🐹",
+  "lvlTitle16": "花开竞速 🏁",
+  "lvlTitle17": "樱桃鼓点 🥁",
+  "lvlTitle18": "花瓣镜面 🔮",
+  "lvlTitle19": "花语单词 🔤",
+  "lvlTitle2": "记忆花瓣 🃏",
+  "lvlTitle20": "花开算术 🔢",
+  "lvlTitle21": "冰雪拼图 🧩",
+  "lvlTitle22": "冻住的单词 🔤",
+  "lvlTitle23": "暗影剪影 🌑",
+  "lvlTitle24": "冰冷计算 🔢",
+  "lvlTitle25": "爱心星座 💕",
+  "lvlTitle26": "霜冻网格 🔮",
+  "lvlTitle27": "冰雪节奏 🥁",
+  "lvlTitle28": "冬日表情符号 😺",
+  "lvlTitle29": "冰雪画布 🖌️",
+  "lvlTitle3": "仰望星星 ⭐",
+  "lvlTitle30": "雪球爆爆乐 🎈",
+  "lvlTitle31": "冰雪反应 ⚤️",
+  "lvlTitle32": "冰冻领地 🗺️",
+  "lvlTitle33": "雪花决斗 🃏",
+  "lvlTitle34": "霜冻数字 🔢",
+  "lvlTitle35": "雪球大战 🐹",
+  "lvlTitle36": "暴风雪竞速 🏁",
+  "lvlTitle37": "水晶爱心 ♥",
+  "lvlTitle38": "冬日找不同 🔍",
+  "lvlTitle39": "冰雪卡牌 🃏",
+  "lvlTitle4": "樱花雨 ♥",
+  "lvlTitle40": "霜冻序列 🎵",
+  "lvlTitle41": "爱心雨 ♥",
+  "lvlTitle42": "戳爆这些气球 🎈",
+  "lvlTitle43": "Hana 的涂鸦 ✏️",
+  "lvlTitle44": "疯狂点击 ⚡",
+  "lvlTitle45": "花卉表情符号 😺",
+  "lvlTitle46": "Hana 的花园 🃏",
+  "lvlTitle47": "花瓣色彩 🎨",
+  "lvlTitle48": "花园网格 🔮",
+  "lvlTitle49": "Hana 的节奏 🎵",
+  "lvlTitle5": "找找不同 🔍",
+  "lvlTitle50": "花朵算术 🔢",
+  "lvlTitle51": "花瓣反应 ⚤️",
+  "lvlTitle52": "花园征服 🗺️",
+  "lvlTitle53": "绽放卡牌 🃏",
+  "lvlTitle54": "花朵数字 🔢",
+  "lvlTitle55": "花园敲打 🐹",
+  "lvlTitle56": "鲜花竞速 🏁",
+  "lvlTitle57": "Hana 的拼图 🧩",
+  "lvlTitle58": "花束单词 🔤",
+  "lvlTitle59": "花园找不同 🔍",
+  "lvlTitle6": "彩虹花开 🎨",
+  "lvlTitle60": "星星花园 ⭐",
+  "lvlTitle61": "极速圆圈 ⚡",
+  "lvlTitle62": "电光画布 🖌️",
+  "lvlTitle63": "节奏与序列 🎵",
+  "lvlTitle64": "舞台表情符号 😺",
+  "lvlTitle65": "Miku 的卡牌 🃏",
+  "lvlTitle66": "气球狂欢 🎈",
+  "lvlTitle67": "电路镜面 🔮",
+  "lvlTitle68": "粉丝爱心 ♥",
+  "lvlTitle69": "舞台算术 🔢",
+  "lvlTitle7": "泡泡花园 🫧",
+  "lvlTitle70": "打乱的歌词 🔤",
+  "lvlTitle71": "舞台反应 ⚤️",
+  "lvlTitle72": "舞台领地 🗺️",
+  "lvlTitle73": "粉丝卡牌决斗 🃏",
+  "lvlTitle74": "偶像数字 🔢",
+  "lvlTitle75": "演唱会敲打 🐹",
+  "lvlTitle76": "歌单竞速 🏁",
+  "lvlTitle77": "舞台泡泡 🪷",
+  "lvlTitle78": "霓虹爱心 💕",
+  "lvlTitle79": "后台暗影 🌑",
+  "lvlTitle8": "花瓣风暴 ⚡",
+  "lvlTitle80": "Miku 的签名 ✏️",
+  "lvlTitle81": "月亮鼓点 🥁",
+  "lvlTitle82": "月光拼图 🧩",
+  "lvlTitle83": "找出影子 🔍",
+  "lvlTitle84": "黑暗剪影 🌑",
+  "lvlTitle85": "月亮爱心 💕",
+  "lvlTitle86": "星座 ⭐",
+  "lvlTitle87": "Rei 的肖像画 🖼️",
+  "lvlTitle88": "虚空泡泡 🫧",
+  "lvlTitle89": "月光画布 🖌️",
+  "lvlTitle9": "Waifu 马赛克 🖼️",
+  "lvlTitle90": "Rei 的插曲 ✏️",
+  "lvlTitle91": "月亮反应 ⚤️",
+  "lvlTitle92": "月光领地 🗺️",
+  "lvlTitle93": "黑暗卡牌 🃏",
+  "lvlTitle94": "夜晚数字 🔢",
+  "lvlTitle95": "敲月亮 🐹",
+  "lvlTitle96": "日蚀竞速 🏁",
+  "lvlTitle97": "月落爱心 ♥",
+  "lvlTitle98": "黑暗旋律 🎵",
+  "lvlTitle99": "夜晚字母 🔤",
+  "storeItem_hana_bg_boudoir_desc": "她的专属空间，充满温暖与神秘感。",
+  "storeItem_hana_bg_boudoir_name": "Hana 的闺房",
+  "storeItem_hana_bg_default_desc": "暖暖的午后光线下，热带鲜花艳丽绽放。",
+  "storeItem_hana_bg_default_name": "热带绽放",
+  "storeItem_hana_bg_pool_desc": "四周被奇花环绕的隐秘泳池。非常诱人。",
+  "storeItem_hana_bg_pool_name": "秘密泳池",
+  "storeItem_hana_bg_sunset_desc": "温暖的落日余晖，最适合浪漫的夜晚。",
+  "storeItem_hana_bg_sunset_name": "金色落日",
+  "storeItem_miku_bg_cozy_desc": "她在世上快乐的小角落，处处洋溢着欢乐。",
+  "storeItem_miku_bg_cozy_name": "温馨角落",
+  "storeItem_miku_bg_default_desc": "明媚欢快的草地，野花簇簇绽放。",
+  "storeItem_miku_bg_default_name": "草地梦境",
+  "storeItem_miku_bg_festival_desc": "温暖夏夜里的灯笼与烟花。",
+  "storeItem_miku_bg_festival_name": "夏日祭典",
+  "storeItem_miku_bg_rainbows_desc": "和 Miku 本人一样明亮缤纷。",
+  "storeItem_miku_bg_rainbows_name": "彩虹世界",
+  "storeItem_rei_bg_default_desc": "昼夜交替之际，染上紫罗兰色的天空。",
+  "storeItem_rei_bg_default_name": "紫罗兰黄昏",
+  "storeItem_rei_bg_sanctum_desc": "她最私密的空间。她把这份信任给了你。",
+  "storeItem_rei_bg_sanctum_name": "Rei 的圣所",
+  "storeItem_rei_bg_stars_desc": "在屋顶仰望宇宙，静谧而引人深思。",
+  "storeItem_rei_bg_stars_name": "星空天文台",
+  "storeItem_rei_bg_void_desc": "一处暧昧难言的空间。美丽又略带不安。",
+  "storeItem_rei_bg_void_name": "界限之间的虚空",
+  "storeItem_sakura_bg_bedroom_desc": "窥见她温馨芬芳的房间一角。非常私密哦。",
+  "storeItem_sakura_bg_bedroom_name": "Sakura 的房间",
+  "storeItem_sakura_bg_default_desc": "柔软的樱花瓣轻轻飘落。开局即可解锁。",
+  "storeItem_sakura_bg_default_name": "Sakura 花园",
+  "storeItem_sakura_bg_moon_desc": "柔和月光下的樱花。神秘又迷人。",
+  "storeItem_sakura_bg_moon_name": "月下花瓣",
+  "storeItem_sakura_bg_rainy_desc": "春雨绵绵中飘落的花瓣。苦甜交织的美。",
+  "storeItem_sakura_bg_rainy_name": "雨中樱花",
+  "storeItem_yuki_bg_aurora_desc": "北极光在幽暗的冬夜天空中舞动。美得令人屏息。",
+  "storeItem_yuki_bg_aurora_name": "极光之夜",
+  "storeItem_yuki_bg_default_desc": "倒映着冬日天空的静谧冰湖，一动不动。",
+  "storeItem_yuki_bg_default_name": "冰封湖面",
+  "storeItem_yuki_bg_secret_desc": "温暖又亲密的画面，她绝不会承认自己给你看过。",
+  "storeItem_yuki_bg_secret_name": "Yuki 的秘密",
+  "storeItem_yuki_bg_snowfall_desc": "淡蓝色的暮光中，雪花缓缓飘落。",
+  "storeItem_yuki_bg_snowfall_name": "静寂落雪",
+  "settingsTitle": "设置",
+  "settingsMusic": "音乐",
+  "settingsSoundEffects": "音效",
+  "settingsVibration": "振动",
+  "settingsNotifications": "通知",
+  "notifPromptTitle": "游戏提醒",
+  "notifPromptBody": "想让 {name} 提醒你来一起玩吗？",
+  "notifEnable": "开启",
+  "notifNotNow": "以后再说",
+  "notifDeniedBody": "通知已关闭。请在系统设置 > 应用 > My Waifu Playground > 通知中允许。",
+  "@notifPromptBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
+}

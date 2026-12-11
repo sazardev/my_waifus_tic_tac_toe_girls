@@ -15,70 +15,159 @@ import 'package:my_waifu_playground/presentation/screens/waifus/waifus_screen.da
 import 'package:my_waifu_playground/presentation/screens/map/level_map_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/minigames/minigame_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/progress/progress_screen.dart';
+import 'package:my_waifu_playground/presentation/screens/settings/language_screen.dart';
+import 'package:my_waifu_playground/presentation/screens/settings/settings_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/splash/splash_screen.dart';
 import 'package:my_waifu_playground/presentation/screens/store/store_screen.dart';
+
+/// Transición de página del sistema: fundido suave con un leve
+/// desplazamiento vertical (220ms). Sin dirección (no asume
+/// adelante/atrás): funciona igual con `go` y con `push`.
+CustomTransitionPage<void> _fadePage({
+  required GoRouterState state,
+  required Widget child,
+}) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    transitionDuration: const Duration(milliseconds: 220),
+    reverseTransitionDuration: const Duration(milliseconds: 180),
+    child: child,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.025),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
+}
 
 final appRouter = GoRouter(
   initialLocation: '/splash',
   routes: [
-    GoRoute(path: '/splash', builder: (_, __) => const SplashScreen()),
+    GoRoute(
+      path: '/splash',
+      pageBuilder: (_, state) =>
+          _fadePage(state: state, child: const SplashScreen()),
+    ),
     // '/menu' now shows the Duolingo-style level map
-    GoRoute(path: '/menu', builder: (_, __) => const LevelMapScreen()),
-    GoRoute(path: '/game/select', builder: (_, __) => const FreeModeScreen()),
+    GoRoute(
+      path: '/menu',
+      pageBuilder: (_, state) =>
+          _fadePage(state: state, child: const LevelMapScreen()),
+    ),
+    GoRoute(
+      path: '/game/select',
+      pageBuilder: (_, state) =>
+          _fadePage(state: state, child: const FreeModeScreen()),
+    ),
     GoRoute(
       path: '/game/config',
-      builder: (context, state) {
+      pageBuilder: (context, state) {
         final setup = state.extra as GameSetupConfig?;
-        if (setup == null) {
-          return const WaifuSelectScreen();
-        }
-        return GameConfigScreen(setup: setup);
+        return _fadePage(
+          state: state,
+          child: setup == null
+              ? const WaifuSelectScreen()
+              : GameConfigScreen(setup: setup),
+        );
       },
     ),
     GoRoute(
       path: '/game/play',
-      builder: (context, state) {
+      pageBuilder: (context, state) {
         final config = state.extra as GameConfig?;
-        return GameScreen(config: config);
+        return _fadePage(
+          state: state,
+          child: GameScreen(config: config),
+        );
       },
     ),
     GoRoute(
       path: '/game/minigame',
-      builder: (context, state) {
+      pageBuilder: (context, state) {
         final config = state.extra as MiniGameConfig?;
-        if (config == null) return const LevelMapScreen();
-        return MiniGameScreen(config: config);
+        return _fadePage(
+          state: state,
+          child: config == null
+              ? const LevelMapScreen()
+              : MiniGameScreen(config: config),
+        );
       },
     ),
     GoRoute(
       path: '/game/result',
-      builder: (context, state) {
+      pageBuilder: (context, state) {
         final result = state.extra as PlayResult?;
-        if (result == null) {
-          return const LevelMapScreen();
-        }
-        return GameResultScreen(result: result);
+        return _fadePage(
+          state: state,
+          child: result == null
+              ? const LevelMapScreen()
+              : GameResultScreen(result: result),
+        );
       },
     ),
     GoRoute(
       path: '/game/gift',
-      builder: (context, state) {
+      pageBuilder: (context, state) {
         final data = state.extra as GiftRouteData?;
-        if (data == null) return const LevelMapScreen();
-        return GiftBoxScreen(item: data.item, waifu: data.waifu);
+        return _fadePage(
+          state: state,
+          child: data == null
+              ? const LevelMapScreen()
+              : GiftBoxScreen(item: data.item, waifu: data.waifu),
+        );
       },
     ),
-    GoRoute(path: '/store', builder: (_, __) => const StoreScreen()),
-    GoRoute(path: '/waifus', builder: (_, __) => const WaifusScreen()),
+    GoRoute(
+      path: '/store',
+      pageBuilder: (_, state) =>
+          _fadePage(state: state, child: const StoreScreen()),
+    ),
+    GoRoute(
+      path: '/waifus',
+      pageBuilder: (_, state) =>
+          _fadePage(state: state, child: const WaifusScreen()),
+    ),
     GoRoute(
       path: '/waifu/:id',
-      builder: (context, state) {
+      pageBuilder: (context, state) {
         final id = int.tryParse(state.pathParameters['id'] ?? '0') ?? 0;
-        return WaifuProfileScreen(waifuId: id);
+        return _fadePage(
+          state: state,
+          child: WaifuProfileScreen(waifuId: id),
+        );
       },
     ),
-    GoRoute(path: '/progress', builder: (_, __) => const ProgressScreen()),
-    GoRoute(path: '/history', builder: (_, __) => const HistoryScreen()),
+    GoRoute(
+      path: '/progress',
+      pageBuilder: (_, state) =>
+          _fadePage(state: state, child: const ProgressScreen()),
+    ),
+    GoRoute(
+      path: '/history',
+      pageBuilder: (_, state) =>
+          _fadePage(state: state, child: const HistoryScreen()),
+    ),
+    GoRoute(
+      path: '/language',
+      pageBuilder: (_, state) =>
+          _fadePage(state: state, child: const LanguageScreen()),
+    ),
+    GoRoute(
+      path: '/settings',
+      pageBuilder: (_, state) =>
+          _fadePage(state: state, child: const SettingsScreen()),
+    ),
   ],
   errorBuilder: (context, state) => Scaffold(
     body: Center(

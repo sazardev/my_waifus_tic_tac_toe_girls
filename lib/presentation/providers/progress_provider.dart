@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_waifu_playground/core/constants/waifus.dart';
+import 'package:my_waifu_playground/core/services/notification_service.dart';
 import 'package:my_waifu_playground/domain/entities/progress_state.dart';
+import 'package:my_waifu_playground/presentation/providers/locale_provider.dart';
 import 'package:my_waifu_playground/presentation/providers/storage_provider.dart';
 
 final progressProvider = AsyncNotifierProvider<ProgressNotifier, ProgressState>(
@@ -12,6 +16,18 @@ class ProgressNotifier extends AsyncNotifier<ProgressState> {
   Future<ProgressState> build() async {
     final storage = ref.read(storageProvider);
     return storage.loadProgressState(waifuCount: allWaifus.length);
+  }
+
+  /// Anota la sesión para las notificaciones (última partida + revancha).
+  void _notePlay(int waifuId) {
+    unawaited(
+      ref
+          .read(notificationServiceProvider)
+          .recordPlay(
+            waifuId: waifuId,
+            localeCode: ref.read(localeProvider).languageCode,
+          ),
+    );
   }
 
   Future<void> recordWin(int waifuId) async {
@@ -27,6 +43,7 @@ class ProgressNotifier extends AsyncNotifier<ProgressState> {
     final newProgress = Map<int, WaifuProgress>.from(current.waifuProgress)
       ..[waifuId] = updated;
     state = AsyncValue.data(current.copyWith(waifuProgress: newProgress));
+    _notePlay(waifuId);
   }
 
   Future<void> recordLoss(int waifuId) async {
@@ -42,6 +59,7 @@ class ProgressNotifier extends AsyncNotifier<ProgressState> {
     final newProgress = Map<int, WaifuProgress>.from(current.waifuProgress)
       ..[waifuId] = updated;
     state = AsyncValue.data(current.copyWith(waifuProgress: newProgress));
+    _notePlay(waifuId);
   }
 
   Future<void> recordDraw(int waifuId) async {
@@ -57,6 +75,7 @@ class ProgressNotifier extends AsyncNotifier<ProgressState> {
     final newProgress = Map<int, WaifuProgress>.from(current.waifuProgress)
       ..[waifuId] = updated;
     state = AsyncValue.data(current.copyWith(waifuProgress: newProgress));
+    _notePlay(waifuId);
   }
 
   Future<void> awardCoins(int amount) async {

@@ -1,81 +1,68 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:my_waifu_playground/domain/entities/waifu_model.dart';
 
+/// Retrato circular sin aro ni resplandor: la propia foto define el
+/// círculo y el énfasis lo da el tinte de la tarjeta contenedora.
+///
+/// Al hablar hace UN pulso suave (escala 1→1.03→1) por cambio de estado,
+/// nunca una animación en bucle: el retrato no consume frames mientras
+/// está en pantalla. La imagen se decodifica a su tamaño lógico
+/// ([cacheWidth]) para no pagar el coste de assets a plena resolución.
 class WaifuPortrait extends StatelessWidget {
   final WaifuModel waifu;
   final double size;
-  final bool glowing;
   final bool speaking;
 
   const WaifuPortrait({
     super.key,
     required this.waifu,
     this.size = 120,
-    this.glowing = false,
     this.speaking = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    Widget portrait = Container(
+    final portrait = Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [
-            waifu.primaryColor.withAlpha(200),
-            waifu.secondaryColor,
-          ],
-        ),
-        border: Border.all(
-          color: waifu.primaryColor,
-          width: 3,
-        ),
-        boxShadow: glowing
-            ? [
-                BoxShadow(
-                  color: waifu.primaryColor.withAlpha(120),
-                  blurRadius: 24,
-                  spreadRadius: 4,
-                ),
-              ]
-            : null,
+        color: waifu.primaryColor.withValues(alpha: 0.16),
       ),
       child: ClipOval(
         child: Image.asset(
           waifu.portraitPath,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => _placeholder(),
+          cacheWidth: (size * MediaQuery.of(context).devicePixelRatio).round(),
+          errorBuilder: (_, _, _) => _placeholder(),
         ),
       ),
     );
 
-    if (speaking) {
-      portrait = portrait
-          .animate(onPlay: (c) => c.repeat(reverse: true))
-          .scale(
-            begin: const Offset(1.0, 1.0),
-            end: const Offset(1.04, 1.04),
-            duration: const Duration(milliseconds: 800),
-            curve: Curves.easeInOut,
-          );
-    }
-
-    return portrait;
+    // Con movimiento reducido no hay pulso al hablar (escala fija 1.0).
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    return TweenAnimationBuilder<double>(
+      // La clave reinicia la animación al cambiar el estado: un pulso
+      // único por activación, sin bucles.
+      key: ValueKey(speaking),
+      tween: Tween<double>(
+        begin: speaking && !reduceMotion ? 1.03 : 1.0,
+        end: 1.0,
+      ),
+      duration: const Duration(milliseconds: 420),
+      curve: Curves.easeOut,
+      child: portrait,
+      builder: (context, scale, child) =>
+          Transform.scale(scale: scale, child: child),
+    );
   }
 
   Widget _placeholder() {
     return Container(
-      color: waifu.primaryColor.withAlpha(80),
+      color: waifu.primaryColor.withValues(alpha: 0.16),
       child: Center(
-        child: Text(
-          waifu.emoji,
-          style: TextStyle(fontSize: size * 0.45),
-        ),
+        child: Text(waifu.emoji, style: TextStyle(fontSize: size * 0.42)),
       ),
     );
   }
 }
-

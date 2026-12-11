@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:my_waifu_playground/core/constants/app_colors.dart';
 
-class KawaiiButton extends StatelessWidget {
+/// Botón principal del sistema.
+///
+/// Plano y sobrio: color sólido, radio medio, sin sombra ni brillo
+/// animado. Al pulsar se encoge ligeramente (0.97) como feedback táctil.
+/// `onTap == null` lo muestra deshabilitado (superficie apagada).
+class KawaiiButton extends StatefulWidget {
   final String label;
   final VoidCallback? onTap;
   final Color? color;
@@ -26,73 +30,98 @@ class KawaiiButton extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final bg = color ?? AppColors.primary;
-    final fg = textColor ?? Colors.white;
-    final h = small ? 44.0 : 56.0;
-    final fontSize = small ? 14.0 : 17.0;
+  State<KawaiiButton> createState() => _KawaiiButtonState();
+}
 
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        width: width,
-        height: h,
-        decoration: BoxDecoration(
-          color: outlined ? Colors.transparent : bg,
-          borderRadius: BorderRadius.circular(32),
-          border: outlined ? Border.all(color: bg, width: 2) : null,
-          boxShadow: outlined
-              ? null
-              : [
-                  BoxShadow(
-                    color: bg.withAlpha(100),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  )
-                ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(32),
-            splashColor: fg.withAlpha(40),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: small ? 20 : 28,
-                vertical: 0,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (icon != null) ...[
-                    Icon(icon, color: outlined ? bg : fg, size: small ? 16 : 20),
-                    const SizedBox(width: 8),
-                  ],
-                  Text(
-                    label,
-                    style: GoogleFonts.nunito(
-                      color: outlined ? bg : fg,
-                      fontSize: fontSize,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.5,
-                    ),
+class _KawaiiButtonState extends State<KawaiiButton> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final disabled = widget.onTap == null;
+    final accent = widget.color ?? AppColors.primary;
+
+    // Sin bordes tampoco en la variante «outlined»: es un botón tonal
+    // (superficie elevada con texto del color de acento).
+    final Color bg;
+    final Color fg;
+    if (disabled) {
+      bg = AppColors.surfaceRaised;
+      fg = AppColors.textLight;
+    } else if (widget.outlined) {
+      bg = AppColors.surfaceRaised;
+      fg = widget.textColor ?? accent;
+    } else {
+      bg = accent;
+      fg = widget.textColor ?? Colors.white;
+    }
+
+    final height = widget.small ? 44.0 : 52.0;
+    final fontSize = widget.small ? 14.0 : 15.0;
+    final radius = BorderRadius.circular(AppColors.radiusMd);
+
+    return Semantics(
+      button: true,
+      enabled: !disabled,
+      label: widget.label,
+      child: GestureDetector(
+        onTap: widget.onTap,
+        onTapDown: disabled ? null : (_) => setState(() => _pressed = true),
+        onTapUp: disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: disabled ? null : () => setState(() => _pressed = false),
+        child: AnimatedScale(
+          scale: _pressed ? 0.97 : 1.0,
+          duration: const Duration(milliseconds: 120),
+          curve: Curves.easeOut,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            width: widget.width,
+            height: height,
+            decoration: BoxDecoration(color: bg, borderRadius: radius),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: widget.onTap,
+                borderRadius: radius,
+                splashColor: fg.withValues(alpha: 0.12),
+                highlightColor: Colors.transparent,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: widget.small ? 18 : 24,
                   ),
-                ],
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (widget.icon != null) ...[
+                        Icon(
+                          widget.icon,
+                          color: fg,
+                          size: widget.small ? 16 : 18,
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      Flexible(
+                        child: Text(
+                          widget.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.plusJakartaSans(
+                            color: fg,
+                            fontSize: fontSize,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.1,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
         ),
-      )
-          .animate(onPlay: (c) => c.repeat(reverse: true))
-          .shimmer(
-            delay: const Duration(seconds: 3),
-            duration: const Duration(seconds: 1),
-            color: Colors.white.withAlpha(30),
-          ),
+      ),
     );
   }
 }
-

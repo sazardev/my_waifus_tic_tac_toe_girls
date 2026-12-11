@@ -45,4 +45,23 @@ class WaifuModel {
     required this.emoji,
     required this.description,
   });
+
+  /// Copia con los textos localizados (diálogos/descripción) de otro idioma.
+  WaifuModel copyWith({
+    Map<DialogueTrigger, List<String>>? dialogues,
+    String? description,
+  }) {
+    return WaifuModel(
+      id: id,
+      name: name,
+      personality: personality,
+      primaryColor: primaryColor,
+      secondaryColor: secondaryColor,
+      accentColor: accentColor,
+      portraitPath: portraitPath,
+      dialogues: dialogues ?? this.dialogues,
+      emoji: emoji,
+      description: description ?? this.description,
+    );
+  }
 }

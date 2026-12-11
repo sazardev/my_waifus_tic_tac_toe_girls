@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,8 +7,11 @@ import 'package:my_waifu_playground/core/constants/app_colors.dart';
 import 'package:my_waifu_playground/core/constants/waifus.dart';
 import 'package:my_waifu_playground/domain/entities/level_data.dart';
 import 'package:my_waifu_playground/domain/entities/progress_state.dart';
+import 'package:my_waifu_playground/l10n/app_localizations.dart';
 import 'package:my_waifu_playground/presentation/providers/progress_provider.dart';
 import 'package:my_waifu_playground/presentation/providers/storage_provider.dart';
+import 'package:my_waifu_playground/presentation/widgets/animated_background.dart';
+import 'package:my_waifu_playground/presentation/widgets/app_surface.dart';
 import 'package:my_waifu_playground/presentation/widgets/waifu_portrait.dart';
 
 class LevelMapScreen extends ConsumerStatefulWidget {
@@ -79,12 +81,12 @@ class _LevelMapScreenState extends ConsumerState<LevelMapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final progressAsync = ref.watch(progressProvider);
     final isTabletDevice = isTablet(context);
 
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(gradient: AppColors.mainGradient),
+      body: AnimatedBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -96,8 +98,8 @@ class _LevelMapScreenState extends ConsumerState<LevelMapScreen> {
                   ),
                   error: (e, _) => Center(
                     child: Text(
-                      'Error: $e',
-                      style: const TextStyle(color: Colors.white),
+                      l10n.errorWith(e.toString()),
+                      style: const TextStyle(color: AppColors.textOnDark),
                     ),
                   ),
                   data: (progress) => _LevelPath(
@@ -123,43 +125,63 @@ class _TopBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
         children: [
           // Title
-          Text(
-            '♡ Story Mode',
-            style: GoogleFonts.pacifico(
-              color: AppColors.primary,
-              fontSize: isTablet ? 24 : 20,
+          Expanded(
+            child: Text(
+              '♡ ${l10n.storyMode}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.plusJakartaSans(
+                fontWeight: FontWeight.w700,
+                color: AppColors.textOnDark,
+                fontSize: isTablet ? 24 : 20,
+                letterSpacing: -0.3,
+              ),
             ),
           ),
-          const Spacer(),
           // Free Play button
           _IconBtn(
-            tooltip: 'Free Play',
+            tooltip: l10n.levelmapFreePlay,
             icon: Icons.sports_esports,
             onTap: () => context.go('/game/select'),
           ),
-          const SizedBox(width: 2),
+          const SizedBox.shrink(),
           // My Waifus
           _IconBtn(
-            tooltip: 'My Waifus',
+            tooltip: l10n.myWaifus,
             icon: Icons.favorite_rounded,
             onTap: () => context.push('/waifus'),
           ),
-          const SizedBox(width: 2),
+          const SizedBox.shrink(),
           // Store
           _IconBtn(
-            tooltip: 'Store',
+            tooltip: l10n.store,
             icon: Icons.storefront,
             onTap: () => context.go('/store'),
           ),
-          const SizedBox(width: 2),
+          const SizedBox.shrink(),
+          // Language
+          _IconBtn(
+            tooltip: l10n.languageTitle,
+            icon: Icons.language_rounded,
+            onTap: () => context.push('/language'),
+          ),
+          const SizedBox.shrink(),
+          // Settings
+          _IconBtn(
+            tooltip: l10n.settingsTitle,
+            icon: Icons.settings_rounded,
+            onTap: () => context.push('/settings'),
+          ),
+          const SizedBox.shrink(),
           // History
           _IconBtn(
-            tooltip: 'History',
+            tooltip: l10n.history,
             icon: Icons.history,
             onTap: () => context.go('/history'),
           ),
@@ -186,11 +208,14 @@ class _IconBtn extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppColors.radiusLg),
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Icon(icon, color: Colors.white70, size: 22),
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Center(
+              child: Icon(icon, color: AppColors.textSecondary, size: 22),
+            ),
           ),
         ),
       ),
@@ -258,8 +283,8 @@ class _LevelPath extends StatelessWidget {
               fromFraction: prevX,
               toFraction: x,
               color: isUnlocked
-                  ? waifu.primaryColor.withValues(alpha: 0.6)
-                  : Colors.white12,
+                  ? waifu.primaryColor.withValues(alpha: 0.5)
+                  : AppColors.hairlineStrong,
               screenW: screenW,
             ),
           );
@@ -273,9 +298,9 @@ class _LevelPath extends StatelessWidget {
             isComplete: isComplete,
             isCurrent: isCurrent,
             isUnlocked: isUnlocked,
-            waifuColor: waifu.primaryColor as Color,
-            waifuId: (waifu.id as int),
-            waifuEmoji: (waifu.emoji as String),
+            waifuColor: waifu.primaryColor,
+            waifuId: waifu.id,
+            waifuEmoji: waifu.emoji,
             screenW: screenW,
           ),
         );
@@ -316,9 +341,8 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = unlocked
-        ? waifu.primaryColor as Color
-        : const Color(0xFF5A4060);
+    final l10n = AppLocalizations.of(context)!;
+    final color = unlocked ? waifu.primaryColor as Color : AppColors.locked;
     final screenW = MediaQuery.of(context).size.width;
     final isTabletDevice = screenW >= 600;
 
@@ -330,227 +354,121 @@ class _SectionHeader extends StatelessWidget {
         4,
       ),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: unlocked
-            ? [
-                BoxShadow(
-                  color: color.withValues(alpha: 0.25),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ]
-            : [],
+        color: unlocked
+            ? Color.lerp(AppColors.surface, color, 0.16) ?? AppColors.surface
+            : AppColors.surface,
+        borderRadius: BorderRadius.circular(AppColors.radiusXl),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: Stack(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Background gradient
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: unlocked
-                      ? [
-                          color.withValues(alpha: 0.28),
-                          color.withValues(alpha: 0.12),
-                        ]
-                      : [const Color(0xFF2A1A30), const Color(0xFF1A0A20)],
+            // Portrait or lock
+            if (unlocked)
+              WaifuPortrait(waifu: waifu, size: isTabletDevice ? 60 : 52)
+            else
+              Container(
+                width: isTabletDevice ? 60 : 52,
+                height: isTabletDevice ? 60 : 52,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceRaised,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.lock_rounded,
+                  color: AppColors.textLight,
+                  size: 26,
                 ),
               ),
-            ),
-            // Top glowing border (uniform color — borderRadius requires uniform sides)
-            Container(
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: color.withValues(alpha: unlocked ? 0.45 : 0.15),
-                  width: 1.5,
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+            const SizedBox(width: 14),
+            // Chapter info
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Portrait or lock
-                  if (unlocked)
-                    Container(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: color.withValues(alpha: 0.5),
-                            blurRadius: 12,
-                          ),
-                        ],
-                      ),
-                      child: WaifuPortrait(
-                        waifu: waifu,
-                        size: isTabletDevice ? 60 : 52,
-                        glowing: true,
-                      ),
-                    )
-                  else
-                    Container(
-                      width: isTabletDevice ? 60 : 52,
-                      height: isTabletDevice ? 60 : 52,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.05),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.15),
-                          width: 2,
-                        ),
-                      ),
-                      child: Icon(
-                        Icons.lock_rounded,
-                        color: Colors.white.withValues(alpha: 0.3),
-                        size: 26,
-                      ),
-                    ),
-                  const SizedBox(width: 14),
-                  // Chapter info
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Chapter label pill
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: color.withValues(alpha: 0.25),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            'CHAPTER $sectionNumber',
-                            style: TextStyle(
-                              color: color,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1.5,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          unlocked ? waifu.name as String : '???',
-                          style: GoogleFonts.pacifico(
-                            color: unlocked ? Colors.white : Colors.white38,
-                            fontSize: isTabletDevice ? 22 : 19,
-                          ),
-                        ),
-                        if (unlocked) ...[
-                          const SizedBox(height: 6),
-                          // Progress bar
-                          LayoutBuilder(
-                            builder: (ctx, constraints) {
-                              final barW = constraints.maxWidth;
-                              return Stack(
-                                children: [
-                                  // Track
-                                  Container(
-                                    height: 6,
-                                    width: barW,
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.1,
-                                      ),
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                  ),
-                                  // Fill
-                                  AnimatedContainer(
-                                    duration: 600.ms,
-                                    curve: Curves.easeOut,
-                                    height: 6,
-                                    width:
-                                        barW *
-                                        (levelsDone / 20).clamp(0.0, 1.0),
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          color,
-                                          color.withValues(alpha: 0.7),
-                                        ],
-                                      ),
-                                      borderRadius: BorderRadius.circular(4),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: color.withValues(alpha: 0.6),
-                                          blurRadius: 4,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            '$levelsDone / 20 levels',
-                            style: TextStyle(
-                              color: color.withValues(alpha: 0.8),
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ],
+                  // Chapter label pill
+                  PillTag(
+                    label: '${l10n.chapterWord} $sectionNumber',
+                    color: color,
+                    fontSize: 10,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    unlocked ? waifu.name as String : '???',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.w800,
+                      color: unlocked
+                          ? AppColors.textOnDark
+                          : AppColors.textLight,
+                      fontSize: isTabletDevice ? 22 : 19,
                     ),
                   ),
-                  // Right badge
-                  if (!unlocked)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.07),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.12),
-                        ),
-                      ),
-                      child: Text(
-                        'LOCKED',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.35),
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.4,
-                        ),
-                      ),
-                    )
-                  else if (levelsDone == 20)
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF4CAF50).withValues(alpha: 0.2),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: const Color(0xFF4CAF50).withValues(alpha: 0.5),
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.star_rounded,
-                        color: Color(0xFF4CAF50),
-                        size: 20,
+                  if (unlocked) ...[
+                    const SizedBox(height: 6),
+                    // Progress bar
+                    LayoutBuilder(
+                      builder: (ctx, constraints) {
+                        final barW = constraints.maxWidth;
+                        return Stack(
+                          children: [
+                            // Track
+                            Container(
+                              height: 6,
+                              width: barW,
+                              decoration: BoxDecoration(
+                                color: AppColors.hairlineStrong,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                            ),
+                            // Fill
+                            AnimatedContainer(
+                              duration: 600.ms,
+                              curve: Curves.easeOut,
+                              height: 6,
+                              width: barW * (levelsDone / 20).clamp(0.0, 1.0),
+                              decoration: BoxDecoration(
+                                color: color,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      l10n.levelsProgress(levelsDone),
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
+                  ],
                 ],
               ),
             ),
+            // Right badge
+            if (!unlocked)
+              PillTag(label: l10n.lockedWord, color: AppColors.locked)
+            else if (levelsDone == 20)
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.success.withValues(alpha: 0.14),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.star_rounded,
+                  color: AppColors.success,
+                  size: 20,
+                ),
+              ),
           ],
         ),
       ),
-    ).animate().fadeIn(duration: 450.ms).slideY(begin: -0.06, end: 0);
+    );
   }
 }
 
@@ -631,16 +549,9 @@ class _ConnectorPainter extends CustomPainter {
       }
       canvas.drawPath(dashPath, paint);
     } else {
-      // Outer glow
-      final glowPaint = Paint()
-        ..color = color.withAlpha(40)
-        ..strokeWidth = 9
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round;
-      // Main line
       final linePaint = Paint()
         ..color = color
-        ..strokeWidth = 4
+        ..strokeWidth = 3
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round;
 
@@ -655,7 +566,6 @@ class _ConnectorPainter extends CustomPainter {
           size.height,
         );
 
-      canvas.drawPath(path, glowPaint);
       canvas.drawPath(path, linePaint);
 
       // Dot at midpoint
@@ -665,7 +575,7 @@ class _ConnectorPainter extends CustomPainter {
         canvas.drawCircle(
           midTangent.position,
           4,
-          Paint()..color = Colors.white.withAlpha(200),
+          Paint()..color = AppColors.textOnDark,
         );
         canvas.drawCircle(midTangent.position, 3, Paint()..color = color);
       }
@@ -678,6 +588,112 @@ class _ConnectorPainter extends CustomPainter {
 }
 
 // ── Level Node Row ─────────────────────────────────────────────────────────
+
+/// Título del nivel localizado por su id.
+String _levelTitle(AppLocalizations l10n, LevelData level) =>
+    switch (level.id) {
+      1 => l10n.lvlTitle1,
+      2 => l10n.lvlTitle2,
+      3 => l10n.lvlTitle3,
+      4 => l10n.lvlTitle4,
+      5 => l10n.lvlTitle5,
+      6 => l10n.lvlTitle6,
+      7 => l10n.lvlTitle7,
+      8 => l10n.lvlTitle8,
+      9 => l10n.lvlTitle9,
+      10 => l10n.lvlTitle10,
+      11 => l10n.lvlTitle11,
+      12 => l10n.lvlTitle12,
+      13 => l10n.lvlTitle13,
+      14 => l10n.lvlTitle14,
+      15 => l10n.lvlTitle15,
+      16 => l10n.lvlTitle16,
+      17 => l10n.lvlTitle17,
+      18 => l10n.lvlTitle18,
+      19 => l10n.lvlTitle19,
+      20 => l10n.lvlTitle20,
+      21 => l10n.lvlTitle21,
+      22 => l10n.lvlTitle22,
+      23 => l10n.lvlTitle23,
+      24 => l10n.lvlTitle24,
+      25 => l10n.lvlTitle25,
+      26 => l10n.lvlTitle26,
+      27 => l10n.lvlTitle27,
+      28 => l10n.lvlTitle28,
+      29 => l10n.lvlTitle29,
+      30 => l10n.lvlTitle30,
+      31 => l10n.lvlTitle31,
+      32 => l10n.lvlTitle32,
+      33 => l10n.lvlTitle33,
+      34 => l10n.lvlTitle34,
+      35 => l10n.lvlTitle35,
+      36 => l10n.lvlTitle36,
+      37 => l10n.lvlTitle37,
+      38 => l10n.lvlTitle38,
+      39 => l10n.lvlTitle39,
+      40 => l10n.lvlTitle40,
+      41 => l10n.lvlTitle41,
+      42 => l10n.lvlTitle42,
+      43 => l10n.lvlTitle43,
+      44 => l10n.lvlTitle44,
+      45 => l10n.lvlTitle45,
+      46 => l10n.lvlTitle46,
+      47 => l10n.lvlTitle47,
+      48 => l10n.lvlTitle48,
+      49 => l10n.lvlTitle49,
+      50 => l10n.lvlTitle50,
+      51 => l10n.lvlTitle51,
+      52 => l10n.lvlTitle52,
+      53 => l10n.lvlTitle53,
+      54 => l10n.lvlTitle54,
+      55 => l10n.lvlTitle55,
+      56 => l10n.lvlTitle56,
+      57 => l10n.lvlTitle57,
+      58 => l10n.lvlTitle58,
+      59 => l10n.lvlTitle59,
+      60 => l10n.lvlTitle60,
+      61 => l10n.lvlTitle61,
+      62 => l10n.lvlTitle62,
+      63 => l10n.lvlTitle63,
+      64 => l10n.lvlTitle64,
+      65 => l10n.lvlTitle65,
+      66 => l10n.lvlTitle66,
+      67 => l10n.lvlTitle67,
+      68 => l10n.lvlTitle68,
+      69 => l10n.lvlTitle69,
+      70 => l10n.lvlTitle70,
+      71 => l10n.lvlTitle71,
+      72 => l10n.lvlTitle72,
+      73 => l10n.lvlTitle73,
+      74 => l10n.lvlTitle74,
+      75 => l10n.lvlTitle75,
+      76 => l10n.lvlTitle76,
+      77 => l10n.lvlTitle77,
+      78 => l10n.lvlTitle78,
+      79 => l10n.lvlTitle79,
+      80 => l10n.lvlTitle80,
+      81 => l10n.lvlTitle81,
+      82 => l10n.lvlTitle82,
+      83 => l10n.lvlTitle83,
+      84 => l10n.lvlTitle84,
+      85 => l10n.lvlTitle85,
+      86 => l10n.lvlTitle86,
+      87 => l10n.lvlTitle87,
+      88 => l10n.lvlTitle88,
+      89 => l10n.lvlTitle89,
+      90 => l10n.lvlTitle90,
+      91 => l10n.lvlTitle91,
+      92 => l10n.lvlTitle92,
+      93 => l10n.lvlTitle93,
+      94 => l10n.lvlTitle94,
+      95 => l10n.lvlTitle95,
+      96 => l10n.lvlTitle96,
+      97 => l10n.lvlTitle97,
+      98 => l10n.lvlTitle98,
+      99 => l10n.lvlTitle99,
+      100 => l10n.lvlTitle100,
+      _ => level.title,
+    };
 
 class _LevelNodeRow extends ConsumerWidget {
   final LevelData level;
@@ -727,7 +743,7 @@ class _LevelNodeRow extends ConsumerWidget {
           Positioned(
             left: nodeX.clamp(8, screenW - nodeSize - 8),
             top: 0,
-            child: GestureDetector(
+            child: _PressScale(
               onTap: isUnlocked ? () => _onTap(context, ref) : null,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -750,14 +766,14 @@ class _LevelNodeRow extends ConsumerWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          level.title,
+                          _levelTitle(AppLocalizations.of(context)!, level),
                           textAlign: TextAlign.center,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: isUnlocked
-                                ? Colors.white.withValues(alpha: 0.92)
-                                : Colors.white.withValues(alpha: 0.22),
+                                ? AppColors.textOnDark
+                                : AppColors.textLight,
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
                             height: 1.2,
@@ -813,6 +829,14 @@ class _NodeCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    // Waifu oscura (p. ej. Rei, luminancia baja): aclara el tinte para que
+    // el "PLAY" oscuro del nodo actual y el número desbloqueado conserven
+    // contraste sin recurrir a aros. Las demás waifus no cambian.
+    final brightColor = color.computeLuminance() < 0.30
+        ? Color.lerp(color, AppColors.primaryLight, 0.30) ?? color
+        : color;
+
     Widget circle;
 
     if (isComplete) {
@@ -820,21 +844,6 @@ class _NodeCircle extends StatelessWidget {
       circle = Stack(
         alignment: Alignment.center,
         children: [
-          // Drop shadow
-          Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: color.withValues(alpha: 0.55),
-                  blurRadius: 14,
-                  spreadRadius: 2,
-                ),
-              ],
-            ),
-          ),
           // Circle with background image
           ClipOval(
             child: SizedBox(
@@ -843,15 +852,9 @@ class _NodeCircle extends StatelessWidget {
               child: Image.asset(
                 _waifuBgPreview(waifuId),
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
-                  // Fallback: waifu color gradient with emoji
+                errorBuilder: (_, _, _) => Container(
                   decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      colors: [
-                        color.withValues(alpha: 0.9),
-                        color.withValues(alpha: 0.5),
-                      ],
-                    ),
+                    color: color.withValues(alpha: 0.5),
                   ),
                   child: Center(
                     child: Text(
@@ -863,34 +866,6 @@ class _NodeCircle extends StatelessWidget {
               ),
             ),
           ),
-          // Subtle dark overlay so the checkmark reads well
-          Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.transparent,
-                  Colors.black.withValues(alpha: 0.35),
-                ],
-              ),
-            ),
-          ),
-          // White ring border
-          Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.85),
-                width: 3,
-              ),
-            ),
-          ),
           // Checkmark badge (bottom-right)
           Positioned(
             bottom: 0,
@@ -899,19 +874,12 @@ class _NodeCircle extends StatelessWidget {
               width: size * 0.38,
               height: size * 0.38,
               decoration: BoxDecoration(
-                color: const Color(0xFF4CAF50),
+                color: AppColors.success,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 2),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF4CAF50).withValues(alpha: 0.6),
-                    blurRadius: 6,
-                  ),
-                ],
               ),
               child: Icon(
                 Icons.check_rounded,
-                color: Colors.white,
+                color: AppColors.bgDark,
                 size: size * 0.22,
               ),
             ),
@@ -919,55 +887,46 @@ class _NodeCircle extends StatelessWidget {
         ],
       );
     } else if (isCurrent) {
-      // ── Current: glowing "PLAY" pulsing button ──
-      circle =
-          Container(
-                width: size,
-                height: size,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      color.withValues(alpha: 0.35),
-                      color.withValues(alpha: 0.1),
-                    ],
-                  ),
-                  border: Border.all(color: color, width: 3.5),
-                  boxShadow: [
-                    BoxShadow(
-                      color: color.withValues(alpha: 0.7),
-                      blurRadius: 20,
-                      spreadRadius: 3,
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.play_arrow_rounded,
-                      color: color,
-                      size: size * 0.38,
-                    ),
-                    Text(
-                      'PLAY',
-                      style: TextStyle(
-                        color: color,
-                        fontWeight: FontWeight.w900,
-                        fontSize: size * 0.17,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                  ],
-                ),
-              )
-              .animate(onPlay: (c) => c.repeat(reverse: true))
-              .scale(
-                begin: const Offset(1, 1),
-                end: const Offset(1.1, 1.1),
-                duration: 850.ms,
-                curve: Curves.easeInOut,
-              );
+      // ── Current: solid "PLAY" pulsing button ──
+      // Con movimiento reducido el nodo queda estático (sin repeat).
+      final reduceMotion = MediaQuery.of(context).disableAnimations;
+      final currentCircle = Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: brightColor),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.play_arrow_rounded,
+              color: AppColors.bgDark,
+              size: size * 0.38,
+            ),
+            Text(
+              l10n.playAction,
+              style: TextStyle(
+                color: AppColors.bgDark,
+                fontWeight: FontWeight.w900,
+                fontSize: size * 0.17,
+                letterSpacing: 1.2,
+              ),
+            ),
+          ],
+        ),
+      );
+      // Pulso único del nodo actual: solo hay un nodo current a la
+      // vez (1 controlador, escala de un círculo). Coste despreciable.
+      // Con movimiento reducido se muestra la versión estática.
+      circle = reduceMotion
+          ? currentCircle
+          : currentCircle
+                .animate(onPlay: (c) => c.repeat(reverse: true))
+                .scale(
+                  begin: const Offset(1, 1),
+                  end: const Offset(1.06, 1.06),
+                  duration: 850.ms,
+                  curve: Curves.easeInOut,
+                );
     } else if (isUnlocked) {
       // ── Unlocked but not yet attempted ──
       circle = Container(
@@ -975,14 +934,13 @@ class _NodeCircle extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: color.withValues(alpha: 0.12),
-          border: Border.all(color: color.withValues(alpha: 0.55), width: 2.5),
+          color: Color.lerp(AppColors.surfaceRaised, color, 0.16),
         ),
         child: Center(
           child: Text(
             '$levelId',
             style: TextStyle(
-              color: color.withValues(alpha: 0.9),
+              color: brightColor,
               fontWeight: FontWeight.bold,
               fontSize: size * 0.32,
             ),
@@ -990,28 +948,19 @@ class _NodeCircle extends StatelessWidget {
         ),
       );
     } else {
-      // ── Locked: blurred frosted glass ──
-      circle = ClipOval(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
-          child: Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: 0.04),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.12),
-                width: 1.5,
-              ),
-            ),
-            child: Center(
-              child: Icon(
-                Icons.lock_rounded,
-                color: Colors.white.withValues(alpha: 0.25),
-                size: size * 0.38,
-              ),
-            ),
+      // ── Locked: flat muted surface ──
+      circle = Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppColors.surface,
+        ),
+        child: Center(
+          child: Icon(
+            Icons.lock_rounded,
+            color: AppColors.textLight,
+            size: size * 0.38,
           ),
         ),
       );
@@ -1029,16 +978,9 @@ class _NodeCircle extends StatelessWidget {
             child: Container(
               width: size * 0.36,
               height: size * 0.36,
-              decoration: BoxDecoration(
-                color: const Color(0xFF6A3DE8),
+              decoration: const BoxDecoration(
+                color: AppColors.surfaceRaised,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 1.5),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF6A3DE8).withValues(alpha: 0.6),
-                    blurRadius: 6,
-                  ),
-                ],
               ),
               child: Center(
                 child: Text('🎮', style: TextStyle(fontSize: size * 0.15)),
@@ -1062,36 +1004,79 @@ class _CompletionBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!allDone) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppColors.gold.withValues(alpha: 0.3),
-            AppColors.primary.withValues(alpha: 0.3),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.gold.withValues(alpha: 0.6)),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppColors.radiusLg),
       ),
       child: Column(
         children: [
           Text('🎉', style: const TextStyle(fontSize: 40)),
           const SizedBox(height: 8),
           Text(
-            'You conquered all waifus!',
-            style: GoogleFonts.pacifico(color: AppColors.gold, fontSize: 20),
+            l10n.allWaifusConquered,
+            style: GoogleFonts.plusJakartaSans(
+              fontWeight: FontWeight.w800,
+              color: AppColors.gold,
+              fontSize: 20,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 4),
           Text(
-            'A true champion of the heart.',
-            style: const TextStyle(color: Colors.white70, fontSize: 14),
+            l10n.trueChampion,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 14,
+            ),
             textAlign: TextAlign.center,
           ),
         ],
       ),
-    ).animate().fadeIn(duration: 600.ms).scale();
+    );
+  }
+}
+
+/// Feedback de pulsación mínimo para nodos tappables: escala a 0.98
+/// mientras se pulsa (AnimatedScale implícito, sin controladores que
+/// disponer). Si [onTap] es null devuelve [child] sin envolver.
+class _PressScale extends StatefulWidget {
+  final VoidCallback? onTap;
+  final Widget child;
+
+  const _PressScale({required this.child, this.onTap});
+
+  @override
+  State<_PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<_PressScale> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (_pressed == value) return;
+    setState(() => _pressed = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.onTap == null) return widget.child;
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: widget.onTap,
+        onTapDown: (_) => _setPressed(true),
+        onTapUp: (_) => _setPressed(false),
+        onTapCancel: () => _setPressed(false),
+        child: AnimatedScale(
+          scale: _pressed ? 0.98 : 1.0,
+          duration: const Duration(milliseconds: 150),
+          child: widget.child,
+        ),
+      ),
+    );
   }
 }

@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gal/gal.dart';
 import 'package:go_router/go_router.dart';
@@ -14,9 +13,11 @@ import 'package:my_waifu_playground/core/constants/app_colors.dart';
 import 'package:my_waifu_playground/core/constants/store_items.dart';
 import 'package:my_waifu_playground/core/constants/waifus.dart';
 import 'package:my_waifu_playground/domain/entities/store_item_model.dart';
+import 'package:my_waifu_playground/l10n/app_localizations.dart';
 import 'package:my_waifu_playground/presentation/providers/progress_provider.dart';
 import 'package:my_waifu_playground/presentation/providers/store_provider.dart';
 import 'package:my_waifu_playground/presentation/widgets/animated_background.dart';
+import 'package:my_waifu_playground/presentation/widgets/app_surface.dart';
 import 'package:my_waifu_playground/presentation/widgets/coin_display.dart';
 import 'package:my_waifu_playground/presentation/widgets/waifu_portrait.dart';
 
@@ -49,6 +50,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final coins = ref.watch(progressProvider).value?.coins ?? 0;
 
     return Scaffold(
@@ -65,6 +67,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                 child: Row(
                   children: [
                     IconButton(
+                      tooltip: 'Back',
                       onPressed: () => context.go('/menu'),
                       icon: const Icon(
                         Icons.arrow_back_ios_rounded,
@@ -73,11 +76,13 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                     ),
                     Expanded(
                       child: Text(
-                        '🛍️  Store',
+                        l10n.store,
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.pacifico(
-                          color: AppColors.primary,
-                          fontSize: 24,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textOnDark,
+                          fontSize: 20,
+                          letterSpacing: -0.3,
                         ),
                       ),
                     ),
@@ -92,19 +97,23 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                 child: TabBar(
                   controller: _tabController,
                   indicator: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    color: AppColors.primary.withAlpha(40),
+                    borderRadius: BorderRadius.circular(AppColors.radiusSm),
+                    color: AppColors.primary.withValues(alpha: 0.14),
                   ),
                   dividerColor: Colors.transparent,
                   labelColor: AppColors.primary,
-                  unselectedLabelColor: Colors.white54,
-                  labelStyle: GoogleFonts.nunito(
-                    fontWeight: FontWeight.w800,
+                  unselectedLabelColor: AppColors.textSecondary,
+                  labelStyle: GoogleFonts.plusJakartaSans(
+                    fontWeight: FontWeight.w700,
                     fontSize: 14,
                   ),
-                  tabs: const [
-                    Tab(text: '📷  Gallery'),
-                    Tab(text: '🖼️  Backgrounds'),
+                  unselectedLabelStyle: GoogleFonts.plusJakartaSans(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                  tabs: [
+                    Tab(text: l10n.gallery),
+                    Tab(text: l10n.backgrounds),
                   ],
                 ),
               ),
@@ -116,8 +125,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
                 child: TabBarView(
                   controller: _tabController,
                   children: [
-                    _GalleryTab(coins: coins),
-                    _BackgroundsTab(coins: coins),
+                    _GalleryTab(coins: coins, l10n: l10n),
+                    _BackgroundsTab(coins: coins, l10n: l10n),
                   ],
                 ),
               ),
@@ -135,7 +144,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen>
 
 class _GalleryTab extends ConsumerStatefulWidget {
   final int coins;
-  const _GalleryTab({required this.coins});
+  final AppLocalizations l10n;
+  const _GalleryTab({required this.coins, required this.l10n});
 
   @override
   ConsumerState<_GalleryTab> createState() => _GalleryTabState();
@@ -154,14 +164,15 @@ class _GalleryTabState extends ConsumerState<_GalleryTab> {
   }
 
   Future<void> _requestGalleryAccess() async {
-    final hasAccess = await Gal.hasAccess();
+    final hasAccess = await Gal.hasPermission();
     if (!hasAccess && mounted) {
-      await Gal.requestAccess();
+      await Gal.requestPermission();
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = widget.l10n;
     final galleryAsync = ref.watch(galleryItemsProvider);
     final storeState = ref.watch(storeProvider).value;
 
@@ -170,7 +181,10 @@ class _GalleryTabState extends ConsumerState<_GalleryTab> {
         child: CircularProgressIndicator(color: AppColors.primary),
       ),
       error: (e, _) => Center(
-        child: Text('Error: $e', style: const TextStyle(color: Colors.white70)),
+        child: Text(
+          l10n.errorWith(e.toString()),
+          style: GoogleFonts.plusJakartaSans(color: AppColors.textSecondary),
+        ),
       ),
       data: (items) {
         final waifuIdsWithImages = items.map((i) => i.waifuId).toSet().toList()
@@ -185,11 +199,17 @@ class _GalleryTabState extends ConsumerState<_GalleryTab> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('📷', style: TextStyle(fontSize: 48)),
+                const Icon(
+                  Icons.photo_library_outlined,
+                  size: 40,
+                  color: AppColors.textLight,
+                ),
                 const SizedBox(height: 12),
                 Text(
-                  'No images available yet.',
-                  style: GoogleFonts.nunito(color: Colors.white54),
+                  l10n.noImagesAvailable,
+                  style: GoogleFonts.plusJakartaSans(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),
@@ -207,7 +227,7 @@ class _GalleryTabState extends ConsumerState<_GalleryTab> {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   children: [
                     _FilterChip(
-                      label: 'All',
+                      label: l10n.store_allFilter,
                       emoji: '💫',
                       color: AppColors.primary,
                       selected: _filterWaifuId == -1,
@@ -242,19 +262,11 @@ class _GalleryTabState extends ConsumerState<_GalleryTab> {
                   final item = filtered[i];
                   final owned = storeState?.owns(item.purchaseKey) ?? false;
                   return _GalleryCard(
-                        item: item,
-                        owned: owned,
-                        canAfford: widget.coins >= GalleryItem.price,
-                      )
-                      .animate()
-                      .fadeIn(
-                        delay: Duration(milliseconds: i * 40),
-                        duration: const Duration(milliseconds: 300),
-                      )
-                      .scale(
-                        begin: const Offset(0.92, 0.92),
-                        end: const Offset(1, 1),
-                      );
+                    item: item,
+                    owned: owned,
+                    canAfford: widget.coins >= GalleryItem.price,
+                    l10n: l10n,
+                  );
                 },
               ),
             ),
@@ -269,69 +281,106 @@ class _GalleryTabState extends ConsumerState<_GalleryTab> {
 // Gallery Card
 // ─────────────────────────────────────────────────────────────────────────────
 
+/// Nombre localizado del ítem de tienda por su clave.
+String _itemName(AppLocalizations l10n, StoreItemModel item) =>
+    switch (item.key) {
+      'sakura_bg_default' => l10n.storeItem_sakura_bg_default_name,
+      'sakura_bg_moon' => l10n.storeItem_sakura_bg_moon_name,
+      'sakura_bg_rainy' => l10n.storeItem_sakura_bg_rainy_name,
+      'sakura_bg_bedroom' => l10n.storeItem_sakura_bg_bedroom_name,
+      'yuki_bg_default' => l10n.storeItem_yuki_bg_default_name,
+      'yuki_bg_snowfall' => l10n.storeItem_yuki_bg_snowfall_name,
+      'yuki_bg_aurora' => l10n.storeItem_yuki_bg_aurora_name,
+      'yuki_bg_secret' => l10n.storeItem_yuki_bg_secret_name,
+      'hana_bg_default' => l10n.storeItem_hana_bg_default_name,
+      'hana_bg_sunset' => l10n.storeItem_hana_bg_sunset_name,
+      'hana_bg_pool' => l10n.storeItem_hana_bg_pool_name,
+      'hana_bg_boudoir' => l10n.storeItem_hana_bg_boudoir_name,
+      'miku_bg_default' => l10n.storeItem_miku_bg_default_name,
+      'miku_bg_festival' => l10n.storeItem_miku_bg_festival_name,
+      'miku_bg_rainbows' => l10n.storeItem_miku_bg_rainbows_name,
+      'miku_bg_cozy' => l10n.storeItem_miku_bg_cozy_name,
+      'rei_bg_default' => l10n.storeItem_rei_bg_default_name,
+      'rei_bg_stars' => l10n.storeItem_rei_bg_stars_name,
+      'rei_bg_void' => l10n.storeItem_rei_bg_void_name,
+      'rei_bg_sanctum' => l10n.storeItem_rei_bg_sanctum_name,
+      _ => _itemName(l10n, item),
+    };
+
+/// Descripción localizada del ítem de tienda por su clave.
+String _itemDesc(AppLocalizations l10n, StoreItemModel item) =>
+    switch (item.key) {
+      'sakura_bg_default' => l10n.storeItem_sakura_bg_default_desc,
+      'sakura_bg_moon' => l10n.storeItem_sakura_bg_moon_desc,
+      'sakura_bg_rainy' => l10n.storeItem_sakura_bg_rainy_desc,
+      'sakura_bg_bedroom' => l10n.storeItem_sakura_bg_bedroom_desc,
+      'yuki_bg_default' => l10n.storeItem_yuki_bg_default_desc,
+      'yuki_bg_snowfall' => l10n.storeItem_yuki_bg_snowfall_desc,
+      'yuki_bg_aurora' => l10n.storeItem_yuki_bg_aurora_desc,
+      'yuki_bg_secret' => l10n.storeItem_yuki_bg_secret_desc,
+      'hana_bg_default' => l10n.storeItem_hana_bg_default_desc,
+      'hana_bg_sunset' => l10n.storeItem_hana_bg_sunset_desc,
+      'hana_bg_pool' => l10n.storeItem_hana_bg_pool_desc,
+      'hana_bg_boudoir' => l10n.storeItem_hana_bg_boudoir_desc,
+      'miku_bg_default' => l10n.storeItem_miku_bg_default_desc,
+      'miku_bg_festival' => l10n.storeItem_miku_bg_festival_desc,
+      'miku_bg_rainbows' => l10n.storeItem_miku_bg_rainbows_desc,
+      'miku_bg_cozy' => l10n.storeItem_miku_bg_cozy_desc,
+      'rei_bg_default' => l10n.storeItem_rei_bg_default_desc,
+      'rei_bg_stars' => l10n.storeItem_rei_bg_stars_desc,
+      'rei_bg_void' => l10n.storeItem_rei_bg_void_desc,
+      'rei_bg_sanctum' => l10n.storeItem_rei_bg_sanctum_desc,
+      _ => _itemDesc(l10n, item),
+    };
+
 class _GalleryCard extends ConsumerWidget {
   final GalleryItem item;
   final bool owned;
   final bool canAfford;
+  final AppLocalizations l10n;
 
   const _GalleryCard({
     required this.item,
     required this.owned,
     required this.canAfford,
+    required this.l10n,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final waifu = allWaifus[item.waifuId];
-
-    return GestureDetector(
-      onTap: () => owned ? _openViewer(context) : _showBuyDialog(context, ref),
+    return _PressScale(
+      onTap: () =>
+          owned ? _openViewer(context) : _showBuyDialog(context, ref, l10n),
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: owned
-                ? waifu.primaryColor.withAlpha(180)
-                : Colors.white.withAlpha(25),
-            width: owned ? 2 : 1,
-          ),
-          boxShadow: owned
-              ? [
-                  BoxShadow(
-                    color: waifu.primaryColor.withAlpha(70),
-                    blurRadius: 10,
-                    spreadRadius: 1,
-                  ),
-                ]
-              : null,
+          borderRadius: BorderRadius.circular(AppColors.radiusMd),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(AppColors.radiusMd),
           child: Stack(
             fit: StackFit.expand,
             children: [
               // Actual image — blurred when not owned
               owned
-                  ? Image.asset(item.assetPath, fit: BoxFit.cover)
+                  ? Image.asset(
+                      item.assetPath,
+                      fit: BoxFit.cover,
+                      semanticLabel:
+                          '${allWaifus[item.waifuId].name} ${l10n.gallery}',
+                    )
                   : ImageFiltered(
                       imageFilter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                      child: Image.asset(item.assetPath, fit: BoxFit.cover),
+                      child: Image.asset(
+                        item.assetPath,
+                        fit: BoxFit.cover,
+                        semanticLabel:
+                            '${allWaifus[item.waifuId].name} ${l10n.gallery}',
+                      ),
                     ),
 
               // Dark scrim on locked images
               if (!owned)
-                Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.black.withAlpha(50),
-                        Colors.black.withAlpha(130),
-                      ],
-                    ),
-                  ),
-                ),
+                Container(color: Colors.black.withValues(alpha: 0.45)),
 
               // Lock icon (center)
               if (!owned)
@@ -339,12 +388,12 @@ class _GalleryCard extends ConsumerWidget {
                   child: Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: Colors.black.withAlpha(100),
+                      color: AppColors.surfaceRaised,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.lock_outline,
-                      color: Colors.white70,
+                      color: AppColors.textSecondary,
                       size: 24,
                     ),
                   ),
@@ -361,28 +410,26 @@ class _GalleryCard extends ConsumerWidget {
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: canAfford
-                          ? const Color(0xFFFFD700).withAlpha(230)
-                          : Colors.red.withAlpha(210),
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withAlpha(80),
-                          blurRadius: 4,
-                        ),
-                      ],
+                      color: AppColors.surfaceRaised,
+                      borderRadius: BorderRadius.circular(999),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text('🪙', style: TextStyle(fontSize: 12)),
-                        const SizedBox(width: 3),
+                        Icon(
+                          Icons.monetization_on_rounded,
+                          size: 13,
+                          color: canAfford ? AppColors.gold : AppColors.danger,
+                        ),
+                        const SizedBox(width: 4),
                         Text(
                           '${GalleryItem.price}',
-                          style: GoogleFonts.nunito(
-                            color: Colors.black87,
+                          style: GoogleFonts.plusJakartaSans(
+                            color: canAfford
+                                ? AppColors.gold
+                                : AppColors.danger,
                             fontSize: 12,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       ],
@@ -401,13 +448,13 @@ class _GalleryCard extends ConsumerWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: waifu.primaryColor.withAlpha(210),
-                      borderRadius: BorderRadius.circular(12),
+                      color: AppColors.surfaceRaised,
+                      borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
-                      '♡ Saved',
-                      style: GoogleFonts.nunito(
-                        color: Colors.white,
+                      '♡ ${l10n.savedBadge}',
+                      style: GoogleFonts.plusJakartaSans(
+                        color: AppColors.textOnDark,
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
                       ),
@@ -423,12 +470,12 @@ class _GalleryCard extends ConsumerWidget {
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: Colors.black.withAlpha(110),
+                      color: AppColors.surfaceRaised,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.zoom_in_rounded,
-                      color: Colors.white,
+                      color: AppColors.textOnDark,
                       size: 16,
                     ),
                   ),
@@ -443,21 +490,25 @@ class _GalleryCard extends ConsumerWidget {
   void _openViewer(BuildContext context) {
     showDialog(
       context: context,
-      barrierColor: Colors.black.withAlpha(230),
-      builder: (_) => _ImageViewerDialog(item: item),
+      barrierColor: Colors.black.withValues(alpha: 0.9),
+      builder: (_) => _ImageViewerDialog(item: item, l10n: l10n),
     );
   }
 
-  void _showBuyDialog(BuildContext context, WidgetRef ref) {
+  void _showBuyDialog(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) {
     final waifu = allWaifus[item.waifuId];
     showDialog(
       context: context,
       builder: (ctx) => BackdropFilter(
         filter: ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
         child: Dialog(
-          backgroundColor: const Color(0xFF1E0F1A),
+          backgroundColor: AppColors.surfaceRaised,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(AppColors.radiusXl),
           ),
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -465,9 +516,10 @@ class _GalleryCard extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  '${waifu.emoji} Unlock Image',
-                  style: GoogleFonts.pacifico(
-                    color: AppColors.primary,
+                  l10n.unlockImage,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textOnDark,
                     fontSize: 18,
                   ),
                 ),
@@ -475,7 +527,7 @@ class _GalleryCard extends ConsumerWidget {
 
                 // Blurred preview
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppColors.radiusMd),
                   child: SizedBox(
                     width: double.infinity,
                     height: 180,
@@ -489,14 +541,14 @@ class _GalleryCard extends ConsumerWidget {
                           ),
                           child: Image.asset(item.assetPath, fit: BoxFit.cover),
                         ),
-                        Container(color: Colors.black.withAlpha(60)),
+                        Container(color: Colors.black.withValues(alpha: 0.3)),
                         Center(
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               const Icon(
                                 Icons.lock,
-                                color: Colors.white70,
+                                color: AppColors.textSecondary,
                                 size: 32,
                               ),
                               const SizedBox(height: 8),
@@ -506,23 +558,24 @@ class _GalleryCard extends ConsumerWidget {
                                   vertical: 8,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFFFD700).withAlpha(230),
-                                  borderRadius: BorderRadius.circular(20),
+                                  color: AppColors.surfaceRaised,
+                                  borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Text(
-                                      '🪙',
-                                      style: TextStyle(fontSize: 20),
+                                    const Icon(
+                                      Icons.monetization_on_rounded,
+                                      size: 18,
+                                      color: AppColors.gold,
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
-                                      '${GalleryItem.price} coins',
-                                      style: GoogleFonts.nunito(
-                                        color: Colors.black87,
+                                      l10n.coinsAmount(GalleryItem.price),
+                                      style: GoogleFonts.plusJakartaSans(
+                                        color: AppColors.gold,
                                         fontSize: 16,
-                                        fontWeight: FontWeight.w900,
+                                        fontWeight: FontWeight.w800,
                                       ),
                                     ),
                                   ],
@@ -544,8 +597,10 @@ class _GalleryCard extends ConsumerWidget {
                       child: TextButton(
                         onPressed: () => Navigator.pop(ctx),
                         child: Text(
-                          'Cancel',
-                          style: GoogleFonts.nunito(color: Colors.white54),
+                          l10n.cancel,
+                          style: GoogleFonts.plusJakartaSans(
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ),
                     ),
@@ -553,21 +608,26 @@ class _GalleryCard extends ConsumerWidget {
                     Expanded(
                       child: canAfford
                           ? ElevatedButton.icon(
-                              icon: const Text(
-                                '🪙',
-                                style: TextStyle(fontSize: 16),
+                              icon: const Icon(
+                                Icons.monetization_on_rounded,
+                                size: 17,
                               ),
                               label: Text(
-                                'Buy',
-                                style: GoogleFonts.nunito(
-                                  fontWeight: FontWeight.w800,
+                                l10n.buy,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: waifu.primaryColor,
-                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                backgroundColor: waifu.primaryColor.withValues(
+                                  alpha: 0.14,
+                                ),
+                                foregroundColor: waifu.primaryColor,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
+                                  borderRadius: BorderRadius.circular(
+                                    AppColors.radiusMd,
+                                  ),
                                 ),
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 12,
@@ -583,18 +643,26 @@ class _GalleryCard extends ConsumerWidget {
                                     SnackBar(
                                       content: Row(
                                         children: [
-                                          const Text('✨ '),
+                                          const Icon(
+                                            Icons.check_circle_rounded,
+                                            size: 18,
+                                            color: AppColors.success,
+                                          ),
+                                          const SizedBox(width: 8),
                                           Text(
-                                            'Image unlocked!',
-                                            style: GoogleFonts.nunito(),
+                                            l10n.imageUnlocked,
+                                            style: GoogleFonts.plusJakartaSans(
+                                              color: AppColors.textOnDark,
+                                            ),
                                           ),
                                         ],
                                       ),
-                                      backgroundColor: waifu.primaryColor
-                                          .withAlpha(200),
+                                      backgroundColor: AppColors.surfaceRaised,
                                       behavior: SnackBarBehavior.floating,
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
+                                        borderRadius: BorderRadius.circular(
+                                          AppColors.radiusSm,
+                                        ),
                                       ),
                                     ),
                                   );
@@ -604,17 +672,16 @@ class _GalleryCard extends ConsumerWidget {
                           : Container(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               decoration: BoxDecoration(
-                                color: Colors.red.withAlpha(40),
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: Colors.redAccent.withAlpha(80),
+                                color: AppColors.danger.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(
+                                  AppColors.radiusMd,
                                 ),
                               ),
                               child: Center(
                                 child: Text(
-                                  '💸 No coins',
-                                  style: GoogleFonts.nunito(
-                                    color: Colors.redAccent,
+                                  l10n.noCoins,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    color: AppColors.danger,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -638,12 +705,13 @@ class _GalleryCard extends ConsumerWidget {
 
 class _ImageViewerDialog extends StatelessWidget {
   final GalleryItem item;
-  const _ImageViewerDialog({required this.item});
+  final AppLocalizations l10n;
+  const _ImageViewerDialog({required this.item, required this.l10n});
 
   @override
   Widget build(BuildContext context) {
     return Dialog.fullscreen(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.bgDark,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -652,7 +720,7 @@ class _ImageViewerDialog extends StatelessWidget {
             imageFilter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
             child: Image.asset(item.assetPath, fit: BoxFit.cover),
           ),
-          Container(color: Colors.black.withAlpha(100)),
+          Container(color: Colors.black.withValues(alpha: 0.4)),
 
           // Zoomable image
           InteractiveViewer(
@@ -667,18 +735,22 @@ class _ImageViewerDialog extends StatelessWidget {
           Positioned(
             top: 48,
             right: 16,
-            child: GestureDetector(
-              onTap: () => Navigator.pop(context),
-              child: Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.black.withAlpha(160),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.close_rounded,
-                  color: Colors.white,
-                  size: 24,
+            child: Semantics(
+              button: true,
+              label: l10n.close,
+              child: GestureDetector(
+                onTap: () => Navigator.pop(context),
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceRaised,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.close_rounded,
+                    color: AppColors.textOnDark,
+                    size: 24,
+                  ),
                 ),
               ),
             ),
@@ -694,14 +766,14 @@ class _ImageViewerDialog extends StatelessWidget {
               children: [
                 _ActionButton(
                   icon: Icons.share_rounded,
-                  label: 'Share',
-                  onTap: () => _shareImage(context),
+                  label: l10n.share,
+                  onTap: () => _shareImage(context, l10n),
                 ),
                 const SizedBox(width: 20),
                 _ActionButton(
                   icon: Icons.download_rounded,
-                  label: 'Save',
-                  onTap: () => _saveImage(context),
+                  label: l10n.save,
+                  onTap: () => _saveImage(context, l10n),
                 ),
               ],
             ),
@@ -711,29 +783,36 @@ class _ImageViewerDialog extends StatelessWidget {
     );
   }
 
-  Future<void> _shareImage(BuildContext context) async {
+  Future<void> _shareImage(BuildContext context, AppLocalizations l10n) async {
     try {
       final bytes = await rootBundle.load(item.assetPath);
       final dir = await getTemporaryDirectory();
       final fileName = item.assetPath.split('/').last;
       final file = File('${dir.path}/$fileName');
       await file.writeAsBytes(bytes.buffer.asUint8List());
-      await Share.shareXFiles([XFile(file.path)], text: '✨ My Waifus Gallery');
+      await Share.shareXFiles([XFile(file.path)], text: l10n.store_shareText);
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error sharing: $e'),
-            backgroundColor: Colors.red,
+            content: Text(
+              l10n.errorSharing(e.toString()),
+              style: GoogleFonts.plusJakartaSans(color: AppColors.textOnDark),
+            ),
+            backgroundColor: AppColors.surfaceRaised,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppColors.radiusSm),
+            ),
           ),
         );
       }
     }
   }
 
-  Future<void> _saveImage(BuildContext context) async {
+  Future<void> _saveImage(BuildContext context, AppLocalizations l10n) async {
     // 1. Check current access.
-    bool hasAccess = await Gal.hasAccess();
+    bool hasAccess = await Gal.hasPermission();
 
     // 2. If not granted, request it and show a rationale first.
     if (!hasAccess && context.mounted) {
@@ -741,40 +820,49 @@ class _ImageViewerDialog extends StatelessWidget {
           await showDialog<bool>(
             context: context,
             builder: (ctx) => AlertDialog(
-              backgroundColor: const Color(0xFF2A1A3E),
+              backgroundColor: AppColors.surfaceRaised,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppColors.radiusLg),
               ),
               title: Text(
-                '🖼️ Gallery Permission',
-                style: GoogleFonts.nunito(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
+                l10n.galleryPermissionTitle,
+                style: GoogleFonts.plusJakartaSans(
+                  color: AppColors.textOnDark,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               content: Text(
-                'To save this image to your gallery, the app needs permission to write to your photos.',
-                style: GoogleFonts.nunito(color: Colors.white70),
+                l10n.galleryPermissionBody,
+                style: GoogleFonts.plusJakartaSans(
+                  color: AppColors.textSecondary,
+                ),
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx, false),
                   child: Text(
-                    'Cancel',
-                    style: GoogleFonts.nunito(color: Colors.white54),
+                    l10n.cancel,
+                    style: GoogleFonts.plusJakartaSans(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFF8FAB),
+                    elevation: 0,
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.14),
+                    foregroundColor: AppColors.primary,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppColors.radiusMd),
                     ),
                   ),
                   onPressed: () => Navigator.pop(ctx, true),
                   child: Text(
-                    'Allow',
-                    style: GoogleFonts.nunito(color: Colors.white),
+                    l10n.allow,
+                    style: GoogleFonts.plusJakartaSans(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
@@ -783,7 +871,7 @@ class _ImageViewerDialog extends StatelessWidget {
           false;
 
       if (!shouldRequest) return;
-      hasAccess = await Gal.requestAccess();
+      hasAccess = await Gal.requestPermission();
     }
 
     // 3. Still no access → guide to Settings.
@@ -791,31 +879,39 @@ class _ImageViewerDialog extends StatelessWidget {
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: const Color(0xFF2A1A3E),
+          backgroundColor: AppColors.surfaceRaised,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppColors.radiusLg),
           ),
           title: Text(
-            '❌ Permission Denied',
-            style: GoogleFonts.nunito(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
+            l10n.permissionDenied,
+            style: GoogleFonts.plusJakartaSans(
+              color: AppColors.textOnDark,
+              fontWeight: FontWeight.w700,
             ),
           ),
           content: Text(
-            'Gallery access was denied. To save images, please go to:\n\nSettings → Apps → My Waifus TTT → Permissions → Photos / Media\n\nand allow access.',
-            style: GoogleFonts.nunito(color: Colors.white70),
+            l10n.store_permissionDeniedBody,
+            style: GoogleFonts.plusJakartaSans(color: AppColors.textSecondary),
           ),
           actions: [
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFFF8FAB),
+                elevation: 0,
+                backgroundColor: AppColors.primary.withValues(alpha: 0.14),
+                foregroundColor: AppColors.primary,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppColors.radiusMd),
                 ),
               ),
               onPressed: () => Navigator.pop(ctx),
-              child: Text('OK', style: GoogleFonts.nunito(color: Colors.white)),
+              child: Text(
+                l10n.ok,
+                style: GoogleFonts.plusJakartaSans(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ],
         ),
@@ -831,27 +927,33 @@ class _ImageViewerDialog extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Saved to gallery! 🖼️', style: GoogleFonts.nunito()),
-            backgroundColor: Colors.green.withAlpha(200),
+            content: Text(
+              '${l10n.savedToGallery}! 🖼️',
+              style: GoogleFonts.plusJakartaSans(color: AppColors.textOnDark),
+            ),
+            backgroundColor: AppColors.surfaceRaised,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppColors.radiusSm),
             ),
           ),
         );
       }
     } on GalException catch (e) {
       if (context.mounted) {
-        final msg = e.type == GalExceptionType.accessDenied
-            ? 'Gallery access denied. Please allow it in Settings.'
-            : 'Error saving: ${e.type.message}';
+        final msg = e.type == GalExceptionType.permissionDenied
+            ? l10n.galleryAccessDenied
+            : l10n.errorSaving(e.type.message);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(msg, style: GoogleFonts.nunito()),
-            backgroundColor: Colors.red.withAlpha(200),
+            content: Text(
+              msg,
+              style: GoogleFonts.plusJakartaSans(color: AppColors.textOnDark),
+            ),
+            backgroundColor: AppColors.surfaceRaised,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppColors.radiusSm),
             ),
           ),
         );
@@ -860,8 +962,15 @@ class _ImageViewerDialog extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error saving: $e'),
-            backgroundColor: Colors.red,
+            content: Text(
+              l10n.errorSaving(e.toString()),
+              style: GoogleFonts.plusJakartaSans(color: AppColors.textOnDark),
+            ),
+            backgroundColor: AppColors.surfaceRaised,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppColors.radiusSm),
+            ),
           ),
         );
       }
@@ -882,29 +991,31 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
-        decoration: BoxDecoration(
-          color: Colors.black.withAlpha(170),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.white.withAlpha(50)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: Colors.white, size: 20),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: GoogleFonts.nunito(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceRaised,
+            borderRadius: BorderRadius.circular(AppColors.radiusXl),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: AppColors.textOnDark, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: GoogleFonts.plusJakartaSans(
+                  color: AppColors.textOnDark,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -917,7 +1028,8 @@ class _ActionButton extends StatelessWidget {
 
 class _BackgroundsTab extends ConsumerStatefulWidget {
   final int coins;
-  const _BackgroundsTab({required this.coins});
+  final AppLocalizations l10n;
+  const _BackgroundsTab({required this.coins, required this.l10n});
 
   @override
   ConsumerState<_BackgroundsTab> createState() => _BackgroundsTabState();
@@ -928,6 +1040,7 @@ class _BackgroundsTabState extends ConsumerState<_BackgroundsTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = widget.l10n;
     final progressAsync = ref.watch(progressProvider);
     final storeAsync = ref.watch(storeProvider);
 
@@ -940,7 +1053,10 @@ class _BackgroundsTabState extends ConsumerState<_BackgroundsTab> {
         child: CircularProgressIndicator(color: AppColors.primary),
       ),
       error: (e, _) => Center(
-        child: Text('Error: $e', style: const TextStyle(color: Colors.white70)),
+        child: Text(
+          l10n.errorWith(e.toString()),
+          style: GoogleFonts.plusJakartaSans(color: AppColors.textSecondary),
+        ),
       ),
       data: (storeState) => Column(
         children: [
@@ -952,7 +1068,7 @@ class _BackgroundsTabState extends ConsumerState<_BackgroundsTab> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               children: [
                 _FilterChip(
-                  label: 'All',
+                  label: l10n.store_allFilter,
                   emoji: '🌸',
                   color: AppColors.primary,
                   selected: _selectedWaifuFilter == -1,
@@ -993,28 +1109,21 @@ class _BackgroundsTabState extends ConsumerState<_BackgroundsTab> {
                 final canAfford = widget.coins >= item.coinCost || item.isFree;
 
                 return _StoreItemCard(
-                      item: item,
-                      owned: owned,
-                      meetsWins: meetsWins,
-                      canAfford: canAfford,
-                      onBuy: () {
-                        if (owned || item.isFree) return;
-                        _showPurchaseDialog(
-                          context,
-                          item,
-                          canAfford && meetsWins,
-                        );
-                      },
-                    )
-                    .animate()
-                    .fadeIn(
-                      delay: Duration(milliseconds: i * 60),
-                      duration: const Duration(milliseconds: 350),
-                    )
-                    .scale(
-                      begin: const Offset(0.9, 0.9),
-                      end: const Offset(1, 1),
+                  item: item,
+                  owned: owned,
+                  meetsWins: meetsWins,
+                  canAfford: canAfford,
+                  l10n: l10n,
+                  onBuy: () {
+                    if (owned || item.isFree) return;
+                    _showPurchaseDialog(
+                      context,
+                      item,
+                      canAfford && meetsWins,
+                      l10n,
                     );
+                  },
+                );
               },
             ),
           ),
@@ -1027,15 +1136,21 @@ class _BackgroundsTabState extends ConsumerState<_BackgroundsTab> {
     BuildContext context,
     StoreItemModel item,
     bool canBuy,
+    AppLocalizations l10n,
   ) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF2A1525),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: AppColors.surfaceRaised,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppColors.radiusLg),
+        ),
         title: Text(
-          'Buy ${item.name}?',
-          style: GoogleFonts.pacifico(color: AppColors.primary),
+          l10n.buyConfirmTitle(_itemName(l10n, item)),
+          style: GoogleFonts.plusJakartaSans(
+            fontWeight: FontWeight.w700,
+            color: AppColors.textOnDark,
+          ),
           textAlign: TextAlign.center,
         ),
         content: Column(
@@ -1045,11 +1160,8 @@ class _BackgroundsTabState extends ConsumerState<_BackgroundsTab> {
               width: 120,
               height: 120,
               decoration: BoxDecoration(
-                color: Colors.white.withAlpha(10),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: getWaifuById(item.waifuId).primaryColor.withAlpha(80),
-                ),
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppColors.radiusMd),
               ),
               child: Center(
                 child: Column(
@@ -1058,9 +1170,9 @@ class _BackgroundsTabState extends ConsumerState<_BackgroundsTab> {
                     WaifuPortrait(waifu: getWaifuById(item.waifuId), size: 64),
                     const SizedBox(height: 4),
                     Text(
-                      item.name,
-                      style: GoogleFonts.nunito(
-                        color: Colors.white70,
+                      _itemName(l10n, item),
+                      style: GoogleFonts.plusJakartaSans(
+                        color: AppColors.textSecondary,
                         fontSize: 11,
                       ),
                     ),
@@ -1070,22 +1182,29 @@ class _BackgroundsTabState extends ConsumerState<_BackgroundsTab> {
             ),
             const SizedBox(height: 12),
             Text(
-              item.description,
+              _itemDesc(l10n, item),
               textAlign: TextAlign.center,
-              style: GoogleFonts.nunito(color: Colors.white70, fontSize: 13),
+              style: GoogleFonts.plusJakartaSans(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+              ),
             ),
             const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text('🪙', style: TextStyle(fontSize: 20)),
+                const Icon(
+                  Icons.monetization_on_rounded,
+                  size: 20,
+                  color: AppColors.gold,
+                ),
                 const SizedBox(width: 6),
                 Text(
-                  '${item.coinCost} coins',
-                  style: GoogleFonts.nunito(
+                  l10n.coinsAmount(item.coinCost),
+                  style: GoogleFonts.plusJakartaSans(
                     color: AppColors.gold,
                     fontSize: 18,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ],
@@ -1096,8 +1215,10 @@ class _BackgroundsTabState extends ConsumerState<_BackgroundsTab> {
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
-              'Cancel',
-              style: GoogleFonts.nunito(color: Colors.white54),
+              l10n.cancel,
+              style: GoogleFonts.plusJakartaSans(
+                color: AppColors.textSecondary,
+              ),
             ),
           ),
           if (canBuy)
@@ -1111,36 +1232,40 @@ class _BackgroundsTabState extends ConsumerState<_BackgroundsTab> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
-                        '${item.name} unlocked! 🎉',
-                        style: GoogleFonts.nunito(),
+                        '${l10n.itemUnlocked(_itemName(l10n, item))} 🎉',
+                        style: GoogleFonts.plusJakartaSans(
+                          color: AppColors.textOnDark,
+                        ),
                       ),
-                      backgroundColor: const Color(0xFF2A1525),
+                      backgroundColor: AppColors.surfaceRaised,
                       behavior: SnackBarBehavior.floating,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppColors.radiusSm),
                       ),
                     ),
                   );
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                elevation: 0,
+                backgroundColor: AppColors.primary.withValues(alpha: 0.14),
+                foregroundColor: AppColors.primary,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppColors.radiusMd),
                 ),
               ),
               child: Text(
-                'Buy',
-                style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+                l10n.buy,
+                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
               ),
             )
           else
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Text(
-                'Not enough coins',
-                style: GoogleFonts.nunito(
-                  color: Colors.redAccent,
+                l10n.notEnoughCoins,
+                style: GoogleFonts.plusJakartaSans(
+                  color: AppColors.danger,
                   fontSize: 12,
                 ),
               ),
@@ -1172,34 +1297,43 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        margin: const EdgeInsets.only(right: 10, top: 8, bottom: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: selected ? color.withAlpha(40) : Colors.white.withAlpha(10),
-          border: Border.all(
-            color: selected ? color : Colors.white.withAlpha(30),
-            width: selected ? 2 : 1,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(emoji, style: const TextStyle(fontSize: 16)),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: GoogleFonts.nunito(
-                color: selected ? Colors.white : Colors.white70,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                fontSize: 13,
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+          child: Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              margin: const EdgeInsets.only(right: 10, top: 4, bottom: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(999),
+                color: selected
+                    ? color.withValues(alpha: 0.14)
+                    : AppColors.surfaceRaised,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(emoji, style: const TextStyle(fontSize: 16)),
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    style: GoogleFonts.plusJakartaSans(
+                      color: selected
+                          ? AppColors.textOnDark
+                          : AppColors.textSecondary,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -1215,6 +1349,7 @@ class _StoreItemCard extends StatelessWidget {
   final bool owned;
   final bool meetsWins;
   final bool canAfford;
+  final AppLocalizations l10n;
   final VoidCallback onBuy;
 
   const _StoreItemCard({
@@ -1222,6 +1357,7 @@ class _StoreItemCard extends StatelessWidget {
     required this.owned,
     required this.meetsWins,
     required this.canAfford,
+    required this.l10n,
     required this.onBuy,
   });
 
@@ -1230,20 +1366,14 @@ class _StoreItemCard extends StatelessWidget {
     final waifu = getWaifuById(item.waifuId);
     final locked = !owned && !item.isFree && !meetsWins;
 
-    return GestureDetector(
+    return _PressScale(
       onTap: owned || item.isFree ? null : onBuy,
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(AppColors.radiusLg),
           color: owned
-              ? waifu.primaryColor.withAlpha(15)
-              : Colors.white.withAlpha(8),
-          border: Border.all(
-            color: owned
-                ? waifu.primaryColor.withAlpha(120)
-                : Colors.white.withAlpha(20),
-            width: owned ? 2 : 1,
-          ),
+              ? waifu.primaryColor.withValues(alpha: 0.08)
+              : AppColors.surface,
         ),
         child: Column(
           children: [
@@ -1251,43 +1381,34 @@ class _StoreItemCard extends StatelessWidget {
             Expanded(
               child: ClipRRect(
                 borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(17),
+                  top: Radius.circular(AppColors.radiusLg - 1),
                 ),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
                     Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            waifu.primaryColor.withAlpha(40),
-                            waifu.secondaryColor.withAlpha(20),
-                          ],
-                        ),
-                      ),
+                      color: waifu.primaryColor.withValues(alpha: 0.1),
                       child: Center(
                         child: WaifuPortrait(waifu: waifu, size: 72),
                       ),
                     ),
                     if (locked)
                       Container(
-                        color: Colors.black.withAlpha(140),
+                        color: Colors.black.withValues(alpha: 0.45),
                         child: Center(
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               const Icon(
                                 Icons.lock_outline,
-                                color: Colors.white60,
+                                color: AppColors.textSecondary,
                                 size: 28,
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                '${item.requiredWins} wins',
-                                style: GoogleFonts.nunito(
-                                  color: Colors.white60,
+                                l10n.winsRequired(item.requiredWins ?? 0),
+                                style: GoogleFonts.plusJakartaSans(
+                                  color: AppColors.textSecondary,
                                   fontSize: 11,
                                 ),
                               ),
@@ -1303,12 +1424,12 @@ class _StoreItemCard extends StatelessWidget {
                           width: 24,
                           height: 24,
                           decoration: BoxDecoration(
-                            color: waifu.primaryColor,
+                            color: AppColors.surfaceRaised,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.check,
-                            color: Colors.white,
+                            color: waifu.primaryColor,
                             size: 14,
                           ),
                         ),
@@ -1324,59 +1445,80 @@ class _StoreItemCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    item.name,
-                    style: GoogleFonts.nunito(
-                      color: Colors.white,
+                    _itemName(l10n, item),
+                    style: GoogleFonts.plusJakartaSans(
+                      color: AppColors.textOnDark,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   Row(
                     children: [
                       if (item.isFree || owned)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: owned
-                                ? waifu.primaryColor.withAlpha(50)
-                                : Colors.green.withAlpha(40),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            owned ? '♡ Owned' : 'Free',
-                            style: GoogleFonts.nunito(
-                              color: owned ? waifu.primaryColor : Colors.green,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+                        PillTag(
+                          label: owned
+                              ? l10n.store_ownedBadge
+                              : l10n.store_freeLabel,
+                          color: owned ? waifu.primaryColor : AppColors.success,
+                          fontSize: 11,
                         )
-                      else ...[
-                        const Text('🪙', style: TextStyle(fontSize: 13)),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${item.coinCost}',
-                          style: GoogleFonts.nunito(
-                            color: canAfford
-                                ? AppColors.gold
-                                : Colors.redAccent,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w900,
-                          ),
+                      else
+                        PillTag(
+                          label: '${item.coinCost}',
+                          color: canAfford ? AppColors.gold : AppColors.danger,
+                          icon: Icons.monetization_on_rounded,
+                          fontSize: 12,
                         ),
-                      ],
                     ],
                   ),
                 ],
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Feedback de pulsación mínimo para tarjetas tappables: escala a 0.98
+/// mientras se pulsa (AnimatedScale implícito, sin controladores que
+/// disponer). Si [onTap] es null devuelve [child] sin envolver.
+class _PressScale extends StatefulWidget {
+  final VoidCallback? onTap;
+  final Widget child;
+
+  const _PressScale({required this.child, this.onTap});
+
+  @override
+  State<_PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<_PressScale> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (_pressed == value) return;
+    setState(() => _pressed = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.onTap == null) return widget.child;
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: widget.onTap,
+        onTapDown: (_) => _setPressed(true),
+        onTapUp: (_) => _setPressed(false),
+        onTapCancel: () => _setPressed(false),
+        child: AnimatedScale(
+          scale: _pressed ? 0.98 : 1.0,
+          duration: const Duration(milliseconds: 150),
+          child: widget.child,
         ),
       ),
     );

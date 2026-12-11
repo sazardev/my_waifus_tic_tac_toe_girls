@@ -1,0 +1,1244 @@
+{
+  "@@locale": "en",
+  "appTitle": "My Waifu Playground",
+  "cancel": "Cancel",
+  "allow": "Allow",
+  "ok": "OK",
+  "buy": "Buy",
+  "save": "Save",
+  "share": "Share",
+  "continueAction": "Continue",
+  "backToMap": "Back to Map",
+  "tryAgain": "Try Again",
+  "map": "Map",
+  "close": "Close",
+  "errorWith": "Error: {error}",
+  "@errorWith": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSaving": "Error saving: {error}",
+  "@errorSaving": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSharing": "Error sharing: {error}",
+  "@errorSharing": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "freeMode": "Free Mode",
+  "store": "Store",
+  "gallery": "Gallery",
+  "backgrounds": "Backgrounds",
+  "progress": "Progress",
+  "history": "History",
+  "myWaifus": "My Waifus",
+  "chooseWaifu": "Choose your waifu",
+  "chooseRivals": "Choose your rivals",
+  "duo": "Duo",
+  "gameSetup": "Game Setup",
+  "boardSize": "Board Size",
+  "boardClassic": "Classic",
+  "difficulty": "Difficulty",
+  "turnTimer": "Turn Timer",
+  "secondsPerTurn": "20 seconds per turn",
+  "autoMoveHint": "Auto-moves when time runs out",
+  "pickAMiniGame": "Pick a game to play",
+  "vsLabel": "VS",
+  "youWon": "You Won",
+  "drawResult": "Draw",
+  "youLost": "You Lost",
+  "winStreak": "{count} Win Streak!",
+  "@winStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coinsWord": "coins",
+  "giftEarnedBanner": "Gift earned — tap Continue",
+  "yourTurn": "Your turn",
+  "swapModeFirst": "Swap Mode — Tap first cell",
+  "swapModeSecond": "Now tap second cell to swap!",
+  "undoMoveTooltip": "Undo last move (-5 coins)",
+  "giftTitle": "A Gift for You",
+  "giftSubtitle": "{name} prepared something special for you",
+  "@giftSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "giftTapHint": "Tap the box to open",
+  "giftKeepGoing": "Keep going",
+  "giftAlmostThere": "Almost there",
+  "giftOpening": "Opening",
+  "newImageUnlocked": "New image unlocked",
+  "unlockedImageOf": "{name}'s new image",
+  "@unlockedImageOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "savedToGallery": "Saved to gallery",
+  "galleryPermissionTitle": "Gallery Permission",
+  "galleryPermissionBody": "To save this image to your gallery, the app needs permission to write to your photos.",
+  "galleryAccessDenied": "Gallery access denied. Please allow it in Settings.",
+  "storyMode": "Story Mode",
+  "levelsProgress": "{done} / 20 levels",
+  "@levelsProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "playAction": "PLAY",
+  "allWaifusConquered": "You conquered all waifus!",
+  "trueChampion": "A true champion of the heart.",
+  "chapterWord": "CHAPTER",
+  "lockedWord": "LOCKED",
+  "noGamesYet": "No games yet",
+  "playToSeeHistory": "Play to see your history here!",
+  "gameDialogues": "Game dialogues:",
+  "nextLevel": "Next level",
+  "winsRemaining": "{count} wins remaining",
+  "@winsRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesPlayed": "{count} games played",
+  "@gamesPlayed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "winsLabel": "Wins",
+  "lossesLabel": "Losses",
+  "drawsLabel": "Draws",
+  "levelShort": "Lv. {level}",
+  "@levelShort": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "noImagesAvailable": "No images available yet.",
+  "savedBadge": "Saved",
+  "unlockImage": "Unlock Image",
+  "imageUnlocked": "Image unlocked!",
+  "noCoins": "No coins",
+  "permissionDenied": "Permission Denied",
+  "buyConfirmTitle": "Buy {name}?",
+  "@buyConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemUnlocked": "{name} unlocked!",
+  "@itemUnlocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notEnoughCoins": "Not enough coins",
+  "coinsAmount": "{count} coins",
+  "@coinsAmount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "winsRequired": "{count} wins",
+  "@winsRequired": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noGalleryUnlocked": "No gallery images unlocked yet!",
+  "about": "About",
+  "herStory": "Her Story",
+  "personalDetails": "Personal Details",
+  "likesAndDislikes": "Likes & Dislikes",
+  "likes": "Likes",
+  "dislikes": "Dislikes",
+  "bondLevel": "Bond Level {level}",
+  "@bondLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "bondProgress": "{current}/5 wins",
+  "@bondProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "visitStore": "Visit the Store",
+  "languageTitle": "Language",
+  "languageSubtitle": "Choose your app language",
+  "levelOf": "Level {level} · {name}",
+  "@levelOf": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roundOf": "Round {round}/{total}",
+  "@roundOf": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "movesCount": "{count} moves",
+  "@movesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detailBirthday": "Birthday",
+  "detailStarSign": "Star Sign",
+  "detailHobbies": "Hobbies",
+  "detailFaveFood": "Fave Food",
+  "detailFaveGame": "Fave Game",
+  "detailSecret": "Secret",
+  "completeMoreLevels": "Complete more levels to meet her",
+  "unknownWaifu": "??? ???",
+  "bio0Story": "Sakura grew up surrounded by cherry blossom trees, and her love for art blossomed just as naturally. She fills sketchbooks with botanical illustrations and pressed flowers from every season. On the surface she seems like a gentle, dreamy girl — but sit across from her at a game board and you'll discover a quietly competitive strategist who has been studying patterns in petals for years. She keeps a heart-shaped eraser on her desk as a lucky charm, and she will absolutely deny that it has ever worked.\n\nShe first wandered into the game hall on a quiet afternoon, sketchbook tucked under her arm, just to watch the petals drift — and stayed because someone kept looking up at her instead of down at a phone. Now she comes back hoping for a player who will sit still, take his time, and say her name like he means it. At night she replays their last game while chewing her pencil, and falls asleep smiling at a move she still hasn't forgiven herself for missing.",
+  "bio0Tagline": "Come a little closer... I already saved you the seat across from me.",
+  "bio0Like1": "You sitting beside her, unhurried",
+  "bio0Like2": "Compliments on her sketches",
+  "bio0Like3": "You remembering small details",
+  "bio0Like4": "A gentle game she might win",
+  "bio0Like5": "Notes slipped into her sketchbook",
+  "bio0Like6": "You staying a little longer",
+  "bio0Dislike1": "Being ignored mid-sentence",
+  "bio0Dislike2": "Your phone stealing your gaze",
+  "bio0Dislike3": "Rushed moves with no thought",
+  "bio0Dislike4": "Teasing that stops feeling kind",
+  "bio0Birthday": "April 1st 🌸",
+  "bio0StarSign": "Aries ♈",
+  "bio0Hobbies": "Drawing, pressing flowers, stargazing",
+  "bio0FaveFood": "Sakura mochi 🍡",
+  "bio0FaveGame": "Tic-Tac-Toe (obviously)",
+  "bio0Secret": "Her lucky charm is a heart-shaped eraser. She denies it.",
+  "bio1Story": "Yuki was raised on winters so long that she learned to find beauty in stillness. She memorised every constellation before she was twelve — not from a textbook, but from novels where characters looked up at the same stars. She presents herself as cold and logical, but her journal is not \"just notes\", whatever she tells you. Somewhere beneath the ice is someone who very much cares about winning — and even more about playing a perfect game.\n\nShe began stopping by the game hall after the first snow, telling herself she only wanted an opponent who would not give up too soon. Lately she has been waiting for one particular player — the one who argues with her moves, remembers them, and dares to ask for a rematch. She writes every game in her journal before bed, underlines his best move twice, and dreams in constellations: she swears the brightest one is shaped exactly like the winning line he is still trying to find.",
+  "bio1Tagline": "Don't get the wrong idea... I only stay late for players worth beating.",
+  "bio1Like1": "You beating her fair and square",
+  "bio1Like2": "A close game that earns a rematch",
+  "bio1Like3": "Late-night matches, just you two",
+  "bio1Like4": "You noticing her cleverest move",
+  "bio1Like5": "Your full attention, on her moves",
+  "bio1Like6": "Rematches she pretends not to want",
+  "bio1Dislike1": "Losing without asking for a rematch",
+  "bio1Dislike2": "Easy wins that feel like pity",
+  "bio1Dislike3": "You looking away when she speaks",
+  "bio1Dislike4": "Being ignored after a brilliant move",
+  "bio1Birthday": "December 21st ❄️",
+  "bio1StarSign": "Sagittarius ♐",
+  "bio1Hobbies": "Stargazing, reading, strategy puzzles",
+  "bio1FaveFood": "Matcha everything 🍵",
+  "bio1FaveGame": "Chess (she lets you think Tic-Tac-Toe)",
+  "bio1Secret": "Her journal is NOT just notes. Do not ask.",
+  "bio2Story": "Hana runs a flower shop by day and an anonymous beauty blog by night — ten thousand followers who have no idea she exists in real life. She learned flirting as a form of communication so early that she no longer distinguishes it from regular conversation. She also quietly completed a game-theory course online, citing \"curiosity\". Her strawberry tart recipe has never been shared with anyone. She is waiting for the right moment.\n\nShe slips into the game hall just after locking her shop, apron swapped for her favourite red dress, still humming under her breath. She is not really here for Tic-Tac-Toe — she is waiting for a player who can hold her gaze, tease back without flinching, and make losing feel like a promise. Before sleep she drafts a blog post about a mysterious challenger, deletes his name three times, and goes to bed smiling at the thought of him walking in again tomorrow.",
+  "bio2Tagline": "Careful, sweetheart... I flirt even harder when I'm winning.",
+  "bio2Like1": "You holding her gaze over the board",
+  "bio2Like2": "Teasing back between moves",
+  "bio2Like3": "Losing to you, just barely",
+  "bio2Like4": "Compliments she didn't fish for",
+  "bio2Like5": "A slow game that stretches to evening",
+  "bio2Like6": "You saving her the good seat",
+  "bio2Dislike1": "You scrolling while she talks",
+  "bio2Dislike2": "Arriving late, pretending otherwise",
+  "bio2Dislike3": "Cheating when she is having fun",
+  "bio2Dislike4": "You watching anyone but her",
+  "bio2Birthday": "June 15th 🌺",
+  "bio2StarSign": "Gemini ♊",
+  "bio2Hobbies": "Cooking, beauty, dancing, game theory",
+  "bio2FaveFood": "Strawberry tart 🍓",
+  "bio2FaveGame": "Any game she can win while smiling",
+  "bio2Secret": "10 000 anonymous blog followers. She is very calm about it.",
+  "bio3Story": "Miku operates at a frequency most people cannot sustain. She adopted a rabbit named Daifuku, hikes trails before sunrise, and has an opinion about every piece of music ever written. She is the kind of person who cries at nature documentaries — every single time, without exception, including episodes she has already seen twice. She does not consider this a weakness. She has excellent taste.\n\nShe burst into the game hall one sunrise, Daifuku's photo on her phone and far too much energy for that hour, asking everyone if they played rematches. She keeps coming back for the player who stays for one more game, laughs at her victory bounce, and treats a loss like a story instead of a mood. At night, after Daifuku settles on her feet, she hums a song only she can hear and falls asleep planning a route to walk with someone who can keep up — and get home out of breath, laughing.",
+  "bio3Tagline": "Stay for one more game... I've been saving you a rematch (and a hug).",
+  "bio3Like1": "One more game, turned into a ritual",
+  "bio3Like2": "You laughing at her victory bounce",
+  "bio3Like3": "You beating her, then hugging it out",
+  "bio3Like4": "Your undivided attention, all game",
+  "bio3Like5": "You asking about Daifuku by name",
+  "bio3Like6": "A goodbye she doesn't rush",
+  "bio3Dislike1": "A silent loss with no good-game hug",
+  "bio3Dislike2": "Slipping away without a goodbye",
+  "bio3Dislike3": "You staring at the door, not her",
+  "bio3Dislike4": "Quiet when she tries to cheer you up",
+  "bio3Birthday": "March 9th 🌿",
+  "bio3StarSign": "Pisces ♓",
+  "bio3Hobbies": "Hiking, music, caring for animals",
+  "bio3FaveFood": "All sweets, no exceptions 🍬",
+  "bio3FaveGame": "Anything with friends and energy",
+  "bio3Secret": "She cries at nature documentaries. Every time. Still.",
+  "bio4Story": "Rei has studied astronomy, philosophy, three dead languages, and the complete works of seventeen poets. She lives alone — except for a black cat she insists is nameless. It is not nameless. She named it on the first night. She simply decided that revealing the name would destroy the mystique, and she has been maintaining that boundary for two years. She is an excellent Tic-Tac-Toe player because she plays the board the same way she reads the universe: quietly, completely, a move ahead.\n\nShe arrived at the game hall on a rain-dark night, introduced herself to no one, and asked only for a quiet board. She returns for the player who does not fill every silence, who notices the move she hid in plain sight, and who can surprise her without raising his voice. Before sleep she replays his last three moves beside her cat — whose name she still tells no one — turns them over like stones from a river, and dreams that the universe, politely and just once, let someone stay a little closer than the stars.",
+  "bio4Tagline": "Stay a little longer. I don't share my evenings with just anyone.",
+  "bio4Like1": "A clever move that surprises her",
+  "bio4Like2": "You noticing the move she hid",
+  "bio4Like3": "Winning her rare, quiet smile",
+  "bio4Like4": "An unhurried evening, just two",
+  "bio4Like5": "You staying after the game ends",
+  "bio4Like6": "One question she wants answered",
+  "bio4Dislike1": "Rushed games with no thought",
+  "bio4Dislike2": "Looking away when she looks at you",
+  "bio4Dislike3": "Small talk that wastes the evening",
+  "bio4Dislike4": "Losing to an inattentive player",
+  "bio4Birthday": "October 31st 🌙",
+  "bio4StarSign": "Scorpio ♏",
+  "bio4Hobbies": "Astronomy, philosophy, enjoying silence",
+  "bio4FaveFood": "Dark chocolate & black tea 🍫",
+  "bio4FaveGame": "The one she has already solved in her head",
+  "bio4Secret": "She HAS named the cat. She told no one. The cat knows.",
+  "mg1_memoryPeekHint": "Express memory! 👀 Memorise these 2 cards…",
+  "mg1_memoryStreakHint": "Tap cards to flip them — 🔥 x{streak} streak (+2 s per pair!)",
+  "@mg1_memoryStreakHint": {
+    "placeholders": {
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_memoryHint": "Tap cards to flip them — match all {pairs} pairs!",
+  "@mg1_memoryHint": {
+    "placeholders": {
+      "pairs": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_simonWrong": "Wrong! 💔",
+  "mg1_simonReverseYourTurn": "Now tap in REVERSE! 🔄",
+  "mg1_simonReverseWatch": "Watch… then tap in REVERSE! 🔄",
+  "mg1_simonWatchCarefully": "Watch carefully…",
+  "mg1_simonYourTurn": "Now your turn!",
+  "mg1_simonGetReady": "Get ready…",
+  "mg1_simonRoundInfo": "Round {round} of {total}  •  sequence length: {length}",
+  "@mg1_simonRoundInfo": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_simonHintEasyOne": "Watch the sequence, then repeat it. 1 retry left — no farming, replays don't grow the sequence.",
+  "mg1_simonHintEasyOther": "Watch the sequence, then repeat it. {count} retries left — no farming, replays don't grow the sequence.",
+  "@mg1_simonHintEasyOther": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_simonHintHard": "Watch the sequence, then repeat it. From round 5 some rounds are reversed — the banner tells you!",
+  "mg1_simonHintNormal": "Watch the sequence, then repeat it in the same order.",
+  "mg1_heartCatchHint": "Tap the falling hearts! Catch {target} in {seconds}s.",
+  "@mg1_heartCatchHint": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_tapRushHint": "Tap circles before they fade! Miss {maxMisses} = game over.",
+  "@mg1_tapRushHint": {
+    "placeholders": {
+      "maxMisses": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_patternMemoriseHint": "Memorise the pattern… ⏱ {seconds}s",
+  "@mg1_patternMemoriseHint": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "mg1_patternRecreate": "Recreate it!",
+  "mg1_patternCorrect": "✨ {percent}% correct!",
+  "@mg1_patternCorrect": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_patternTryAgain": "💔 {percent}% — try again",
+  "@mg1_patternTryAgain": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_patternScoreboard": "Rounds {roundsWon}/{roundsNeeded} • Misses {fails}/{maxFails} • need ≥{percent}%",
+  "@mg1_patternScoreboard": {
+    "placeholders": {
+      "roundsWon": {
+        "type": "int"
+      },
+      "roundsNeeded": {
+        "type": "int"
+      },
+      "fails": {
+        "type": "int"
+      },
+      "maxFails": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_patternSubmit": "Submit",
+  "mg1_patternHint": "Win {roundsNeeded} rounds with ≥{percent}% accuracy • {maxMisses} misses = lose.",
+  "@mg1_patternHint": {
+    "placeholders": {
+      "roundsNeeded": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      },
+      "maxMisses": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_wordCorrect": "✨ Correct!",
+  "mg1_wordCorrectStreak": "✨ Correct! 🔥 x{streak}",
+  "@mg1_wordCorrectStreak": {
+    "placeholders": {
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_wordWrong": "💔 Nope — {word}",
+  "@mg1_wordWrong": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "mg1_wordUndo": "Undo",
+  "mg1_wordProgress": "Spell {letters} letters ({placed}/{letters} placed)  •  {wordsWon}/{winTarget} words",
+  "@mg1_wordProgress": {
+    "placeholders": {
+      "letters": {
+        "type": "int"
+      },
+      "placed": {
+        "type": "int"
+      },
+      "wordsWon": {
+        "type": "int"
+      },
+      "winTarget": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_balloonNext": "Next: {target}",
+  "@mg1_balloonNext": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_balloonNextStreak": "Next: {target} 🔥x{streak}",
+  "@mg1_balloonNextStreak": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      },
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_balloonHint": "Tap balloons 1 → {total} in order  •  {maxMisses} mistakes = lose",
+  "@mg1_balloonHint": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "maxMisses": {
+        "type": "int"
+      }
+    }
+  },
+  "mg1_balloonHintGold": "Tap balloons 1 → {total} in order  •  {maxMisses} mistakes = lose  •  ⭐ gold out of order = +1 life",
+  "@mg1_balloonHintGold": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "maxMisses": {
+        "type": "int"
+      }
+    }
+  },
+  "mg2_colorRememberOrder": "Remember the order! ({count} colors)",
+  "@mg2_colorRememberOrder": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mg2_colorReproduceSequence": "Reproduce the sequence!",
+  "mg2_colorWrongItWas": "Wrong! It was {color}",
+  "@mg2_colorWrongItWas": {
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "mg2_colorIceBlue": "Ice Blue",
+  "mg2_colorPink": "Pink",
+  "mg2_colorGold": "Gold",
+  "mg2_colorMint": "Mint",
+  "mg2_colorPurple": "Purple",
+  "mg2_colorOrange": "Orange",
+  "mg2_mathGetCorrectToWin": "Get {need}/{total} correct to win",
+  "@mg2_mathGetCorrectToWin": {
+    "placeholders": {
+      "need": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mg2_emojiRemember": "Remember these emojis!",
+  "mg2_emojiWasInSequence": "Was this in the sequence?",
+  "mg2_emojiYes": "Yes!",
+  "mg2_emojiNo": "No",
+  "mg2_emojiRoundWin": "{correct}/{total} — Round win!",
+  "@mg2_emojiRoundWin": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mg2_emojiRoundMissed": "{correct}/{total} — Missed it!",
+  "@mg2_emojiRoundMissed": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mg2_emojiWinHint": "Win {rounds} rounds  •  Need {need}/{total} per round",
+  "@mg2_emojiWinHint": {
+    "placeholders": {
+      "rounds": {
+        "type": "int"
+      },
+      "need": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mg2_drawTraced": "{done} / {total}  traced",
+  "@mg2_drawTraced": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mg2_drawTapDot": "Tap dot  {dot}  to trace the heart!",
+  "@mg2_drawTapDot": {
+    "placeholders": {
+      "dot": {
+        "type": "int"
+      }
+    }
+  },
+  "mg2_drawPerfectTrace": "Perfect trace!",
+  "mg2_puzzleSolved": "Solved!",
+  "mg2_puzzleSlideHint": "Slide tiles to order them 1 → 8",
+  "mg2_puzzleMoves": "Moves: {count} / {total}",
+  "@mg2_puzzleMoves": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mg2_puzzleUndo": "Undo",
+  "mg2_puzzleTapHint": "Tap tiles next to the gap to slide them",
+  "mg2_spotFound": "{found} / {total}  found",
+  "@mg2_spotFound": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mg2_spotOriginal": "Original",
+  "mg2_spotFindDiffs": "Find the differences →",
+  "mg2_spotTapHint": "Tap the cells on the right that look different!",
+  "mg3_perfect": "Perfect!",
+  "mg3_good": "Good!",
+  "mg3_miss": "Miss!",
+  "mg3_tooEarly": "Too early!",
+  "mg3_tooLate": "Too late!",
+  "mg3_rhythmTapInstruction": "Tap when the ring hits the white zone!",
+  "mg3_secondsCount": "{count}s",
+  "@mg3_secondsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mg3_correct": "Correct!",
+  "mg3_itWasEmoji": "It was {emoji}",
+  "@mg3_itWasEmoji": {
+    "placeholders": {
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "mg3_shadowFinalRound": "Final round! Which emoji is hiding in the shadow?",
+  "mg3_shadowWhichEmoji": "Which emoji is hiding in the shadow?",
+  "mg3_notAMatchTryAgain": "Not a match — try again!",
+  "mg3_nowTapMatchingHeart": "Now tap the matching heart!",
+  "mg3_tapHeartToStartConnecting": "Tap a heart to start connecting",
+  "mg3_colorPink": "Pink",
+  "mg3_colorBlue": "Blue",
+  "mg3_colorYellow": "Yellow",
+  "mg3_correctOfTotal": "{correct} / {total} correct",
+  "@mg3_correctOfTotal": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mg3_paintEachZoneInstruction": "Paint each zone! 1️⃣ pink · 2️⃣ blue · 3️⃣ yellow",
+  "mg3_tapToPaint": "Tap to paint",
+  "mg3_tapStarFirst": "Tap ⭐ #{n} first!",
+  "@mg3_tapStarFirst": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mg3_tapStarNext": "Tap star #{n} next!",
+  "@mg3_tapStarNext": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mg3_complete": "Complete!",
+  "mg3_target": "Target:",
+  "mg3_nowTapAnotherTileToSwap": "Now tap another tile to swap!",
+  "mg3_tapTileToSelectIt": "Tap a tile to select it",
+  "mg4_you": "You",
+  "mg4_getReady": "Get ready...",
+  "mg4_waitForIt": "Wait for it... 👀",
+  "mg4_tapNow": "TAP NOW! ⚡",
+  "mg4_tooEarlyRound": "Too early! 😤 Round to waifu",
+  "mg4_youWinRound": "You win! 🎉",
+  "mg4_nameWins": "{name} wins! 😏",
+  "@mg4_nameWins": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mg4_reactionBoth": "You {playerMs}ms · {name} {waifuMs}ms",
+  "@mg4_reactionBoth": {
+    "placeholders": {
+      "playerMs": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "waifuMs": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_reactionWaifuNotTapped": "{name} {waifuMs}ms · you hadn't tapped yet",
+  "@mg4_reactionWaifuNotTapped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "waifuMs": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_reactionWaifuTooEarly": "{name} {waifuMs}ms · too early!",
+  "@mg4_reactionWaifuTooEarly": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "waifuMs": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_reactionInstruction": "Tap when you see ⚡ TAP NOW!",
+  "mg4_cardScore": "({playerValue} vs {waifuValue})",
+  "@mg4_cardScore": {
+    "placeholders": {
+      "playerValue": {
+        "type": "int"
+      },
+      "waifuValue": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_cardWaifuWins": "{name} wins! 😏 ({waifuValue} vs {playerValue})",
+  "@mg4_cardWaifuWins": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "waifuValue": {
+        "type": "int"
+      },
+      "playerValue": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_cardValue": "(value: {value})",
+  "@mg4_cardValue": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_isChoosing": "{name} is choosing... 🤔",
+  "@mg4_isChoosing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mg4_pickYourCard": "Pick your card!",
+  "mg4_youChose": "You chose:",
+  "mg4_cellsLeftClaimMore": "{count} cells left · claim more than {name}!",
+  "@mg4_cellsLeftClaimMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mg4_numberYouGotIt": "You got it! 🎉 {ms}ms",
+  "@mg4_numberYouGotIt": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_numberWaifuFaster": "{name} was faster! 😤 {ms}ms",
+  "@mg4_numberWaifuFaster": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_tapTarget": "Tap: {target}",
+  "@mg4_tapTarget": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_findTapTarget": "Find & tap the target number first!",
+  "mg4_tapHeartsBeforeName": "Tap hearts before {name} does!",
+  "@mg4_tapHeartsBeforeName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mg4_tapTileNext": "Tap tile #{n} next!",
+  "@mg4_tapTileNext": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_done": "🎉 Done!",
+  "mg4_finishBeforeName": "Finish before {name} does!",
+  "@mg4_finishBeforeName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mg4_tapTileFirst": "Tap #{n} first!",
+  "@mg4_tapTileFirst": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_nextTile": "Next: #{n}",
+  "@mg4_nextTile": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mg4_bubbleInstruction": "Pop the bubbles in order 1 → {count}!",
+  "@mg4_bubbleInstruction": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profile_bondAndStats": "Bond & Stats",
+  "profile_winRate": "Win Rate",
+  "profile_totalGames": "Total Games",
+  "profile_galleryHint": "Win games and visit the Store to collect {name}'s images.",
+  "@profile_galleryHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profile_personalityShy": "Shy & Sweet",
+  "profile_personalityTsundere": "Tsundere",
+  "profile_personalityFlirty": "Flirty",
+  "profile_personalityCheerful": "Cheerful",
+  "profile_personalityMysterious": "Mysterious",
+  "levelmapFreePlay": "Free Play",
+  "selectNext": "Next ♡",
+  "selectNextDuoVs1": "Next ♡  (2 vs 1)",
+  "selectNextPickRival": "Next ♡  (pick rival)",
+  "selectLevelWins": "Lv.{level}  •  {wins} wins",
+  "@selectLevelWins": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "wins": {
+        "type": "int"
+      }
+    }
+  },
+  "selectPersonalityShy": "🌸 Shy and sweet",
+  "selectPersonalityTsundere": "❄️ Tsundere",
+  "selectPersonalityFlirty": "🌺 Flirty",
+  "selectPersonalityCheerful": "🌿 Cheerful",
+  "selectPersonalityMysterious": "🌙 Mysterious",
+  "configTwoVsOne": "2 vs 1 ♡",
+  "configVsYou": "vs you ♡",
+  "configPlay": "Play!  ♡",
+  "configDifficultyEasyName": "Kawaii Easy",
+  "configDifficultyNormalName": "Normal",
+  "configDifficultyHardName": "Tsundere Hard",
+  "configDifficultyEasyDesc": "Relaxed and fun",
+  "configDifficultyNormalDesc": "A balanced challenge",
+  "configDifficultyHardDesc": "No mercy — dare you?",
+  "freeMemoryMatch": "Memory Match",
+  "freeSimonSays": "Simon Says",
+  "freeHeartCatch": "Heart Catch",
+  "freeTapRush": "Tap Rush",
+  "freePatternMirror": "Pattern Mirror",
+  "freeWordScramble": "Word Scramble",
+  "freeBalloonPop": "Balloon Pop",
+  "freeColorChain": "Color Chain",
+  "freeMathSprint": "Math Sprint",
+  "freeEmojiSequence": "Emoji Sequence",
+  "game_youLabel": "You",
+  "game_powerUsed": "Used",
+  "game_powerPeek": "Peek ✨",
+  "game_powerFreeze": "Freeze ❄️",
+  "game_powerSwap": "Swap ♻️",
+  "game_powerDouble": "Double ♡♡",
+  "game_powerOracle": "Oracle 🔮",
+  "game_powerDefault": "Power ✨",
+  "game_secondsSuffix": " s",
+  "result_shareWinText": "I just beat {name} {emoji} in My Waifu Playground! ♡",
+  "@result_shareWinText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "result_sharePlayText": "Playing My Waifu Playground with {name} {emoji}! ♡",
+  "@result_sharePlayText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "result_fallbackWin": "{emoji} You're incredible! I'll get you next time... ♡",
+  "@result_fallbackWin": {
+    "placeholders": {
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "result_fallbackDraw": "{emoji} A draw! We're perfectly matched~ ♡",
+  "@result_fallbackDraw": {
+    "placeholders": {
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "result_fallbackLose": "{emoji} Better luck next time! I'll be waiting ♡",
+  "@result_fallbackLose": {
+    "placeholders": {
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "gift_shareUnlocked": "I just unlocked {name}'s image in My Waifu Playground! {emoji}",
+  "@gift_shareUnlocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "gift_openBoxSemantics": "Open gift box",
+  "store_allFilter": "All",
+  "store_shareText": "✨ My Waifus Gallery",
+  "store_permissionDeniedBody": "Gallery access was denied. To save images, please go to:\n\nSettings → Apps → My Waifus TTT → Permissions → Photos / Media\n\nand allow access.",
+  "store_ownedBadge": "♡ Owned",
+  "store_freeLabel": "Free",
+  "waifus_personalityShy": "Shy",
+  "waifus_personalityTsundere": "Tsundere",
+  "waifus_personalityFlirty": "Flirty",
+  "waifus_personalityCheerful": "Cheerful",
+  "waifus_personalityMysterious": "Mysterious",
+  "waifus_profile": "Profile",
+  "history_win": "Win",
+  "history_loss": "Loss",
+  "history_minutesAgo": "{count} min ago",
+  "@history_minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "history_hoursAgo": "{count} h ago",
+  "@history_hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "history_daysAgo": "{count} days ago",
+  "@history_daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "history_yesterday": "Yesterday",
+  "shell_typeDrawTrace": "Draw Trace",
+  "shell_typePuzzleSlide": "Puzzle Slide",
+  "shell_typeSpotDiff": "Spot the Diff",
+  "shell_typeRhythmTap": "Rhythm Tap",
+  "shell_typeShadowMatch": "Shadow Match",
+  "shell_typeHeartConnect": "Heart Connect",
+  "shell_typeColorPaint": "Color Paint",
+  "shell_typeStarTrace": "Star Trace",
+  "shell_typeWaifuPuzzle": "Waifu Puzzle",
+  "shell_typeBubbleFloat": "Bubble Float",
+  "shell_typeReactionDuel": "Reaction Duel",
+  "shell_typeColorTerritory": "Color Territory",
+  "shell_typeCardBattle": "Card Battle",
+  "shell_typeNumberDuel": "Number Duel",
+  "shell_typeWhackBattle": "Whack Battle",
+  "shell_typeTileRace": "Tile Race",
+  "lvlTitle1": "Draw Her Heart ✏️",
+  "lvlTitle2": "Memory Petals 🃏",
+  "lvlTitle3": "Star Gazing ⭐",
+  "lvlTitle4": "Cherry Rain ♥",
+  "lvlTitle5": "Spot the Difference 🔍",
+  "lvlTitle6": "Rainbow Blossoms 🎨",
+  "lvlTitle7": "Bubble Garden 🫧",
+  "lvlTitle8": "Petal Storm ⚡",
+  "lvlTitle9": "Waifu Mosaic 🖼️",
+  "lvlTitle10": "Follow Her Beat 🎵",
+  "lvlTitle11": "Faster Than Sakura ⚤️",
+  "lvlTitle12": "Petal Territory 🗺️",
+  "lvlTitle13": "Bloom Battle 🃏",
+  "lvlTitle14": "Petal Count 🔢",
+  "lvlTitle15": "Whack-a-Blossom 🐹",
+  "lvlTitle16": "Blossom Race 🏁",
+  "lvlTitle17": "Cherry Beat 🥁",
+  "lvlTitle18": "Petal Mirror 🔮",
+  "lvlTitle19": "Flower Words 🔤",
+  "lvlTitle20": "Blossom Math 🔢",
+  "lvlTitle21": "Ice Puzzle 🧩",
+  "lvlTitle22": "Frozen Words 🔤",
+  "lvlTitle23": "Shadow Silhouette 🌑",
+  "lvlTitle24": "Cold Calculations 🔢",
+  "lvlTitle25": "Heart Constellation 💕",
+  "lvlTitle26": "Frost Grid 🔮",
+  "lvlTitle27": "Ice Rhythm 🥁",
+  "lvlTitle28": "Winter Emojis 😺",
+  "lvlTitle29": "Ice Canvas 🖌️",
+  "lvlTitle30": "Snowball Pop 🎈",
+  "lvlTitle31": "Ice Reflex ⚤️",
+  "lvlTitle32": "Frozen Turf 🗺️",
+  "lvlTitle33": "Snowflake Duel 🃏",
+  "lvlTitle34": "Frost Numbers 🔢",
+  "lvlTitle35": "Snowball Battle 🐹",
+  "lvlTitle36": "Blizzard Race 🏁",
+  "lvlTitle37": "Crystal Hearts ♥",
+  "lvlTitle38": "Winter Differences 🔍",
+  "lvlTitle39": "Ice Cards 🃏",
+  "lvlTitle40": "Frost Sequence 🎵",
+  "lvlTitle41": "Heart Shower ♥",
+  "lvlTitle42": "Pop Those Balloons 🎈",
+  "lvlTitle43": "Hana's Doodle ✏️",
+  "lvlTitle44": "Tap Rush ⚡",
+  "lvlTitle45": "Floral Emojis 😺",
+  "lvlTitle46": "Hana's Garden 🃏",
+  "lvlTitle47": "Petal Colors 🎨",
+  "lvlTitle48": "Garden Grid 🔮",
+  "lvlTitle49": "Hana's Rhythm 🎵",
+  "lvlTitle50": "Flower Math 🔢",
+  "lvlTitle51": "Petal Reflex ⚤️",
+  "lvlTitle52": "Garden Conquest 🗺️",
+  "lvlTitle53": "Bloom Cards 🃏",
+  "lvlTitle54": "Flower Numbers 🔢",
+  "lvlTitle55": "Garden Whack 🐹",
+  "lvlTitle56": "Flower Race 🏁",
+  "lvlTitle57": "Hana's Puzzle 🧩",
+  "lvlTitle58": "Bouquet Words 🔤",
+  "lvlTitle59": "Garden Differences 🔍",
+  "lvlTitle60": "Star Garden ⭐",
+  "lvlTitle61": "Speed Circles ⚡",
+  "lvlTitle62": "Electric Canvas 🖌️",
+  "lvlTitle63": "Rhythm & Sequence 🎵",
+  "lvlTitle64": "Stage Emojis 😺",
+  "lvlTitle65": "Miku's Cards 🃏",
+  "lvlTitle66": "Balloon Frenzy 🎈",
+  "lvlTitle67": "Circuit Mirror 🔮",
+  "lvlTitle68": "Fan Hearts ♥",
+  "lvlTitle69": "Stage Math 🔢",
+  "lvlTitle70": "Scrambled Lyrics 🔤",
+  "lvlTitle71": "Stage Reaction ⚤️",
+  "lvlTitle72": "Stage Territory 🗺️",
+  "lvlTitle73": "Fan Card Duel 🃏",
+  "lvlTitle74": "Idol Numbers 🔢",
+  "lvlTitle75": "Concert Whack 🐹",
+  "lvlTitle76": "Setlist Race 🏁",
+  "lvlTitle77": "Stage Bubbles 🪷",
+  "lvlTitle78": "Neon Hearts 💕",
+  "lvlTitle79": "Backstage Shadows 🌑",
+  "lvlTitle80": "Miku's Autograph ✏️",
+  "lvlTitle81": "Moon Beat 🥁",
+  "lvlTitle82": "Moonlight Puzzle 🧩",
+  "lvlTitle83": "Spot the Shadow 🔍",
+  "lvlTitle84": "Dark Silhouette 🌑",
+  "lvlTitle85": "Lunar Hearts 💕",
+  "lvlTitle86": "Constellation ⭐",
+  "lvlTitle87": "Rei's Portrait 🖼️",
+  "lvlTitle88": "Void Bubbles 🫧",
+  "lvlTitle89": "Moonlit Canvas 🖌️",
+  "lvlTitle90": "Rei's Interlude ✏️",
+  "lvlTitle91": "Lunar Reflex ⚤️",
+  "lvlTitle92": "Moonlit Territory 🗺️",
+  "lvlTitle93": "Dark Cards 🃏",
+  "lvlTitle94": "Night Numbers 🔢",
+  "lvlTitle95": "Moonwhack 🐹",
+  "lvlTitle96": "Eclipse Race 🏁",
+  "lvlTitle97": "Moonfall Hearts ♥",
+  "lvlTitle98": "Dark Melody 🎵",
+  "lvlTitle99": "Night Letters 🔤",
+  "lvlTitle100": "Rei's Grand Finale 🎈",
+  "storeItem_sakura_bg_default_name": "Sakura Garden",
+  "storeItem_sakura_bg_default_desc": "Soft cherry blossoms falling gently. Unlocked from the start.",
+  "storeItem_sakura_bg_moon_name": "Moonlit Petals",
+  "storeItem_sakura_bg_moon_desc": "Sakura under a soft moonlight. Mysterious and lovely.",
+  "storeItem_sakura_bg_rainy_name": "Rainy Blossom",
+  "storeItem_sakura_bg_rainy_desc": "Petals falling in gentle spring rain. Bittersweet beauty.",
+  "storeItem_sakura_bg_bedroom_name": "Sakura's Room",
+  "storeItem_sakura_bg_bedroom_desc": "A peek into her cozy, flower-filled room. Very personal.",
+  "storeItem_yuki_bg_default_name": "Frozen Lake",
+  "storeItem_yuki_bg_default_desc": "A perfectly still frozen lake reflecting the winter sky.",
+  "storeItem_yuki_bg_snowfall_name": "Silent Snowfall",
+  "storeItem_yuki_bg_snowfall_desc": "Snow drifting down in the pale blue twilight.",
+  "storeItem_yuki_bg_aurora_name": "Aurora Night",
+  "storeItem_yuki_bg_aurora_desc": "Northern lights dancing across a dark winter sky. Stunning.",
+  "storeItem_yuki_bg_secret_name": "Yuki's Secret",
+  "storeItem_yuki_bg_secret_desc": "A warm, intimate scene she'd never admit she showed you.",
+  "storeItem_hana_bg_default_name": "Tropical Bloom",
+  "storeItem_hana_bg_default_desc": "Vibrant tropical flowers in warm afternoon light.",
+  "storeItem_hana_bg_sunset_name": "Golden Sunset",
+  "storeItem_hana_bg_sunset_desc": "Warm sunset light, perfect for a romantic evening.",
+  "storeItem_hana_bg_pool_name": "Secret Pool",
+  "storeItem_hana_bg_pool_desc": "A hidden pool surrounded by exotic flowers. Very inviting.",
+  "storeItem_hana_bg_boudoir_name": "Hana's Boudoir",
+  "storeItem_hana_bg_boudoir_desc": "Her personal space, full of warmth and mystery.",
+  "storeItem_miku_bg_default_name": "Meadow Dreams",
+  "storeItem_miku_bg_default_desc": "A bright, cheerful meadow bursting with wildflowers.",
+  "storeItem_miku_bg_festival_name": "Summer Festival",
+  "storeItem_miku_bg_festival_desc": "Lanterns and fireworks on a warm summer night.",
+  "storeItem_miku_bg_rainbows_name": "Rainbow World",
+  "storeItem_miku_bg_rainbows_desc": "As bright and colorful as Miku herself.",
+  "storeItem_miku_bg_cozy_name": "Cozy Corner",
+  "storeItem_miku_bg_cozy_desc": "Her happy little corner of the world. Full of joy.",
+  "storeItem_rei_bg_default_name": "Violet Dusk",
+  "storeItem_rei_bg_default_desc": "The transition between day and night, painted in violet.",
+  "storeItem_rei_bg_stars_name": "Star Observatory",
+  "storeItem_rei_bg_stars_desc": "A rooftop view of the cosmos. Contemplative.",
+  "storeItem_rei_bg_void_name": "The Void Between",
+  "storeItem_rei_bg_void_desc": "A liminal space. Beautiful and slightly unsettling.",
+  "storeItem_rei_bg_sanctum_name": "Rei's Sanctum",
+  "storeItem_rei_bg_sanctum_desc": "Her most private space. She trusts you with it.",
+  "settingsTitle": "Settings",
+  "settingsMusic": "Music",
+  "settingsSoundEffects": "Sound effects",
+  "settingsVibration": "Vibration",
+  "settingsNotifications": "Notifications",
+  "notifPromptTitle": "Play reminders",
+  "notifPromptBody": "Want {name} to remind you to come play together?",
+  "notifEnable": "Enable",
+  "notifNotNow": "Not now",
+  "notifDeniedBody": "Notifications are off. Allow them in system Settings > Apps > My Waifu Playground > Notifications.",
+  "@notifPromptBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
+}

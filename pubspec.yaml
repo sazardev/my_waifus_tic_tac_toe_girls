@@ -1,7 +1,7 @@
 name: my_waifu_playground
 description: "My Waifu Playground - Kawaii waifu arcade: minigames, gallery collection & romance."
 publish_to: "none"
-version: 0.1.2+3
+version: 0.2.0+4
 
 environment:
   sdk: ^3.11.4
@@ -12,6 +12,9 @@ dependencies:
   emoji_picker_flutter: ^4.4.0
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.3
   flutter_animate: ^4.5.2
   flutter_local_notifications: ^21.0.0
   flutter_riverpod: ^3.3.1
@@ -22,10 +25,11 @@ dependencies:
   shared_preferences: ^2.5.5
   share_plus: ^10.1.4
   path_provider: ^2.1.5
-  gal: ^1.3.0
+  gal: ^3.0.1
   timeago: ^3.7.1
   vibration: ^3.1.8
   audioplayers: ^6.6.0
+  timezone: ^0.11.2
 
 dev_dependencies:
   flutter_test:
@@ -36,11 +40,13 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
 
   assets:
     - assets/lottie/
     - assets/music/
     - assets/images/waifus/
     - assets/images/waifus/sakura/
+    - assets/images/waifus/yuki/
     - assets/images/store/
     - assets/images/backgrounds/
