@@ -23,6 +23,22 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 Sube el bundle a internal testing (release completed)
 
+### android metadata
+
+```sh
+[bundle exec] fastlane android metadata
+```
+
+Sube la ficha de la tienda (textos e imagenes) sin tocar releases
+
+### android promote_production
+
+```sh
+[bundle exec] fastlane android promote_production
+```
+
+Promueve la version actual de internal a produccion (a revision)
+
 ----
 
 This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.
