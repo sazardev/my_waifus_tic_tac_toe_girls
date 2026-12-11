@@ -17,6 +17,39 @@ platform :android do
       timeout: 1800,
     )
   end
+
+  desc 'Sube la ficha de la tienda (textos e imagenes) sin tocar releases'
+  lane :metadata do
+    ensure_play_credentials
+    upload_to_play_store(
+      json_key: play_json_key,
+      package_name: package_name,
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_changelogs: true,
+      timeout: 1800,
+    )
+  end
+
+  desc 'Promueve la version actual de internal a produccion (a revision)'
+  lane :promote_production do
+    ensure_play_credentials
+    upload_to_play_store(
+      track: 'internal',
+      track_promote_to: 'production',
+      version_code: flutter_version_code,
+      json_key: play_json_key,
+      package_name: package_name,
+      release_status: 'completed',
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      skip_upload_changelogs: true,
+      timeout: 1800,
+    )
+  end
 end
 
 # El identificador de la app en Play Console.
@@ -49,4 +82,17 @@ end
 
 def aab_path
   File.join(repo_root, 'build/app/outputs/bundle/release/app-release.aab')
+end
+
+def flutter_version_code
+  version_name = flutter_version_name
+  parts = version_name.split('+')
+  parts.length > 1 ? parts.last : '1'
+end
+
+def flutter_version_name
+  pubspec = File.read(File.join(repo_root, 'pubspec.yaml'))
+  version = pubspec[/^version:\s*(\S+)/, 1]
+  UI.user_error!('No se pudo leer la version de pubspec.yaml') if version.nil?
+  version
 end
