@@ -1,0 +1,52 @@
+default_platform(:android)
+
+platform :android do
+  desc 'Sube el bundle a internal testing (release completed)'
+  lane :internal do
+    ensure_play_credentials
+    upload_to_play_store(
+      aab: aab_path,
+      json_key: play_json_key,
+      package_name: package_name,
+      track: 'internal',
+      release_status: 'completed',
+      skip_upload_apk: true,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      timeout: 1800,
+    )
+  end
+end
+
+# El identificador de la app en Play Console.
+def package_name
+  'com.sazardev.mywaifuplayground'
+end
+
+# El service account puede venir de PLAY_SERVICE_ACCOUNT_JSON o de las
+# credenciales de aplicacion de gcloud (mismo patron que otros proyectos
+# ya publicados desde esta maquina).
+def play_json_key
+  key = ENV['PLAY_SERVICE_ACCOUNT_JSON']
+  if key.nil? || key.empty?
+    UI.message('Sin PLAY_SERVICE_ACCOUNT_JSON: se usan las credenciales de gcloud.')
+    return nil
+  end
+  UI.user_error!("No existe el archivo de credenciales: #{key}") unless File.exist?(key)
+  key
+end
+
+def ensure_play_credentials
+  return unless play_json_key.nil?
+  adc = File.join(ENV['HOME'].to_s, '.config/gcloud/application_default_credentials.json')
+  UI.user_error!('No hay credenciales: define PLAY_SERVICE_ACCOUNT_JSON o entra con gcloud.') unless File.exist?(adc)
+end
+
+def repo_root
+  File.expand_path('..', File.expand_path(FastlaneCore::FastlaneFolder.path.to_s))
+end
+
+def aab_path
+  File.join(repo_root, 'build/app/outputs/bundle/release/app-release.aab')
+end

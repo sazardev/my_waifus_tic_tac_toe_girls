@@ -49,3 +49,7 @@ android/key.properties
 android/upload-keystore.jks
 *.jks
 *.keystore
+
+# ── fastlane output ──────────────────────────────────────────────────────────
+fastlane/report.xml
+fastlane/test_output/
