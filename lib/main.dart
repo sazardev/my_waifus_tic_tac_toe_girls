@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,17 +17,6 @@ void main() async {
   final prefs = await SharedPreferences.getInstance();
   AppHaptics.enabled = prefs.getBool('haptics_enabled') ?? true;
 
-  // Notificaciones locales: al tocar una, navega a su ruta; si la app
-  // nació de una notificación, se abre tras el primer frame.
-  final notifications = NotificationService(prefs);
-  await notifications.init(onTap: (route) => appRouter.push(route));
-  // Reprograma la ventana diaria con el idioma guardado si está activo.
-  final savedLocale = prefs.getString('app_locale_code') ?? 'en';
-  if (notifications.enabled) {
-    await notifications.scheduleAll(localeCode: savedLocale);
-  }
-  final launchRoute = notifications.consumeLaunchPayload();
-
   runApp(
     ProviderScope(
       overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
@@ -33,11 +24,24 @@ void main() async {
     ),
   );
 
-  if (launchRoute != null) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      appRouter.push(launchRoute);
-    });
-  }
+  // Notificaciones locales en SEGUNDO PLANO: la app nunca espera a que
+  // el plugin responda (un fallo o cuelgue ahí dejaba la app en el
+  // splash nativo para siempre). Init tiene timeout interno y todo va
+  // envuelto en try/catch dentro del servicio.
+  final notifications = NotificationService(prefs);
+  unawaited(() async {
+    final launchRoute = await notifications.init(
+      onTap: (route) => appRouter.push(route),
+    );
+    final savedLocale = prefs.getString('app_locale_code') ?? 'en';
+    if (notifications.enabled) {
+      await notifications.scheduleAll(localeCode: savedLocale);
+    }
+    final pending = launchRoute ?? notifications.consumeLaunchPayload();
+    if (pending != null) {
+      appRouter.push(pending);
+    }
+  }());
 }
 
 class MyApp extends ConsumerWidget {

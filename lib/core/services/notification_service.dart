@@ -41,32 +41,52 @@ class NotificationService {
 
   /// Inicializa el plugin. [onTap] recibe la ruta (payload) al tocar.
   /// Devuelve la ruta de lanzamiento si la app nació de una notificación.
+  ///
+  /// NUNCA debe impedir el arranque: cualquier fallo (plataforma sin
+  /// settings, canal colgado, BD de zonas corruptas) se captura y el
+  /// servicio queda simplemente inactivo. En `main()` además se lanza
+  /// en segundo plano con timeout: la UI jamás espera a esto.
   Future<String?> init({required void Function(String route) onTap}) async {
-    if (!_initialized) {
-      if (!_tzReady) {
-        tzdata.initializeTimeZones();
-        _tzReady = true;
+    try {
+      if (!_initialized) {
+        if (!_tzReady) {
+          tzdata.initializeTimeZones();
+          _tzReady = true;
+        }
+        await _plugin
+            .initialize(
+              settings: InitializationSettings(
+                android: const AndroidInitializationSettings(
+                  '@mipmap/ic_launcher',
+                ),
+                iOS: const DarwinInitializationSettings(
+                  requestAlertPermission: false,
+                  requestBadgePermission: false,
+                  requestSoundPermission: false,
+                ),
+                linux: LinuxInitializationSettings(
+                  defaultIcon: AssetsLinuxIcon('assets/icon/app_icon.png'),
+                  defaultActionName: 'Open',
+                ),
+              ),
+              onDidReceiveNotificationResponse: (response) {
+                final payload = response.payload;
+                if (payload != null && payload.isNotEmpty) onTap(payload);
+              },
+            )
+            .timeout(const Duration(seconds: 5));
+        _initialized = true;
       }
-      await _plugin.initialize(
-        settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-          iOS: DarwinInitializationSettings(
-            requestAlertPermission: false,
-            requestBadgePermission: false,
-            requestSoundPermission: false,
-          ),
-        ),
-        onDidReceiveNotificationResponse: (response) {
-          final payload = response.payload;
-          if (payload != null && payload.isNotEmpty) onTap(payload);
-        },
+      final details = await _plugin.getNotificationAppLaunchDetails().timeout(
+        const Duration(seconds: 5),
       );
-      _initialized = true;
+      final payload = details?.notificationResponse?.payload;
+      if (payload != null && payload.isNotEmpty) _launchPayload = payload;
+      return _launchPayload;
+    } catch (_) {
+      // Sin notificaciones esta vez; la app arranca igual.
+      return null;
     }
-    final details = await _plugin.getNotificationAppLaunchDetails();
-    final payload = details?.notificationResponse?.payload;
-    if (payload != null && payload.isNotEmpty) _launchPayload = payload;
-    return _launchPayload;
   }
 
   /// Consume (una sola vez) la ruta de lanzamiento, si la hubo.
@@ -135,10 +155,14 @@ class NotificationService {
     required int waifuId,
     required String localeCode,
   }) async {
-    await _prefs.setString(_lastPlayKey, DateTime.now().toIso8601String());
-    if (!enabled) return;
-    await scheduleAll(localeCode: localeCode);
-    await _scheduleRematch(waifuId, localeCode);
+    try {
+      await _prefs.setString(_lastPlayKey, DateTime.now().toIso8601String());
+      if (!enabled) return;
+      await scheduleAll(localeCode: localeCode);
+      await _scheduleRematch(waifuId, localeCode);
+    } catch (_) {
+      // Las notificaciones nunca deben tumbar el juego.
+    }
   }
 
   DateTime? get _lastPlay {
@@ -196,6 +220,14 @@ class NotificationService {
   /// Próximas 7 a las 19:00 locales, una waifu por día en rotación.
   Future<void> scheduleAll({required String localeCode}) async {
     if (!enabled || !_initialized) return;
+    try {
+      await _scheduleAllInner(localeCode);
+    } catch (_) {
+      // Sin scheduling esta vez; se reintenta al jugar/abrir.
+    }
+  }
+
+  Future<void> _scheduleAllInner(String localeCode) async {
     final now = DateTime.now();
     final lastPlay = _lastPlay;
 

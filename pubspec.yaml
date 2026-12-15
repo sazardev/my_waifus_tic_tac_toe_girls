@@ -1,7 +1,7 @@
 name: my_waifu_playground
 description: "My Waifu Playground - Kawaii waifu arcade: minigames, gallery collection & romance."
 publish_to: "none"
-version: 0.2.0+4
+version: 0.2.1+5
 
 environment:
   sdk: ^3.11.4
